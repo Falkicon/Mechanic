@@ -68,7 +68,7 @@ Mechanic/                   <- Git repo root
 │   └── Libs/               <- LibStub, MechanicLib (runtime copy)
 ├── Mechanic/               <- Main addon (in-game hub)
 │   ├── Mechanic.toc
-│   ├── Core.lua, Utils.lua, Settings.lua
+│   ├── Core.lua, Queues.lua, Utils.lua, Settings.lua
 │   ├── UI/                 <- Tabs (Inspect*, Console, Errors, Tests, Performance, Tools, API)
 │   │   ├── APIDefs/        <- GENERATED API definitions (the only APIDefs tree)
 │   │   └── Shared/
@@ -157,16 +157,16 @@ For registered input/output schemas and mutation metadata, call `commands.list`.
 
 ### Command Categories (Summary)
 
-60 commands are registered. `pytest` checks that every one is mentioned here (by name or as `group.*`).
+61 commands are registered. `pytest` checks that every one is mentioned here (by name or as `group.*`).
 
 | Category | Commands | File |
 |----------|----------|------|
 | Diagnostics | `diagnostic.targets`, `diagnostic.metrics`, `commands.list` | `targets.py`, `diagnostics.py`, `catalog.py` |
 | Core | `sv.parse`, `sv.discover`, `dashboard.metrics`, `server.shutdown` | `core.py` |
-| Development | `addon.validate`, `addon.lint`, `addon.format`, `addon.test`, `addon.deprecations` | `development.py` |
+| Development | `addon.validate`, `addon.interface`, `addon.lint`, `addon.format`, `addon.test`, `addon.deprecations` | `development.py`, `interface.py` |
 | Analysis | `addon.security`, `addon.complexity`, `addon.deadcode`, `docs.stale` | `security.py`, `complexity.py`, `deadcode.py`, `staledocs.py` |
 | Release | `version.bump`, `changelog.add`, `git.commit`, `git.tag`, `release.all` | `release.py` |
-| Environment | `addon.create`, `addon.sync`, `libs.check`, `libs.init`, `libs.sync`, `env.status`, `system.pick_file` | `environment.py` |
+| Environment | `addon.create`, `addon.sync`, `libs.check`, `libs.init`, `libs.sync`, `env.status`, `system.pick_file` | `environment.py`, `libraries.py` |
 | Locale | `locale.validate`, `locale.extract` | `locale.py` |
 | Atlas | `atlas.scan`, `atlas.search` | `atlas.py` |
 | Lua | `lua.queue`, `lua.results` | `lua.py` |
@@ -202,7 +202,7 @@ async def test_my_command_success():
 
 Run tests: `pytest -v` from `desktop/`.
 
-Test status (last recorded run, desktop `pytest`, Python 3.13 with MCP installed and `MECHANIC_LUA` set to a Lua 5.1 executable): 707 tests collected, 700 passed (this run included the real-Lua and MCP cases). The 7 failures are all in `tests/test_locale_parity.py`; they belong to the locale cleanup that was still pending when this was recorded. Optional transport/Lua cases skip when their runtimes are absent. Parametrization makes an exact static count impossible; trust a fresh `pytest` run over any number written here.
+The desktop suite includes locale parity, MCP transport and Python-to-Lua contracts. Install the dev extra and set `MECHANIC_LUA` to a Lua 5.1 executable to include optional runtime tests. Use the current pytest summary for counts.
 
 Agent-doc guard: `desktop/tests/test_agent_docs.py` fails when the generated command reference or `.agent/` is stale, when a command is missing from this file's categories, or when skill front matter or relative links in `.claude/`, `.agent/` and the AGENTS files break.
 
@@ -221,7 +221,7 @@ Additional offline regressions from the repository root: `lua tests/<name>_regre
    - Create the command in the appropriate module under `desktop/src/mechanic/commands/` (new modules are registered in `commands/core.py`).
    - Add the command to the explicit mutation audit in `commands/catalog.py`; registration rejects unaudited names.
    - Add tests in `desktop/tests/`.
-   - Run `pytest -v` and Ruff (`ruff check --select E4,E7,E9,F src tests` and `ruff format --check src tests`).
+   - Run `pytest -v` and Ruff (`ruff check src tests scripts` and `ruff format --check src tests`).
    - Regenerate the agent docs: `python .claude/gen_command_reference.py` then `python .claude/sync_ide.py`.
    - Add the command to the category table above.
 

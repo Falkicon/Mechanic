@@ -792,6 +792,7 @@ def test_all_commands_registered():
         # addon.*
         "addon.output",
         "addon.validate",
+        "addon.interface",
         "addon.lint",
         "addon.format",
         "addon.test",

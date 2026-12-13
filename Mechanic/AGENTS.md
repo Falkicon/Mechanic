@@ -52,7 +52,8 @@ This is intentional - Mechanic is a dev tool where full layer separation provide
 ```
 Mechanic/
 ├── Mechanic.toc           # Addon manifest (depends on !Mechanic)
-├── Core.lua               # Main addon, registration, hub sync, slash commands (~1,400 lines)
+├── Core.lua               # Main addon, registration, hub sync, slash commands
+├── Queues.lua             # API and Lua requests, target checks and acknowledgements
 ├── Utils.lua              # Shared utilities (colors, environment header, dialogs, library listing)
 ├── Settings.lua           # AceConfig settings panel (incl. settings registered by other addons)
 ├── embeds.xml             # Library loading
@@ -64,6 +65,7 @@ Mechanic/
 │   ├── Tests.lua          # Tests tab module
 │   ├── Tools.lua          # Tools tab module
 │   ├── API.lua            # API Test Bench module
+│   ├── APIResults.lua     # API reports and SavedVariables persistence
 │   ├── APIDefinitions.lua # API definition registry/loader
 │   ├── APIDefs/           # GENERATED namespace definitions + APIDefs.xml (200+ files, see k-apidefs); never hand-edit
 │   ├── Inspect.lua        # Inspect tab + Pick mode
@@ -250,7 +252,7 @@ Check `issecretvalue(value)` before comparing, concatenating or doing arithmetic
 
 ## Agent Guidelines
 
-1. **Core.lua is large (~1,400 lines)** - It mixes concerns; edit carefully and keep changes local.
+1. **Core.lua is large** - It mixes concerns; edit carefully and keep changes local.
 2. **Utils.lua is shared infrastructure** - Keep helpers small and free of tab-specific state.
 3. **UI modules are self-contained** - Each tab manages its own state.
 4. **MechanicLib is edited here** - Sync and verify the `!Mechanic` runtime copy and all consuming addons after changes.

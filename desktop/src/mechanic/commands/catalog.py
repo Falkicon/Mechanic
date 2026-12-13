@@ -20,7 +20,7 @@ commands.list diagnostic.targets diagnostic.metrics perf.compare perf.report per
 )
 MUTATING = frozenset(
     """
-server.shutdown addon.format addon.test version.bump changelog.add git.commit git.tag
+server.shutdown addon.interface addon.format addon.test version.bump changelog.add git.commit git.tag
 release.all addon.create addon.sync libs.init libs.sync system.pick_file atlas.scan
 docs.generate api.queue lua.queue sandbox.generate sandbox.exec sandbox.test research.query
 assets.sync perf.baseline api.populate api.generate api.refresh api.download

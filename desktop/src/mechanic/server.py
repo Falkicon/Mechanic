@@ -1,5 +1,6 @@
 import asyncio
 import html
+import ipaddress
 import json
 import logging
 import secrets
@@ -90,6 +91,19 @@ app.add_middleware(
 logger = logging.getLogger(__name__)
 
 
+def is_local_peer(connection) -> bool:
+    """Check the ASGI transport peer independently of Host and Origin."""
+    if connection.client is None:
+        return False
+    try:
+        address = ipaddress.ip_address(connection.client.host)
+    except ValueError:
+        return False
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
+        address = address.ipv4_mapped
+    return address.is_loopback
+
+
 def is_same_origin(connection) -> bool:
     """Reject browser requests from other sites to the local command bridge."""
     origin = connection.headers.get("origin")
@@ -113,6 +127,8 @@ def is_same_origin(connection) -> bool:
 
 @app.middleware("http")
 async def check_origin(request: Request, call_next):
+    if not is_local_peer(request):
+        return JSONResponse({"detail": "Local connections only"}, status_code=403)
     if not is_same_origin(request):
         return JSONResponse(
             {"detail": "Cross-origin requests are not allowed"}, status_code=403
@@ -315,7 +331,7 @@ async def clear_history(req: dict = None):
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
-    if not is_same_origin(websocket):
+    if not is_local_peer(websocket) or not is_same_origin(websocket):
         await websocket.close(code=1008)
         return
     await manager.connect(websocket)

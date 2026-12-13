@@ -45,7 +45,7 @@ An edit in a worktree does not change the installed addon, and file-watcher even
 
 Read-only commands are safe to call freely. Mutating commands (flag in the reference) change files, git state, launch things or execute code.
 
-- `release.all`, `addon.sync`, `libs.sync` and `assets.sync` support `dry_run`. **Always run `dry_run: true` first**, show the plan to the user, and run the real call only after they confirm.
+- `addon.interface`, `release.all`, `addon.sync`, `libs.sync` and `assets.sync` support `dry_run`. **Always run `dry_run: true` first**, show the plan to the user, and run the real call only after they confirm.
 - Never run `git.commit`, `git.tag`, `version.bump`, `changelog.add`, `release.all` (real run), `api.download` or `research.query` (network) unless the user asked for that action.
 - `sandbox.exec` and `sandbox.test` run Lua in a restricted environment (whitelisted globals, no `os`/`io`/`require`/`load*`, 30s timeout, 256KB output cap, memory not limited).
 - `addon.test` runs Busted with the addon's own code; treat it as code execution.

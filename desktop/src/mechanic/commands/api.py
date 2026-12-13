@@ -36,7 +36,7 @@ from ..queue import (
     queue_write_error,
     write_queue_section,
 )
-from .apidefs import LuaParseError, _unescape_lua_string, parse_lua_table_literal
+from ..parsers import LuaParseError, parse_lua_table_literal, parse_lua_value
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -117,21 +117,6 @@ def get_apidefs_path() -> Optional[Path]:
 
 
 _ENTRY_START = re.compile(r'^APIDefs\[("(?:\\.|[^"\\\n])*")\]\s*=\s*\{', re.MULTILINE)
-_STRING_OR_BRACE = re.compile(r"\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|[{}]")
-
-
-def _match_table_end(content: str, open_brace: int) -> int:
-    """Index just past the brace matching ``content[open_brace]`` (string-aware)."""
-    depth = 0
-    for token in _STRING_OR_BRACE.finditer(content, open_brace):
-        text = token.group(0)
-        if text == "{":
-            depth += 1
-        elif text == "}":
-            depth -= 1
-            if depth == 0:
-                return token.end()
-    return len(content)
 
 
 def parse_lua_table_simple(content: str) -> Dict[str, Any]:
@@ -145,9 +130,8 @@ def parse_lua_table_simple(content: str) -> Dict[str, Any]:
 
     for match in _ENTRY_START.finditer(content):
         start = match.end() - 1
-        end = _match_table_end(content, start)
         try:
-            table = parse_lua_table_literal(content[start:end])
+            table = parse_lua_table_literal(content, start)
         except LuaParseError:
             continue
         if not isinstance(table, dict):
@@ -155,7 +139,10 @@ def parse_lua_table_simple(content: str) -> Dict[str, Any]:
 
         api_key = table.get("key")
         if not isinstance(api_key, str):
-            api_key = _unescape_lua_string(match.group(1)[1:-1])
+            try:
+                api_key, _ = parse_lua_value(match.group(1))
+            except ValueError:
+                continue
 
         api_def: Dict[str, Any] = {"key": api_key}
         for field, value in table.items():

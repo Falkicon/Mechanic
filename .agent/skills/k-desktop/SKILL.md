@@ -55,7 +55,7 @@ From `desktop/` (install: `python -m pip install -c constraints-dev.txt -e ".[de
 
 ```bash
 pytest -q                                      # set MECHANIC_LUA to a Lua 5.1 executable to enable the Lua contract tests
-ruff check --select E4,E7,E9,F src tests && ruff format --check src tests
+ruff check src tests scripts && ruff format --check src tests scripts
 ```
 
 From the repository root: `lua tests/<name>_regressions.lua` (Lua 5.1, each file), `node tests/<name>_regressions.cjs` (each dashboard suite; `tests/dashboard_harness.cjs` is a helper), and `luacheck "!Mechanic/" "Mechanic/" --config .luacheckrc`. CI runs all of these (`.github/workflows/ci.yml`). Never claim installed-game behaviour from offline checks ([using-mechanic](../using-mechanic/SKILL.md)).

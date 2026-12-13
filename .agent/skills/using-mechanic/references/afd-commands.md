@@ -5,7 +5,7 @@
      Source: the command registry (the data `commands.list` returns).
      Guard: desktop/tests/test_agent_docs.py fails when this file is stale. -->
 
-60 registered commands: 33 read-only, 27 mutating. The registry uses dotted
+61 registered commands: 33 read-only, 28 mutating. The registry uses dotted
 names (`addon.output`); the MCP adapter exposes the same commands with dashes
 (`addon-output`). `fencore-*` commands are registered with dashes already. Protocol for
 `target`, reload and previews: see [using-mechanic](../SKILL.md).
@@ -26,6 +26,7 @@ profile}` (all strings or null); take its values from `diagnostic.targets`.
 | `addon.deadcode` | no | `addon` | Detect dead code in a WoW addon (unused functions, orphaned files, etc.) |
 | `addon.deprecations` | no | `addon` | Scan a WoW addon's Lua files for deprecated API calls |
 | `addon.format` | yes | `addon` | Run StyLua formatter on a WoW addon |
+| `addon.interface` | yes | `addon`, `from_version` | Preview or update matching Interface builds across addon TOCs |
 | `addon.lint` | no | `addon` | Run Luacheck linter on a WoW addon |
 | `addon.output` | no | none | Get all addon output (errors, tests, console) for agent consumption. Use agent_mode=true for compressed output. |
 | `addon.security` | no | `addon` | Detect security issues in a WoW addon (combat lockdown, secret values, taint) |
@@ -152,6 +153,21 @@ Run StyLua formatter on a WoW addon
 | `check` | boolean | no | `false` | Only check formatting, don't modify files |
 
 Output fields: `addon`, `formatted`, `files_checked`, `files_changed`, `unformatted_files`
+
+#### `addon.interface` (mutating)
+
+Preview or update matching Interface builds across addon TOCs
+
+| Input | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `addon` | string | yes |  | Name of the addon to update |
+| `path` | string | no | null | Override path to the addon folder |
+| `from_version` | string | yes |  | Exact Interface build to replace across TOCs |
+| `to_version` | string | no | null | New build, required unless a reference TOC identifies one newer build for this client |
+| `reference_toc` | string | no | null | Local trusted TOC containing the desired Interface build |
+| `dry_run` | boolean | no | `true` | Preview without modifying any files |
+
+Output fields: `addon`, `dry_run`, `to_version`, `changes`
 
 #### `addon.lint` (read-only)
 

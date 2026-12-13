@@ -27,7 +27,9 @@ def bridge(monkeypatch, tmp_path):
     from mechanic import server
 
     monkeypatch.setattr(server, "storage", Storage(tmp_path / "history.db"))
-    with TestClient(server.app, base_url="http://localhost") as client:
+    with TestClient(
+        server.app, base_url="http://localhost", client=("127.0.0.1", 50000)
+    ) as client:
         yield client
 
 

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mechanic.commands import environment
+from mechanic.commands import environment, libraries
 from mechanic.commands.core import get_server
 
 
@@ -269,8 +269,8 @@ def libs(tmp_path, monkeypatch):
     for name in ("One", "Two"):
         (source / name).mkdir(parents=True)
         (source / name / "code.lua").write_text(f"-- {name} new\n", encoding="utf-8")
-    monkeypatch.setattr(environment, "find_addon_path", lambda *args: addon)
-    monkeypatch.setattr(environment, "get_config", lambda: config_for(tmp_path))
+    monkeypatch.setattr(libraries, "find_addon_path", lambda *args: addon)
+    monkeypatch.setattr(libraries, "get_config", lambda: config_for(tmp_path))
     return addon, source
 
 
@@ -371,7 +371,7 @@ async def test_libs_force_update_keeps_old_copy_when_the_copy_fails(libs, monkey
     addon, source = libs
     write_libs_json(addon, {"mode": "include", "libraries": {"One": "latest"}})
     (addon / "Libs" / "One" / "keep.lua").write_text("mine", encoding="utf-8")
-    real = environment.shutil.copytree
+    real = libraries.shutil.copytree
 
     def failing(src, dst, **kwargs):
         if str(dst).endswith(".mechanic-new"):
@@ -379,7 +379,7 @@ async def test_libs_force_update_keeps_old_copy_when_the_copy_fails(libs, monkey
             raise OSError("copy interrupted")
         return real(src, dst, **kwargs)
 
-    monkeypatch.setattr(environment.shutil, "copytree", failing)
+    monkeypatch.setattr(libraries.shutil, "copytree", failing)
     result = await get_server().execute(
         "libs.sync", {"addon": "Demo", "source": str(source), "force": True}
     )

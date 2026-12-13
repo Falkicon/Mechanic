@@ -314,9 +314,10 @@ def get_server():
 
     if not _commands_registered:
         # Register development commands from the development module
-        from . import development
+        from . import development, interface
 
         development.register_commands(server)
+        interface.register_commands(server)
 
         # Register release pipeline commands
         from . import release
@@ -334,9 +335,10 @@ def get_server():
         atlas.register_commands(server)
 
         # Register environment commands
-        from . import environment
+        from . import environment, libraries
 
         environment.register_commands(server)
+        libraries.register_commands(server)
 
         # Register tool management commands
         from . import tools

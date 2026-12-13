@@ -9,10 +9,10 @@ For the architecture findings and validation limits, see the [September 2026 qua
 ## Features
 
 - **Dashboard and watcher** - WebSocket updates from watched SavedVariables folders (unrelated SavedVariables files are skipped), with bounded local SQLite history.
-- **60 registered commands** - Lint, test, format, inspect, release, API, sandbox, performance, and asset workflows.
+- **61 registered commands** - Lint, test, format, inspect, release, API, sandbox, performance, and asset workflows.
 - **Schema-driven forms** - The dashboard reads `commands.list` input/output schemas, defaults, descriptions, and mutation flags. Supported object schemas get forms; complex schemas retain a raw JSON editor.
 - **Deterministic diagnostics** - `diagnostic.targets` discovers client, account, character, and profile combinations. Pass the selected target to commands that read or write diagnostic data.
-- **Previewable operations** - `release.all`, `addon.sync`, and `libs.sync` accept `dry_run: true` to show their plan.
+- **Previewable operations** - `addon.interface`, `release.all`, `addon.sync`, and `libs.sync` accept `dry_run: true` to show their plan.
 - **Validated input** - Invalid command input returns `VALIDATION_ERROR` with `error.details.errors` (`field`, `message`, `type`) instead of a stack trace.
 - **Optional source-change reload** - `--auto-reload` can send a configured key after Lua source changes on Windows and macOS. A WoW /reload is still the authoritative way to reload the addon and save results.
 
@@ -142,24 +142,25 @@ python -m pip install -e ".[all]"       # All runtime extras
 
 ## Registered commands
 
-`mech commands` lists commands; `mech --json call commands.list` returns their complete schemas and mutation metadata. The current registry contains these 60 names:
+`mech commands` lists commands; `mech --json call commands.list` returns their complete schemas and mutation metadata. The current registry contains these 61 names:
 
 ~~~text
-addon.complexity   addon.create       addon.deadcode      addon.deprecations
-addon.format       addon.lint         addon.output        addon.security
-addon.sync         addon.test         addon.validate      api.download
-api.generate       api.info           api.list            api.populate
-api.queue          api.refresh        api.search          api.stats
-assets.list        assets.sync        atlas.scan          atlas.search
-changelog.add      commands.list      dashboard.metrics   diagnostic.metrics
-diagnostic.targets docs.generate      docs.stale          env.status
-fencore-catalog    fencore-info       fencore-search      git.commit
-git.tag            libs.check         libs.init           libs.sync
-locale.extract     locale.validate    lua.queue           lua.results
-perf.baseline      perf.compare       perf.list           perf.report
-release.all        research.query     sandbox.exec        sandbox.generate
-sandbox.status     sandbox.test       server.shutdown     sv.discover
-sv.parse           system.pick_file   tools.status        version.bump
+addon.complexity    addon.create        addon.deadcode      addon.deprecations
+addon.format        addon.interface     addon.lint          addon.output
+addon.security      addon.sync          addon.test          addon.validate
+api.download        api.generate        api.info            api.list
+api.populate        api.queue           api.refresh         api.search
+api.stats           assets.list         assets.sync         atlas.scan
+atlas.search        changelog.add       commands.list       dashboard.metrics
+diagnostic.metrics  diagnostic.targets  docs.generate       docs.stale
+env.status          fencore-catalog     fencore-info        fencore-search
+git.commit          git.tag             libs.check          libs.init
+libs.sync           locale.extract      locale.validate     lua.queue
+lua.results         perf.baseline       perf.compare        perf.list
+perf.report         release.all         research.query      sandbox.exec
+sandbox.generate    sandbox.status      sandbox.test        server.shutdown
+sv.discover         sv.parse            system.pick_file    tools.status
+version.bump
 ~~~
 
 ## Targets, previews, and metrics
@@ -170,13 +171,20 @@ Each client has one Lua slot and one API slot. Concurrent writes preserve the ot
 
 Pass `queue_id` to `lua.results` to require a match with the latest saved run. A different or missing ID returns `QUEUE_ID_MISMATCH`. Omit it to read the latest run regardless of ID. For API tests, check `addon.output`'s `api_tests.queueId` for the last completed API request. This ID survives a cleared test bench, and individual rows can include manual tests.
 
+`addon.interface` previews an exact build replacement in every matching TOC by default. Choose a newer build explicitly or supply a local reference TOC with a single newer build for that client. When the reference lists several newer builds, also specify `to_version`. Check the file list and run the same request with `"dry_run":false` to apply it. This updates metadata only. Test the addon on the target client before release.
+
+~~~bash
+mech call addon.interface '{"addon":"MyAddon","from_version":"120100","to_version":"120107"}'
+mech call addon.interface '{"addon":"MyAddon","from_version":"120100","reference_toc":"C:/AddOns/Ace3/Ace3.toc","to_version":"120107"}'
+~~~
+
 Use `dry_run: true` with `release.all`, `addon.sync`, or `libs.sync` to inspect a plan. Previews do not reserve filesystem or Git state, and a non-preview multi-step operation can leave completed changes when a later step fails.
 
 `diagnostic.metrics` reports bounded, process-local command/parser timing, failures, in-flight work, uptime, HTTP task/socket counts, and history database sizes. With an explicit target it also includes the last saved addon overhead snapshot. This is an inspection snapshot, not a live or exhaustive count of every WoW timer.
 
 ## Dashboard and local API
 
-The dashboard listens on 127.0.0.1:3100 by default and serves at /dashboard/. It uses the local /api/execute command bridge and /ws watcher stream; `/health` returns `{"status", "version", "port"}` (`port` is null when no HTTP server runs in the process). The bridge validates local host and same-origin requests; it is not authentication for a remotely exposed deployment.
+The dashboard listens on 127.0.0.1:3100 by default and serves at /dashboard/. It uses the local /api/execute command bridge and /ws watcher stream; `/health` returns `{"status", "version", "port"}` (`port` is null when no HTTP server runs in the process). HTTP and WebSocket connections require a loopback peer. The bridge checks Host and Origin and requires the dashboard session token for command execution and clearing history. Keep this service local. Do not expose it through a proxy.
 
 History endpoints: `GET /api/history` returns bounded history (at most 1000 command rows and 200 reload rows are kept; results over 1 MB are stored as a stub). Entries over 100 KB come back as a stub with `truncated` and `history_id`; fetch the full entry with `GET /api/history/{id}`, or raise the inline limit with the `max_result_bytes` query parameter. `POST /api/history/clear` clears it.
 

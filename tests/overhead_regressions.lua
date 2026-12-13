@@ -34,6 +34,7 @@ local ns = {
     APIDefinitions = {KnownAPI = {}},
 }
 assert(loadfile("Mechanic/Core.lua"))("Mechanic", ns)
+assert(loadfile("Mechanic/Queues.lua"))("Mechanic", ns)
 addon.Print = function() end
 local profile = "Chosen"
 addon.db = {profile = {}, GetCurrentProfile = function() return profile end}
@@ -177,5 +178,6 @@ local deferred = {{api = "KnownAPI"}}
 Mechanic = {}
 MechanicNS = {pendingAPIQueue = deferred}
 assert(loadfile("Mechanic/Core.lua"))("Mechanic", ns)
+assert(loadfile("Mechanic/Queues.lua"))("Mechanic", ns)
 assert(addon.pendingAPIQueue == deferred and MechanicNS.pendingAPIQueue == nil)
 print("Overhead and main-addon queue guard regressions passed")

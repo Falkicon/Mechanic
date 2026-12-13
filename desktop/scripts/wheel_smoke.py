@@ -56,7 +56,9 @@ def main() -> int:
         # The application intentionally restricts Host to local browser
         # origins; TestClient's default ``testserver`` host is therefore not
         # representative of a supported deployment.
-        client = TestClient(app, base_url="http://localhost")
+        client = TestClient(
+            app, base_url="http://localhost", client=("127.0.0.1", 50000)
+        )
         root_response = client.get("/")
         assert root_response.status_code == 200, root_response.text
         assert root_response.json()["ui"] == "/dashboard/"

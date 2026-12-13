@@ -236,7 +236,9 @@ async def start_services(
         watch_paths, src_paths=src_paths, auto_reload=auto_reload, reload_key=reload_key
     )
 
-    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="info")
+    config = uvicorn.Config(
+        app, host="127.0.0.1", port=port, log_level="info", proxy_headers=False
+    )
     server = uvicorn.Server(config)
     # /health reports the port; server.shutdown stops this supervisor gracefully.
     http_server.set_http_port(port)

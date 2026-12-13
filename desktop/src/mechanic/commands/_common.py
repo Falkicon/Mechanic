@@ -1,6 +1,10 @@
 """Small helpers shared by the addon-facing command modules."""
 
+import os
 import re
+import shutil
+import stat
+import sys
 from pathlib import Path
 from typing import Any, Tuple
 
@@ -55,3 +59,16 @@ def is_under_libs(path: Path, root: Path) -> bool:
     except ValueError:
         return False
     return any(part.lower() == "libs" for part in parts)
+
+
+def _remove_tree_robust(path: Path) -> None:
+    """Remove a directory tree, clearing read-only bits (common in .git on Windows)."""
+
+    def clear_and_retry(func, target, *_exc):
+        os.chmod(target, stat.S_IWRITE)
+        func(target)
+
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=clear_and_retry)
+    else:
+        shutil.rmtree(path, onerror=clear_and_retry)

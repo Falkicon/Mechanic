@@ -14,6 +14,7 @@ TOC versions are not bumped yet (`!Mechanic` 1.4.6, `Mechanic` 1.3.7); these ent
 - API definitions were regenerated from Blizzard's 12.0.1.64914 documentation: 4,521 APIs (previously 5,133). Entries that were widget methods mis-keyed as global APIs and events mis-read as APIs are gone. Only APIs marked `SecretArguments=NotAllowed` are classed as restricted; `AllowedWhenUntainted` APIs are normal.
 
 ### Changed
+- Queue handling and API test reports now load from separate modules.
 - Console print capture now post-hooks `print` with `hooksecurefunc` instead of replacing `_G.print`, so other addons' wrappers and taint behavior are unaffected. Output from AceConsole `:Print()` is still not captured.
 - Tools tab panels are built once per addon instead of on every selection.
 - Performance tab CPU column shows ms per second over the refresh window; the event-frequency option was removed.
