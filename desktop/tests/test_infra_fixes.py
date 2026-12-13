@@ -362,7 +362,7 @@ def test_null_path_settings_do_not_crash_properties():
     instance._loaded = True
     assert instance.template_path is None
     assert instance.dev_path is None or isinstance(instance.dev_path, Path)
-    instance.wow_root  # must not raise
+    _ = instance.wow_root  # must not raise
 
 
 # --- CLI --------------------------------------------------------------------

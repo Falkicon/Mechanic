@@ -101,8 +101,7 @@ def test_generated_examples_match_click_syntax_without_execution():
     assert all(" -i " not in line for line in examples)
     assert "mech addon.output  # Direct command shortcut" in examples
     assert all(
-        line.startswith("mech call ") or line.startswith("mech addon.output")
-        for line in examples
+        line.startswith(("mech call ", "mech addon.output")) for line in examples
     )
 
     for example in examples:

@@ -187,3 +187,35 @@ def test_setup_tools_on_macos_downloads_url_tools_and_instructs_brew_tools(
     assert results["stylua"]["installed"] is True
     assert results["luacheck"]["installed"] is False
     assert "luarocks install luacheck" in results["luacheck"]["message"]
+
+
+def test_windows_lua_download_verifies_whole_archive_and_installs_runtime(
+    tmp_path, monkeypatch
+):
+    info = tool_setup.load_checksums()["tools"]["lua"]
+    win = info["windows"]
+    assert win["url"].endswith(".zip/download")
+    assert win["archive_path"] == "lua5.1.exe" and win["verify_archive"]
+    entries = {name: name.encode() for name in win["extra_files"]}
+    entries["lua5.1.exe"] = b"lua"
+    data = _zip_bytes(**entries)
+    win["sha256"] = hashlib.sha256(data).hexdigest()
+    monkeypatch.setattr(tool_setup, "BIN_DIR", tmp_path)
+    monkeypatch.setattr(tool_setup, "download_file", lambda url: data)
+    ok, message = tool_setup.download_tool_windows("lua", info)
+    assert ok, message
+    assert (tmp_path / "lua.exe").read_bytes() == b"lua"
+    assert (tmp_path / "lua.exe.manifest").read_bytes() == b"lua5.1.exe.manifest"
+    assert (tmp_path / "Microsoft.VC80.CRT/msvcr80.dll").is_file()
+    entries["lua5.1.dll"] = b"changed"
+    data = _zip_bytes(**entries)
+    ok, message = tool_setup.download_tool_windows("lua", info, force=True)
+    assert not ok and "Checksum mismatch" in message
+    assert (tmp_path / "lua5.1.dll").read_bytes() == b"lua5.1.dll"
+
+
+def test_luacheck_uses_maintained_release_on_both_platforms():
+    info = tool_setup.load_checksums()["tools"]["luacheck"]
+    assert info["version"] == "1.2.0"
+    assert "/lunarmodules/luacheck/releases/download/v1.2.0/" in info["windows"]["url"]
+    assert info["darwin"]["install_cmd"].endswith("1.2.0-1")

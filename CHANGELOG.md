@@ -8,6 +8,9 @@ The desktop package is versioned separately from the addons (`mechanic-desktop`,
 
 ## [Unreleased]
 
+### Changed
+- Windows setup uses the verified Lua 5.1.5 archive and its runtime files. Windows, macOS and CI use Luacheck 1.2.0. The Python test matrix covers 3.11 through 3.15. MCP stays on 1.x because 2.3 removed the FastMCP import used by the adapter.
+
 ### Added
 - `lua.results` accepts an optional `queue_id` and returns `QUEUE_ID_MISMATCH` if the latest saved run differs or has no ID. `addon.output` includes the last completed API queue ID in `api_tests.queueId` and the text report.
 - `additional_wow_roots` config setting (and `MECHANIC_ADDITIONAL_WOW_ROOTS`) adds extra WoW installations, such as a client on another drive, to diagnostic discovery. `diagnostic.targets`, `sv.discover` and the file watcher search them in addition to `wow_root`; `addon.sync` and `env.status` still use only `wow_root`.

@@ -1,6 +1,6 @@
 # Mechanic Desktop CI/dev constraints
 #
-# Direct application and test tooling is pinned so the Python 3.11-3.13 matrix
+# Direct application and test tooling is pinned so the Python 3.11-3.15 matrix
 # does not silently move to a new formatter, test runner, or web stack.
 # Transitive dependencies (starlette, anyio, ...) are resolved by pip within
 # these direct pins and are not locked. MCP is part of the dev extra so the
@@ -8,7 +8,7 @@
 #
 # Verify compatibility before changing a pin with:
 #   python -m pip check
-#   python -c "import sys; assert (3, 11) <= sys.version_info[:2] <= (3, 13)"
+#   python -c "import sys; assert (3, 11) <= sys.version_info[:2] <= (3, 15)"
 
 build==1.6.1
 setuptools==84.2.1

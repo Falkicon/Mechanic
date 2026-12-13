@@ -20,7 +20,7 @@ For the architecture findings and validation limits, see the [September 2026 qua
 
 ### Prerequisites
 
-- Python 3.11 or higher (CI covers 3.11 to 3.13)
+- Python 3.11 or higher (CI covers 3.11 to 3.15)
 - World of Warcraft with both `!Mechanic` and `Mechanic` installed for the full diagnostic hub
 - Git for version-control and release commands
 - Lua 5.1 for the real bootstrap contract tests (optional for normal use)

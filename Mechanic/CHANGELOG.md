@@ -4,6 +4,8 @@ All notable changes to the Mechanic in-game addons will be documented in this fi
 
 ## [Unreleased]
 
+Updated AceDB to r40 and AceConfigDialog to r94 from [Ace3](https://github.com/WoWUIDev/Ace3/tree/8767719942600158bd696f759391a6e0af8ad2b6) in the addon and template, and [LibDBIcon](https://www.wowace.com/projects/libdbicon-1-0) to r57 in the addon.
+
 TOC versions are not bumped yet (`!Mechanic` 1.4.6, `Mechanic` 1.3.7); these entries ship with the next release.
 
 ### Added

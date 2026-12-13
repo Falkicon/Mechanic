@@ -156,7 +156,7 @@ for suite in tests/*_regressions.lua; do lua5.1 "$suite"; done
 for suite in tests/*_regressions.cjs; do node "$suite"; done
 ```
 
-Set `MECHANIC_LUA` to a Lua 5.1 executable to enable the Python-to-Lua queue contract tests and the sandbox tests. The MCP adapter tests run with the `dev` extra. CI is configured for Python 3.11–3.13 on Windows and Linux, plus wheel smoke, MCP, dashboard, Lua, and lint jobs. See [validation evidence and limits](docs/quality-improvements.md#verified-locally-on-2026-09-05) (a dated snapshot).
+Set `MECHANIC_LUA` to a Lua 5.1 executable to enable the Python-to-Lua queue contract tests and the sandbox tests. The MCP adapter tests run with the `dev` extra. CI is configured for Python 3.11–3.15 on Windows and Linux, plus wheel smoke, MCP, dashboard, Lua, and lint jobs. See [validation evidence and limits](docs/quality-improvements.md#verified-locally-on-2026-09-05) (a dated snapshot).
 
 ## Keybindings
 

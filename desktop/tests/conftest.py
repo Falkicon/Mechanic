@@ -50,7 +50,7 @@ def isolate_mechanic_discovery(monkeypatch: pytest.MonkeyPatch):
     # The production discovery fallback intentionally checks well-known
     # machine paths.  Patch only the test process; production behavior stays
     # unchanged while tests remain deterministic on developer and CI hosts.
-    monkeypatch.setattr(config, "get_common_wow_roots", lambda: [])
+    monkeypatch.setattr(config, "get_common_wow_roots", list)
     monkeypatch.setattr(
         config,
         "get_config_paths",

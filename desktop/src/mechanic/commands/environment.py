@@ -7,6 +7,7 @@ import asyncio
 import json
 import os
 import re
+from functools import partial
 import shutil
 import stat
 import subprocess
@@ -832,7 +833,7 @@ def register_commands(server):
                             target=str(target_path),
                             reason=f"update from {src_lib.name}",
                         ),
-                        lambda: _replace_library(src_lib, target_path),
+                        partial(_replace_library, src_lib, target_path),
                         f"Force updated from {src_lib.name}",
                     )
                     if ok:
@@ -869,7 +870,7 @@ def register_commands(server):
                     target=str(target_path),
                     reason=f"copy from {src_lib.name}",
                 ),
-                lambda: _copy_library(src_lib, target_path),
+                partial(_copy_library, src_lib, target_path),
                 f"Copied from {src_lib.name}",
             )
             if ok:
@@ -905,7 +906,7 @@ def register_commands(server):
                         target=str(target_path),
                         reason="remove (not in config)",
                     ),
-                    lambda: _remove_tree_robust(target_path),
+                    partial(_remove_tree_robust, target_path),
                     "Not in libs.json config",
                 )
                 if ok:
@@ -1059,8 +1060,6 @@ def register_commands(server):
 
     class EnvStatusInput(BaseModel):
         """Empty input for env.status"""
-
-        pass
 
     class EnvStatusResult(BaseModel):
         wow_root: Optional[str]

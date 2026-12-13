@@ -1110,7 +1110,7 @@ def mcp(ctx, transport, port, host, allow_remote):
         _ = FastMCP
     except ImportError:
         click.secho("[X] FastMCP not installed", fg="red")
-        click.echo("    Install with: pip install mcp")
+        click.echo('    Install with: pip install "mcp>=1.28,<2"')
         sys.exit(1)
 
     # Create enhanced MCP server with rich descriptions

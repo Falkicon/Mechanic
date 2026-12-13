@@ -265,7 +265,9 @@ async def test_mcp_routes_once_through_execute_and_reports_mutation(monkeypatch)
     result = json.loads(text.split("--- Full Response ---", 1)[1])
     assert result["success"] and result["data"] == {"count": 3}
     assert calls == ["route.test"] and seen == [3]
-    with pytest.raises(Exception):
+    from mcp.server.fastmcp.exceptions import ToolError
+
+    with pytest.raises(ToolError):
         await mcp.call_tool("route-test", {"count": "bad"})
     assert len(calls) == 1
 

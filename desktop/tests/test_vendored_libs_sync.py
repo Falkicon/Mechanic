@@ -51,7 +51,7 @@ def test_checksums_all_downloadable_assets_have_valid_sha256():
 
     luacheck = tools["luacheck"]
     assert luacheck["windows"]["url"]
-    assert "luarocks install luacheck" in luacheck.get("note", "")
+    assert "luarocks install luacheck" in luacheck["darwin"]["install_cmd"]
 
     checked_urls = []
 
@@ -196,3 +196,15 @@ async def test_repository_addon_tocs_pass_addon_validate(addon_name, addon_dir):
     assert result.data.errors == []
     assert result.data.interface_version is not None
     assert "120107" in result.data.interface_version
+
+
+@pytest.mark.parametrize(
+    ("path", "minimum"),
+    [
+        ("AceDB-3.0/AceDB-3.0.lua", 40),
+        ("AceConfig-3.0/AceConfigDialog-3.0/AceConfigDialog-3.0.lua", 94),
+        ("LibDBIcon-1.0/LibDBIcon-1.0.lua", 57),
+    ],
+)
+def test_vendored_revision_floor(path, minimum):
+    assert int(_extract_minor(REPO_ROOT / "Mechanic" / "Libs" / path)) >= minimum

@@ -635,7 +635,7 @@ def find_commented_code_blocks(
         # A run is consecutive line comments holding code; prose or a gap ends it.
         run = {"first": 0, "last": 0, "count": 0, "prev": 0}
 
-        def flush() -> None:
+        def flush(run=run, rel_path=rel_path) -> None:
             if run["count"] >= _MIN_COMMENTED_LINES:
                 report(rel_path, run["first"], run["last"], run["count"])
             run.update(first=0, last=0, count=0)
