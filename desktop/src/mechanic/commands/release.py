@@ -14,6 +14,7 @@ from afd import CommandResult, error, success
 from afd.core.metadata import create_source
 from pydantic import BaseModel, Field
 
+from ..analysis_common import find_addon_tocs, find_main_toc
 from ..config import find_addon_path
 from ._common import (
     addon_not_found,
@@ -88,9 +89,13 @@ def _invalid_category_error(category: str):
     )
 
 
+def find_tocs(addon_path: Path, addon: Optional[str] = None) -> List[Path]:
+    """Return all ``*.toc`` files directly inside ``addon_path``, sorted by name."""
+    return find_addon_tocs(addon_path, addon)
+
+
 def pick_toc(addon_path: Path, addon: str) -> Optional[Path]:
-    tocs = sorted(addon_path.glob("*.toc"))
-    return next((t for t in tocs if t.stem == addon), tocs[0] if tocs else None)
+    return find_main_toc(addon_path, addon)
 
 
 def apply_version(content: str, version: str) -> str:
@@ -152,6 +157,7 @@ def register_commands(server):
         old_version: Optional[str] = None
         new_version: str
         toc_file: str
+        toc_files: List[str] = Field(default_factory=list)
 
     @server.command(
         name="version.bump",
@@ -169,27 +175,46 @@ def register_commands(server):
         if not addon_path:
             return addon_not_found(input.addon)
 
-        main_toc = pick_toc(addon_path, input.addon)
-        if not main_toc:
+        tocs = find_tocs(addon_path, input.addon)
+        if not tocs:
             return error(
                 code="NO_TOC",
                 message="No .toc file found in addon folder",
                 suggestion="Ensure the addon has a valid .toc file",
             )
 
-        content, eol = await asyncio.to_thread(read_text_eol, main_toc)
-        match = re.search(r"^##[ \t]*Version:[ \t]*(.*)$", content, re.MULTILINE)
-        old_version = match.group(1).strip() if match else None
+        main_toc = tocs[0]
 
-        await asyncio.to_thread(
-            write_text_eol, main_toc, apply_version(content, input.version), eol
-        )
+        def _bump_all() -> Optional[str]:
+            primary_old: Optional[str] = None
+            for toc in tocs:
+                content, eol = read_text_eol(toc)
+                if toc == main_toc:
+                    match = re.search(
+                        r"^##[ \t]*Version:[ \t]*(.*)$", content, re.MULTILINE
+                    )
+                    primary_old = match.group(1).strip() if match else None
+                write_text_eol(toc, apply_version(content, input.version), eol)
+            return primary_old
 
-        src = create_source(
-            type="file",
-            id=f"toc-{input.addon}",
-            title=main_toc.name,
-            location=str(main_toc),
+        old_version = await asyncio.to_thread(_bump_all)
+
+        sources = [
+            create_source(
+                type="file",
+                id=f"toc-{input.addon}"
+                if toc == main_toc
+                else f"toc-{input.addon}-{toc.stem}",
+                title=toc.name,
+                location=str(toc),
+            )
+            for toc in tocs
+        ]
+
+        reasoning = (
+            f"Updated version from {old_version or 'none'} to {input.version}"
+            if len(tocs) == 1
+            else f"Updated version from {old_version or 'none'} to {input.version} across {len(tocs)} TOC files"
         )
 
         return success(
@@ -198,9 +223,10 @@ def register_commands(server):
                 old_version=old_version,
                 new_version=input.version,
                 toc_file=main_toc.name,
+                toc_files=[t.name for t in tocs],
             ),
-            reasoning=f"Updated version from {old_version or 'none'} to {input.version}",
-            sources=[src],
+            reasoning=reasoning,
+            sources=sources,
             confidence=1.0,
         )
 
@@ -576,13 +602,14 @@ def register_commands(server):
         addon_path = find_addon_path(input.addon, input.path)
         if not addon_path:
             return addon_not_found(input.addon)
-        toc = pick_toc(addon_path, input.addon)
-        if not toc:
+        tocs = find_tocs(addon_path, input.addon)
+        if not tocs:
             return error(
                 code="NO_TOC",
                 message="No .toc file found",
                 suggestion="Provide the addon folder containing its TOC",
             )
+        toc = tocs[0]
         tag = input.version if input.version.startswith("v") else f"v{input.version}"
 
         failure = await preflight_release(addon_path, tag)
@@ -596,8 +623,14 @@ def register_commands(server):
             steps_planned=[
                 ReleaseStep(
                     command="version.bump",
-                    target=str(toc),
-                    description=f"Set version to {input.version}",
+                    target=", ".join(str(t) for t in tocs)
+                    if len(tocs) > 1
+                    else str(toc),
+                    description=(
+                        f"Set version to {input.version} in {len(tocs)} TOC files"
+                        if len(tocs) > 1
+                        else f"Set version to {input.version}"
+                    ),
                 ),
                 ReleaseStep(
                     command="changelog.add",

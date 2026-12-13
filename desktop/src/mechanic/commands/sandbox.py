@@ -30,8 +30,8 @@ from afd import CommandResult, success, error
 from afd.core.metadata import create_source
 from pydantic import BaseModel, Field
 
-from ..config import get_config, find_addon_path
-from ..lua_strings import quote_lua_string
+from ..config import find_addon_path, get_data_dir
+from ..lua_strings import encode_lua_value, quote_lua_string
 from ..pipeline_paths import find_lua_exe, find_repo_root, get_apidefs_dir
 from ..resources import resource_path
 from .api import parse_lua_table_simple
@@ -165,7 +165,7 @@ def find_sandbox_folder() -> Path:
     root = find_repo_root()
     if root:
         return root / "sandbox"
-    return get_config().data_dir / "sandbox"
+    return get_data_dir(create=False) / "sandbox"
 
 
 def _stubs_path() -> Path:
@@ -394,28 +394,7 @@ def _generate_sync(
 
 def _lua_config(values: Dict[str, Any]) -> str:
     """Serialise the runner config as a Lua chunk that returns a table."""
-
-    def encode(value: Any) -> str:
-        if isinstance(value, bool):
-            return "true" if value else "false"
-        if isinstance(value, (int, float)):
-            return repr(value)
-        if isinstance(value, str):
-            return quote_lua_string(value)
-        if isinstance(value, (list, tuple)):
-            return "{" + ", ".join(encode(item) for item in value) + "}"
-        if isinstance(value, dict):
-            return (
-                "{"
-                + ", ".join(
-                    f"[{quote_lua_string(str(k))}] = {encode(v)}"
-                    for k, v in value.items()
-                )
-                + "}"
-            )
-        raise TypeError(f"Cannot encode {type(value).__name__} for the Lua runner")
-
-    return "return " + encode(values) + "\n"
+    return "return " + encode_lua_value(values) + "\n"
 
 
 def _truncate(text: str, limit: int = MAX_CAPTURED_BYTES) -> str:
@@ -469,6 +448,141 @@ def _lua_missing() -> CommandResult[Any]:
     )
 
 
+def _generate_with_discovery(
+    namespace: Optional[str], force: bool
+) -> Tuple[str, Dict[str, Any]]:
+    """Resolve APIDefs directory and run stub generation off the event loop."""
+    apidefs_path = get_apidefs_dir()
+    if apidefs_path is None:
+        return "error", {
+            "code": "MECHANIC_NOT_FOUND",
+            "message": "Could not find the Mechanic repository (Mechanic/Mechanic.toc)",
+            "suggestion": "Run from the Mechanic repository or set dev_path",
+        }
+    if not apidefs_path.exists():
+        return "error", {
+            "code": "APIDEFS_NOT_FOUND",
+            "message": f"APIDefs folder not found at {apidefs_path}",
+            "suggestion": "Run api.refresh to generate Mechanic/UI/APIDefs",
+        }
+    status, payload = _generate_sync(apidefs_path, namespace, force)
+    if status == "ok":
+        payload["apidefs_path"] = str(apidefs_path)
+    return status, payload
+
+
+def _read_stubs_status() -> StatusResult:
+    """Stat and parse generated stubs off the event loop."""
+    stubs_path = _stubs_path()
+    if not stubs_path.exists():
+        return StatusResult(stubs_exist=False)
+
+    last_modified = datetime.fromtimestamp(stubs_path.stat().st_mtime).isoformat()
+    content = stubs_path.read_text(encoding="utf-8", errors="replace")
+    total_count, protected_count, normal_count = _count_stubs(content)
+    return StatusResult(
+        stubs_exist=True,
+        stubs_path=str(stubs_path),
+        stubs_generated=total_count,
+        protected_count=protected_count,
+        normal_count=normal_count,
+        last_modified=last_modified,
+    )
+
+
+def _prepare_exec(addon: Optional[str], load_stubs: bool) -> Tuple[str, Any]:
+    """Resolve Lua executable, stubs, and optional addon sources off the event loop."""
+    lua_path = find_lua_exe()
+    if not lua_path:
+        return "lua_missing", None
+
+    stubs_path = _stubs_path()
+    config: Dict[str, Any] = {"mode": "exec", "marker": secrets.token_hex(8)}
+    if load_stubs and stubs_path.exists():
+        config["stubs"] = str(stubs_path)
+
+    if addon:
+        addon_path = find_dev_addon_path(addon)
+        if not addon_path:
+            return "addon_not_found", None
+        core_path = addon_path / "Core"
+        if core_path.exists():
+            config["sources"] = [
+                str(lua_file)
+                for lua_file in sorted(core_path.rglob("*.lua"))
+                if not lua_file.name.endswith("_spec.lua")
+            ]
+
+    return "ok", (lua_path, config)
+
+
+def _prepare_test(addon: str, test_filter: Optional[str]) -> Tuple[str, Any]:
+    """Discover addon test/source files and runner inputs off the event loop."""
+    addon_path = find_dev_addon_path(addon)
+    if not addon_path:
+        return "addon_not_found", None
+
+    core_path = addon_path / "Core"
+    tests_path = addon_path / "Tests"
+
+    spec_files: List[Path] = []
+    source_files: List[Path] = []
+
+    if core_path.exists():
+        spec_files.extend(core_path.rglob("*_spec.lua"))
+        # Only top-level Core/*.lua are loaded: subdirectories have
+        # cross-dependencies that need addon.test with the full TOC.
+        all_lua = [
+            f for f in core_path.glob("*.lua") if not f.name.endswith("_spec.lua")
+        ]
+
+        def load_order_key(path):
+            # init.lua first, then alphabetically
+            return (0 if path.name == "init.lua" else 1, str(path))
+
+        source_files = sorted(all_lua, key=load_order_key)
+
+    if tests_path.exists():
+        spec_files.extend(tests_path.rglob("*_spec.lua"))
+
+    spec_files = sorted(set(spec_files), key=lambda path: path.as_posix())
+
+    if not spec_files:
+        if not core_path.exists() and not tests_path.exists():
+            return "no_test_folders", None
+        return "no_specs", None
+
+    lua_path = find_lua_exe()
+    if not lua_path:
+        return "lua_missing", None
+
+    framework_path = resource_path("sandbox_test_framework.lua")
+    if not framework_path.exists():
+        return "framework_missing", None
+
+    stubs_path = _stubs_path()
+    stubs_exist = stubs_path.exists()
+    config: Dict[str, Any] = {
+        "mode": "test",
+        "framework": str(framework_path),
+        "sources": [str(path) for path in source_files],
+        "specs": [
+            {
+                "path": str(path),
+                "name": path.relative_to(addon_path).as_posix(),
+            }
+            for path in spec_files
+        ],
+        "require_root": addon_path.as_posix(),
+    }
+    if stubs_exist:
+        config["stubs"] = str(stubs_path)
+    if test_filter:
+        config["filter"] = test_filter
+
+    return "ok", (lua_path, config, addon_path, source_files, spec_files, stubs_exist)
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # COMMANDS
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -497,23 +611,9 @@ def register_commands(server):
                 suggestion="Use a namespace such as C_Spell",
             )
 
-        apidefs_path = get_apidefs_dir()
-        if apidefs_path is None:
-            return error(
-                code="MECHANIC_NOT_FOUND",
-                message="Could not find the Mechanic repository (Mechanic/Mechanic.toc)",
-                suggestion="Run from the Mechanic repository or set dev_path",
-            )
-        if not apidefs_path.exists():
-            return error(
-                code="APIDEFS_NOT_FOUND",
-                message=f"APIDefs folder not found at {apidefs_path}",
-                suggestion="Run api.refresh to generate Mechanic/UI/APIDefs",
-            )
-
         try:
             status, payload = await asyncio.to_thread(
-                _generate_sync, apidefs_path, input.namespace, input.force
+                _generate_with_discovery, input.namespace, input.force
             )
         except OSError as exc:
             return error(
@@ -528,7 +628,7 @@ def register_commands(server):
             type="file",
             id="apidefs",
             title="APIDefs Database",
-            location=str(apidefs_path),
+            location=payload["apidefs_path"],
         )
         if payload["up_to_date"]:
             reasoning = (
@@ -569,28 +669,20 @@ def register_commands(server):
     async def sandbox_status(
         input: StatusInput, context: Any = None
     ) -> CommandResult[StatusResult]:
-        stubs_path = _stubs_path()
+        status = await asyncio.to_thread(_read_stubs_status)
 
-        if not stubs_path.exists():
+        if not status.stubs_exist:
             return success(
-                data=StatusResult(stubs_exist=False),
+                data=status,
                 reasoning="No stubs generated yet. Run sandbox.generate first.",
             )
 
-        last_modified = datetime.fromtimestamp(stubs_path.stat().st_mtime).isoformat()
-        content = stubs_path.read_text(encoding="utf-8", errors="replace")
-        total_count, protected_count, normal_count = _count_stubs(content)
-
         return success(
-            data=StatusResult(
-                stubs_exist=True,
-                stubs_path=str(stubs_path),
-                stubs_generated=total_count,
-                protected_count=protected_count,
-                normal_count=normal_count,
-                last_modified=last_modified,
+            data=status,
+            reasoning=(
+                f"Stubs ready: {status.stubs_generated} APIs "
+                f"({status.protected_count} protected, {status.normal_count} normal)"
             ),
-            reasoning=f"Stubs ready: {total_count} APIs ({protected_count} protected, {normal_count} normal)",
         )
 
     @server.command(
@@ -607,30 +699,18 @@ def register_commands(server):
     async def sandbox_exec(
         input: ExecInput, context: Any = None
     ) -> CommandResult[ExecResult]:
-        lua_path = find_lua_exe()
-        if not lua_path:
+        prep_status, prep_payload = await asyncio.to_thread(
+            _prepare_exec, input.addon, input.load_stubs
+        )
+        if prep_status == "lua_missing":
             return _lua_missing()
-
-        stubs_path = _stubs_path()
-        config: Dict[str, Any] = {"mode": "exec", "marker": secrets.token_hex(8)}
-        if input.load_stubs and stubs_path.exists():
-            config["stubs"] = str(stubs_path)
-
-        if input.addon:
-            addon_path = find_dev_addon_path(input.addon)
-            if not addon_path:
-                return error(
-                    code="ADDON_NOT_FOUND",
-                    message=f"Addon '{input.addon}' not found in _dev_ folder",
-                    suggestion="Check addon name or path",
-                )
-            core_path = addon_path / "Core"
-            if core_path.exists():
-                config["sources"] = [
-                    str(lua_file)
-                    for lua_file in sorted(core_path.rglob("*.lua"))
-                    if not lua_file.name.endswith("_spec.lua")
-                ]
+        if prep_status == "addon_not_found":
+            return error(
+                code="ADDON_NOT_FOUND",
+                message=f"Addon '{input.addon}' not found in _dev_ folder",
+                suggestion="Check addon name or path",
+            )
+        lua_path, config = prep_payload
 
         try:
             result = await asyncio.to_thread(
@@ -680,82 +760,38 @@ def register_commands(server):
     async def sandbox_test(
         input: TestInput, context: Any = None
     ) -> CommandResult[TestResult]:
-        addon_path = find_dev_addon_path(input.addon)
-        if not addon_path:
+        prep_status, prep_payload = await asyncio.to_thread(
+            _prepare_test, input.addon, input.filter
+        )
+        if prep_status == "addon_not_found":
             return error(
                 code="ADDON_NOT_FOUND",
                 message=f"Addon '{input.addon}' not found in _dev_ folder",
                 suggestion="Check addon name or path",
             )
-
-        # Spec files come from Core/*_spec.lua and Tests/**/*_spec.lua.
-        core_path = addon_path / "Core"
-        tests_path = addon_path / "Tests"
-
-        spec_files: List[Path] = []
-        source_files: List[Path] = []
-
-        if core_path.exists():
-            spec_files.extend(core_path.rglob("*_spec.lua"))
-            # Only top-level Core/*.lua are loaded: subdirectories have
-            # cross-dependencies that need addon.test with the full TOC.
-            all_lua = [
-                f for f in core_path.glob("*.lua") if not f.name.endswith("_spec.lua")
-            ]
-
-            def load_order_key(path):
-                # init.lua first, then alphabetically
-                return (0 if path.name == "init.lua" else 1, str(path))
-
-            source_files = sorted(all_lua, key=load_order_key)
-
-        if tests_path.exists():
-            spec_files.extend(tests_path.rglob("*_spec.lua"))
-
-        spec_files = sorted(set(spec_files), key=lambda path: path.as_posix())
-
-        if not spec_files:
-            if not core_path.exists() and not tests_path.exists():
-                return error(
-                    code="NO_TEST_FOLDERS",
-                    message=f"No Core/ or Tests/ folder found in {input.addon}",
-                    suggestion="Create Tests/Core/*_spec.lua for sandbox tests",
-                )
+        if prep_status == "no_test_folders":
+            return error(
+                code="NO_TEST_FOLDERS",
+                message=f"No Core/ or Tests/ folder found in {input.addon}",
+                suggestion="Create Tests/Core/*_spec.lua for sandbox tests",
+            )
+        if prep_status == "no_specs":
             return success(
                 data=TestResult(addon=input.addon, passed=True, total=0),
                 reasoning=f"No test files (*_spec.lua) found in {input.addon}/Core or {input.addon}/Tests",
             )
-
-        lua_path = find_lua_exe()
-        if not lua_path:
+        if prep_status == "lua_missing":
             return _lua_missing()
-
-        framework_path = resource_path("sandbox_test_framework.lua")
-        if not framework_path.exists():
+        if prep_status == "framework_missing":
             return error(
                 code="FRAMEWORK_MISSING",
                 message="The packaged sandbox test framework is missing",
                 suggestion="Reinstall mechanic-desktop",
             )
 
-        stubs_path = _stubs_path()
-        config: Dict[str, Any] = {
-            "mode": "test",
-            "framework": str(framework_path),
-            "sources": [str(path) for path in source_files],
-            "specs": [
-                {
-                    "path": str(path),
-                    "name": path.relative_to(addon_path).as_posix(),
-                }
-                for path in spec_files
-            ],
-            "require_root": addon_path.as_posix(),
-        }
-        if stubs_path.exists():
-            config["stubs"] = str(stubs_path)
-        if input.filter:
-            config["filter"] = input.filter
+        lua_path, config, addon_path, source_files, spec_files, stubs_exist = (
+            prep_payload
+        )
 
         start_time = time.perf_counter()
         try:
@@ -830,7 +866,7 @@ def register_commands(server):
         )
         if input.filter and total == 0:
             reasoning += f" (no tests matched filter '{input.filter}')"
-        if not stubs_path.exists():
+        if not stubs_exist:
             reasoning += "\nWoW API stubs not generated (run sandbox.generate)"
         if stderr_text:
             reasoning += f"\nStderr: {stderr_text[:200]}"

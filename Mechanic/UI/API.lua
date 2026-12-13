@@ -25,7 +25,7 @@ APIModule.hideRestricted = true -- Hide all protected/restricted APIs (default: 
 
 -- Import definitions
 local API_DEFINITIONS = ns.APIDefinitions
-local ICON_PATH = [[Interface\AddOns\Mechanic\Assets\Icons\]]
+local ICON_PATH = [[Interface\AddOns\Mechanic\assets\Icons\]]
 
 local function GetAPINamespace(apiKey)
 	return apiKey and apiKey:match("^(.+)%.") or "Global"
@@ -274,8 +274,10 @@ local IMPACT_EXPLANATIONS = {
 	RESTRICTED = "This API is fully protected in 12.0. Calls will be blocked or return nil.",
 	CONDITIONAL = "This API works but may return secret values under certain conditions.",
 	HIGH = "Major changes expected. Review usage carefully before Midnight.",
+	NORMAL = "No significant changes expected for this API.",
 	SAFE = "No significant changes expected for this API.",
 }
+APIModule.IMPACT_EXPLANATIONS = IMPACT_EXPLANATIONS
 
 -- Parse secret behavior notation into human-readable text
 local function ParseSecretBehavior(note)
@@ -868,7 +870,7 @@ function APIModule:BuildAPIPanel(parent, apiDef)
 	yOffset = yOffset - 18
 
 	-- Impact explanation (human-readable)
-	local impactExplanation = IMPACT_EXPLANATIONS[apiDef.midnightImpact]
+	local impactExplanation = IMPACT_EXPLANATIONS[apiDef.midnightImpact or "NORMAL"]
 	if impactExplanation then
 		local explainLabel = Mechanic.Utils:GetOrCreateWidget(parent, "impactExplainLabel", function(p)
 			local label = p:CreateFontString(nil, "OVERLAY", FenUI:GetFont("fontSmall"))
@@ -956,7 +958,7 @@ function APIModule:BuildAPIPanel(parent, apiDef)
 	paramsHeader:Show()
 	yOffset = yOffset - 20
 
-	for i, param in ipairs(apiDef.params) do
+	for i, param in ipairs(apiDef.params or {}) do
 		local paramRow = self:CreateParamInput(parent, param, i, yOffset)
 		yOffset = yOffset - 28
 	end
@@ -1151,7 +1153,7 @@ function APIModule:CreateParamInput(parent, param, index, yOffset)
 	if defaultValue == nil and examples and #examples > 0 then
 		defaultValue = examples[1].value
 	end
-	input:SetText(tostring(defaultValue or ""))
+	input:SetText(defaultValue ~= nil and tostring(defaultValue) or "")
 	input:Show()
 
 	local typeLabel = Mechanic.Utils:GetOrCreateWidget(row, "typeLabel", function(p)
@@ -1282,21 +1284,29 @@ function APIModule:RunAPI(apiDef)
 	end
 
 	-- Gather and validate parameters
+	local paramDefs = apiDef.params or {}
+	local paramCount = #paramDefs
 	local params = {}
 	local missingParams = {}
-	for _, paramDef in ipairs(apiDef.params) do
+	for i, paramDef in ipairs(paramDefs) do
 		local input = self.paramInputs[paramDef.name]
 		local rawValue = input and input:GetText() or ""
-		local value = ConvertParamValue(paramDef, rawValue ~= "" and rawValue or paramDef.default)
-		
+		local rawOrDefault
+		if rawValue ~= "" then
+			rawOrDefault = rawValue
+		else
+			rawOrDefault = paramDef.default
+		end
+		local value = ConvertParamValue(paramDef, rawOrDefault)
+
 		-- Check for required params that are nil/empty (no default provided)
 		if value == nil and paramDef.default == nil then
 			table.insert(missingParams, paramDef.name)
 		end
 
-		table.insert(params, value)
+		params[i] = value
 	end
-	
+
 	-- If required parameters are missing, show error instead of running
 	if #missingParams > 0 then
 		local resultData = {
@@ -1316,7 +1326,7 @@ function APIModule:RunAPI(apiDef)
 
 	-- Execute API
 	local startTime = debugprofilestop()
-	local success, results = Mechanic.Utils:SafeCall(func, unpack(params))
+	local success, results = Mechanic.Utils:SafeCall(func, unpack(params, 1, paramCount))
 	local endTime = debugprofilestop()
 	local duration = (endTime - startTime)
 
@@ -1547,15 +1557,16 @@ function APIModule:RunAPISilent(apiDef)
 	end
 
 	-- Use defaults for parameters
+	local paramDefs = apiDef.params or {}
+	local paramCount = #paramDefs
 	local params = {}
-	for _, paramDef in ipairs(apiDef.params) do
-		local value = ConvertParamValue(paramDef, paramDef.default)
-		table.insert(params, value)
+	for i, paramDef in ipairs(paramDefs) do
+		params[i] = ConvertParamValue(paramDef, paramDef.default)
 	end
 
 	-- Execute API
 	local startTime = debugprofilestop()
-	local success, results = Mechanic.Utils:SafeCall(func, unpack(params))
+	local success, results = Mechanic.Utils:SafeCall(func, unpack(params, 1, paramCount))
 	local endTime = debugprofilestop()
 	local duration = (endTime - startTime)
 
@@ -1620,12 +1631,14 @@ function APIModule:ExecuteAPITest(apiDef, inputParams)
 	
 	-- Build parameters (use inputParams if provided, otherwise defaults)
 	inputParams = inputParams or {}
+	local paramDefs = apiDef.params or {}
+	local paramCount = #paramDefs
 	local params = {}
 	local missingParams = {}
-	
-	for _, paramDef in ipairs(apiDef.params or {}) do
+
+	for i, paramDef in ipairs(paramDefs) do
 		local value
-		
+
 		-- Check inputParams first (by name)
 		if inputParams[paramDef.name] ~= nil then
 			value = inputParams[paramDef.name]
@@ -1633,17 +1646,17 @@ function APIModule:ExecuteAPITest(apiDef, inputParams)
 			-- Fall back to default
 			value = paramDef.default
 		end
-		
+
 		value = ConvertParamValue(paramDef, value)
-		
+
 		-- Check for required params that are nil (no default, no input)
 		if value == nil and paramDef.default == nil then
 			table.insert(missingParams, paramDef.name)
 		end
-		
-		table.insert(params, value)
+
+		params[i] = value
 	end
-	
+
 	-- If required parameters are missing, return error
 	if #missingParams > 0 then
 		local resultData = {
@@ -1658,10 +1671,10 @@ function APIModule:ExecuteAPITest(apiDef, inputParams)
 		self:SaveAPIResult(apiDef.key, resultData)
 		return resultData
 	end
-	
+
 	-- Execute API
 	local startTime = debugprofilestop()
-	local success, results = Mechanic.Utils:SafeCall(func, unpack(params))
+	local success, results = Mechanic.Utils:SafeCall(func, unpack(params, 1, paramCount))
 	local endTime = debugprofilestop()
 	local duration = (endTime - startTime)
 	
@@ -1847,9 +1860,14 @@ local function SerializeForSV(value, depth)
 				result["_truncated"] = true
 				break
 			end
-			local keyType = type(k)
-			if keyType == "string" or keyType == "number" then
-				result[k] = SerializeForSV(v, depth + 1)
+			if IsSecret(k) then
+				local safeKey = result["[secret]"] == nil and "[secret]" or ("[secret:" .. count .. "]")
+				result[safeKey] = SerializeForSV(v, depth + 1)
+			else
+				local keyType = type(k)
+				if keyType == "string" or keyType == "number" then
+					result[k] = SerializeForSV(v, depth + 1)
+				end
 			end
 		end
 		return result

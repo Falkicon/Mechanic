@@ -213,7 +213,7 @@ Additional offline regressions from the repository root: `lua tests/<name>_regre
 ## Development Workflow
 
 1. **Environment Setup**:
-   - From `desktop/`, install the development dependencies with `python -m pip install -c constraints-dev.txt -e ".[dev]"`. The command framework is the hosted `afd` package (`afd>=0.8.0,<0.9` in `pyproject.toml`, pinned in `constraints-dev.txt`); the repository no longer vendors a copy.
+   - From `desktop/`, install the development dependencies with `python -m pip install -c constraints-dev.txt -e ".[dev]"`. The command framework is the hosted `afd` package (`afd>=0.14.0,<0.15` in `pyproject.toml`, pinned in `constraints-dev.txt`); the repository no longer vendors a copy.
    - For Windows Lua/Busted compilation, see `desktop/scripts/setup_dev_env.bat`. It installs dependencies; do not run it just to inspect repository state. `mech setup` downloads checksum-verified Lua tools for the user.
    - Query `tools.status` through MCP before using external addon tools. `addon.test` requires an addon input.
 

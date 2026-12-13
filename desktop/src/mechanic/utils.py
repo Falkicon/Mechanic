@@ -2,6 +2,7 @@
 Utility functions for Mechanic Desktop.
 """
 
+import math
 import subprocess
 import sys
 
@@ -78,6 +79,8 @@ def _trigger_reload_windows(keys: str, delay: float) -> bool:
             ["powershell", "-NoProfile", "-Command", ps_script],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             check=False,
             timeout=RELOAD_TIMEOUT_SECONDS,
         )
@@ -86,11 +89,24 @@ def _trigger_reload_windows(keys: str, delay: float) -> bool:
         return False
 
 
+def _escape_applescript_string(value: str) -> str:
+    """Escape backslashes and double quotes for an AppleScript string literal."""
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
 def _trigger_reload_macos(keys: str, delay: float) -> bool:
     """macOS implementation using AppleScript."""
     # Parse SendKeys-style modifiers and convert to AppleScript
     # SendKeys: ^ = Ctrl, + = Shift, % = Alt
     # AppleScript: control down, shift down, option down, command down
+    if not isinstance(keys, str):
+        return False
+    try:
+        delay_val = float(delay)
+    except (TypeError, ValueError):
+        return False
+    if not math.isfinite(delay_val) or delay_val < 0:
+        return False
 
     modifiers = []
     key_char = keys
@@ -105,16 +121,22 @@ def _trigger_reload_macos(keys: str, delay: float) -> bool:
             modifiers.append("option down")
         key_char = key_char[1:]
 
+    # Reject empty keystrokes or control characters (including newlines)
+    if not key_char or any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in key_char):
+        return False
+
+    escaped_key = _escape_applescript_string(key_char)
+
     # Build the keystroke command
     modifier_str = ", ".join(modifiers)
     if modifier_str:
-        key_cmd = f'keystroke "{key_char}" using {{{modifier_str}}}'
+        key_cmd = f'keystroke "{escaped_key}" using {{{modifier_str}}}'
     else:
-        key_cmd = f'keystroke "{key_char}"'
+        key_cmd = f'keystroke "{escaped_key}"'
 
     script = f"""
     tell application "World of Warcraft" to activate
-    delay {delay}
+    delay {delay_val}
     tell application "System Events"
         {key_cmd}
     end tell
@@ -125,6 +147,8 @@ def _trigger_reload_macos(keys: str, delay: float) -> bool:
             ["osascript", "-e", script],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             check=False,
             timeout=RELOAD_TIMEOUT_SECONDS,
         )

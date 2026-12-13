@@ -6,7 +6,7 @@ local Mechanic = LibStub("AceAddon-3.0"):GetAddon(ADDON_NAME)
 local L = LibStub("AceLocale-3.0"):GetLocale("Mechanic", true)
 local InspectModule = Mechanic.Inspect
 local SafeValue = ns.SafeValue
-local ICON_PATH = [[Interface\AddOns\Mechanic\Assets\Icons\]]
+local ICON_PATH = [[Interface\AddOns\Mechanic\assets\Icons\]]
 
 local Properties = {}
 InspectModule.Properties = Properties
@@ -651,6 +651,7 @@ function Properties.inputs:Color(parent, label, r, g, b, a, key, onChange, onRes
 		local swatch = CreateFrame("Button", nil, rw)
 		swatch:SetSize(20, 20)
 		swatch:SetPoint("LEFT", rw.lblBtn, "RIGHT", 4, 0)
+		rw.swatch = swatch
 
 		local bg = swatch:CreateTexture(nil, "BACKGROUND")
 		bg:SetAllPoints()
@@ -663,24 +664,33 @@ function Properties.inputs:Color(parent, label, r, g, b, a, key, onChange, onRes
 		swatch:SetScript("OnClick", function()
 			local st = rw.state
 			local curR, curG, curB, curA = read(tex, "GetVertexColor")
+			local initR, initG, initB, initA = curR or 1, curG or 1, curB or 1, curA or 1
 			local function apply(nr, ng, nb, na)
 				tex:SetColorTexture(nr, ng, nb, na)
 				st.onChange(nr, ng, nb, na)
 			end
 			local function applyPicker()
 				local nr, ng, nb = ColorPickerFrame:GetColorRGB()
-				apply(nr, ng, nb, ColorPickerFrame:GetColorAlpha())
+				local na
+				if ColorPickerFrame.GetColorAlpha then
+					na = ColorPickerFrame:GetColorAlpha()
+				elseif OpacitySliderFrame and OpacitySliderFrame.GetValue then
+					na = 1 - OpacitySliderFrame:GetValue()
+				else
+					na = initA
+				end
+				apply(nr, ng, nb, na)
 			end
 			local info = {
-				r = curR or 1,
-				g = curG or 1,
-				b = curB or 1,
-				opacity = curA or 1,
+				r = initR,
+				g = initG,
+				b = initB,
+				opacity = initA,
 				hasOpacity = true,
 				swatchFunc = applyPicker,
 				opacityFunc = applyPicker,
-				cancelFunc = function(prev)
-					apply(prev.r, prev.g, prev.b, prev.opacity)
+				cancelFunc = function()
+					apply(initR, initG, initB, initA)
 				end,
 			}
 			if ColorPickerFrame.SetupColorPickerAndShow then
@@ -690,7 +700,7 @@ function Properties.inputs:Color(parent, label, r, g, b, a, key, onChange, onRes
 				ColorPickerFrame.opacityFunc = info.opacityFunc
 				ColorPickerFrame.cancelFunc = info.cancelFunc
 				ColorPickerFrame.hasOpacity = info.hasOpacity
-				ColorPickerFrame.opacity = info.opacity
+				ColorPickerFrame.opacity = 1 - initA
 				ColorPickerFrame:SetColorRGB(info.r, info.g, info.b)
 				ColorPickerFrame:Show()
 			end

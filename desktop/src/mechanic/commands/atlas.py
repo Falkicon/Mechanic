@@ -124,26 +124,13 @@ def _scan_atlases(
     return atlases, counts["xml"], counts["lua"]
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# COMMAND IMPLEMENTATIONS
-# ═══════════════════════════════════════════════════════════════════════════════
-
-
-async def _atlas_scan(
-    input: AtlasScanInput, context: Any = None
-) -> CommandResult[AtlasScanOutput]:
-    """
-    Scan wow-ui-source for atlas icons and generate atlas_index.json.
-
-    Searches XML and Lua files for atlas references and builds a searchable index.
-    """
-    source_path = Path(input.source_path)
+def _scan_and_write_atlas_index(
+    source_path_str: str, output_path_str: Optional[str]
+) -> Tuple[str, Any]:
+    """Validate source, scan atlases, and write atlas_index.json off the event loop."""
+    source_path = Path(source_path_str)
     if not source_path.exists():
-        return error(
-            code="SOURCE_NOT_FOUND",
-            message=f"Source path not found: {source_path}",
-            suggestion="Clone wow-ui-source: git clone https://github.com/Gethe/wow-ui-source",
-        )
+        return "source_not_found", source_path
 
     # Find the Interface/AddOns directory
     addons_path = source_path / "Interface" / "AddOns"
@@ -157,21 +144,15 @@ async def _atlas_scan(
                 addons_path = test_path
                 break
         else:
-            return error(
-                code="INVALID_SOURCE",
-                message="Could not find Blizzard addons in source path",
-                suggestion="Ensure source_path points to wow-ui-source root or Interface/AddOns",
-            )
+            return "invalid_source", None
 
     # Output path
     output_file = (
-        Path(input.output_path) if input.output_path else _get_default_index_path()
+        Path(output_path_str) if output_path_str else _get_default_index_path()
     )
     output_file.parent.mkdir(parents=True, exist_ok=True)
 
-    atlases, xml_count, lua_count = await asyncio.to_thread(
-        _scan_atlases, addons_path, source_path
-    )
+    atlases, xml_count, lua_count = _scan_atlases(addons_path, source_path)
 
     # Convert to serializable format
     index_data = {
@@ -191,47 +172,19 @@ async def _atlas_scan(
     # Write index
     output_file.write_text(json.dumps(index_data, indent=2), encoding="utf-8")
 
-    return success(
-        data=AtlasScanOutput(
-            atlas_count=len(atlases),
-            xml_count=xml_count,
-            lua_count=lua_count,
-            output_file=str(output_file),
-        ),
-        reasoning=f"Scanned {addons_path} and found {len(atlases)} unique atlas icons",
-        sources=[
-            create_source(type="directory", id="wow-ui-source", title="WoW UI Source")
-        ],
-    )
+    return "ok", (addons_path, output_file, len(atlases), xml_count, lua_count)
 
 
-async def _atlas_search(
-    input: AtlasSearchInput, context: Any = None
-) -> CommandResult[AtlasSearchOutput]:
-    """
-    Search Blizzard UI atlas icons by name pattern.
-
-    Supports wildcards: 'UI-*-Icon' matches 'UI-Quest-Icon', 'UI-Frame-Icon', etc.
-    """
-    # Find atlas index
+def _search_atlas_index(query: str, limit: int, include_files: bool) -> Tuple[str, Any]:
+    """Load atlas_index.json and run the search query off the event loop."""
     index_path = _find_atlas_index()
-
     if not index_path:
-        return error(
-            code="INDEX_NOT_FOUND",
-            message="Atlas index not found",
-            suggestion="Run atlas.scan first to generate the index",
-        )
+        return "not_found", None
 
-    # Load index
     try:
         data = json.loads(index_path.read_text(encoding="utf-8"))
-    except Exception as e:
-        return error(
-            code="INDEX_READ_ERROR",
-            message=f"Failed to read atlas index: {e}",
-            suggestion="Regenerate the index with atlas.scan",
-        )
+    except Exception as exc:
+        return "read_error", exc
 
     # Handle both old format (dict of names) and new format (with meta)
     if "atlases" in data:
@@ -241,7 +194,6 @@ async def _atlas_search(
         atlases = data
 
     # Build search pattern
-    query = input.query
     if "*" in query:
         pattern = _wildcard_to_regex(query)
         matches = [
@@ -260,17 +212,91 @@ async def _atlas_search(
 
     # Build results
     total = len(matches)
-    truncated = total > input.limit
-    matches = matches[: input.limit]
+    truncated = total > limit
+    matches = matches[:limit]
 
     icons = []
     for name, info in matches:
         icon = AtlasIcon(name=name)
         if isinstance(info, dict):
             icon.types = info.get("types")
-            if input.include_files:
+            if include_files:
                 icon.files = info.get("files")
         icons.append(icon)
+
+    return "ok", (index_path, total, icons, truncated)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# COMMAND IMPLEMENTATIONS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+async def _atlas_scan(
+    input: AtlasScanInput, context: Any = None
+) -> CommandResult[AtlasScanOutput]:
+    """
+    Scan wow-ui-source for atlas icons and generate atlas_index.json.
+
+    Searches XML and Lua files for atlas references and builds a searchable index.
+    """
+    status, payload = await asyncio.to_thread(
+        _scan_and_write_atlas_index, input.source_path, input.output_path
+    )
+    if status == "source_not_found":
+        return error(
+            code="SOURCE_NOT_FOUND",
+            message=f"Source path not found: {payload}",
+            suggestion="Clone wow-ui-source: git clone https://github.com/Gethe/wow-ui-source",
+        )
+    if status == "invalid_source":
+        return error(
+            code="INVALID_SOURCE",
+            message="Could not find Blizzard addons in source path",
+            suggestion="Ensure source_path points to wow-ui-source root or Interface/AddOns",
+        )
+
+    addons_path, output_file, atlas_count, xml_count, lua_count = payload
+
+    return success(
+        data=AtlasScanOutput(
+            atlas_count=atlas_count,
+            xml_count=xml_count,
+            lua_count=lua_count,
+            output_file=str(output_file),
+        ),
+        reasoning=f"Scanned {addons_path} and found {atlas_count} unique atlas icons",
+        sources=[
+            create_source(type="directory", id="wow-ui-source", title="WoW UI Source")
+        ],
+    )
+
+
+async def _atlas_search(
+    input: AtlasSearchInput, context: Any = None
+) -> CommandResult[AtlasSearchOutput]:
+    """
+    Search Blizzard UI atlas icons by name pattern.
+
+    Supports wildcards: 'UI-*-Icon' matches 'UI-Quest-Icon', 'UI-Frame-Icon', etc.
+    """
+    status, payload = await asyncio.to_thread(
+        _search_atlas_index, input.query, input.limit, input.include_files
+    )
+    if status == "not_found":
+        return error(
+            code="INDEX_NOT_FOUND",
+            message="Atlas index not found",
+            suggestion="Run atlas.scan first to generate the index",
+        )
+    if status == "read_error":
+        return error(
+            code="INDEX_READ_ERROR",
+            message=f"Failed to read atlas index: {payload}",
+            suggestion="Regenerate the index with atlas.scan",
+        )
+
+    index_path, total, icons, truncated = payload
 
     return success(
         data=AtlasSearchOutput(

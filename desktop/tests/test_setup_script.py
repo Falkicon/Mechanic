@@ -1,11 +1,16 @@
-"""Exercise the batch architecture probe without installing any tools."""
+"""Exercise setup scripts and cross-platform tool installation without network access."""
 
+import hashlib
+import io
 import os
 from pathlib import Path
 import struct
 import subprocess
+import zipfile
 
 import pytest
+
+from mechanic import setup as tool_setup
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows batch setup script")
@@ -63,3 +68,122 @@ def test_setup_preflight_errors_with_parentheses_in_path(tmp_path, missing):
     assert result.returncode == 1
     assert "[ERROR]" in result.stdout
     assert "unexpected" not in result.stderr.lower()
+
+
+def _zip_bytes(**entries: bytes) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        for name, data in entries.items():
+            zf.writestr(name, data)
+    return buf.getvalue()
+
+
+def test_macos_download_verifies_archive_sha256_extracts_and_chmods(
+    tmp_path, monkeypatch
+):
+    binary = b"#!/bin/sh\nexit 0\n"
+    archive = _zip_bytes(stylua=binary)
+    tool_info = {
+        "version": "2.6.0",
+        "darwin": {
+            "url": "https://example.invalid/stylua-macos-x86_64.zip",
+            "sha256": "0" * 64,
+            "filename": "stylua",
+            "archive_path": "stylua",
+            "arm64": {
+                "url": "https://example.invalid/stylua-macos-aarch64.zip",
+                "sha256": hashlib.sha256(archive).hexdigest(),
+            },
+        },
+    }
+
+    chmod_calls = []
+    orig_make_exec = tool_setup._make_executable
+
+    def track_make_exec(path: Path) -> None:
+        chmod_calls.append(path)
+        orig_make_exec(path)
+
+    monkeypatch.setattr(tool_setup, "BIN_DIR", tmp_path / "bin")
+    monkeypatch.setattr(tool_setup.platform, "machine", lambda: "arm64")
+    monkeypatch.setattr(tool_setup, "download_file", lambda url: archive)
+    monkeypatch.setattr(tool_setup, "_make_executable", track_make_exec)
+
+    ok, message = tool_setup.download_tool_macos("stylua", tool_info)
+    assert ok is True, message
+    installed = tmp_path / "bin" / "stylua"
+    assert installed.read_bytes() == binary
+    assert chmod_calls == [installed]
+
+
+def test_macos_download_rejects_tampered_archive_without_writing(tmp_path, monkeypatch):
+    archive = _zip_bytes(stylua=b"tampered")
+    tool_info = {
+        "version": "2.6.0",
+        "darwin": {
+            "url": "https://example.invalid/stylua-macos-x86_64.zip",
+            "sha256": "a" * 64,
+            "filename": "stylua",
+            "archive_path": "stylua",
+        },
+    }
+
+    monkeypatch.setattr(tool_setup, "BIN_DIR", tmp_path / "bin")
+    monkeypatch.setattr(tool_setup.platform, "machine", lambda: "x86_64")
+    monkeypatch.setattr(tool_setup, "download_file", lambda url: archive)
+
+    ok, message = tool_setup.download_tool_macos("stylua", tool_info)
+    assert ok is False
+    assert "Checksum mismatch" in message
+    assert not (tmp_path / "bin" / "stylua").exists()
+
+
+def test_setup_tools_on_macos_downloads_url_tools_and_instructs_brew_tools(
+    tmp_path, monkeypatch
+):
+    binary = b"#!/bin/sh\necho stylua 2.6.0\n"
+    archive = _zip_bytes(stylua=binary)
+    manifest = {
+        "tools": {
+            "stylua": {
+                "version": "2.6.0",
+                "required": True,
+                "darwin": {
+                    "url": "https://example.invalid/stylua-macos-x86_64.zip",
+                    "sha256": "1" * 64,
+                    "filename": "stylua",
+                    "archive_path": "stylua",
+                    "arm64": {
+                        "url": "https://example.invalid/stylua-macos-aarch64.zip",
+                        "sha256": hashlib.sha256(archive).hexdigest(),
+                    },
+                },
+            },
+            "luacheck": {
+                "version": "0.23.0",
+                "required": True,
+                "darwin": {
+                    "install_cmd": "luarocks install luacheck",
+                    "verify_cmd": "luacheck --version",
+                },
+            },
+        }
+    }
+
+    downloaded = []
+    monkeypatch.setattr(tool_setup, "BIN_DIR", tmp_path / "bin")
+    monkeypatch.setattr(tool_setup, "get_platform", lambda: "darwin")
+    monkeypatch.setattr(tool_setup.platform, "machine", lambda: "arm64")
+    monkeypatch.setattr(tool_setup, "load_checksums", lambda: manifest)
+    monkeypatch.setattr(
+        tool_setup,
+        "download_file",
+        lambda url: downloaded.append(url) or archive,
+    )
+    monkeypatch.setattr(tool_setup.shutil, "which", lambda name: None)
+
+    results = {entry["name"]: entry for entry in tool_setup.setup_tools()}
+    assert downloaded == ["https://example.invalid/stylua-macos-aarch64.zip"]
+    assert results["stylua"]["installed"] is True
+    assert results["luacheck"]["installed"] is False
+    assert "luarocks install luacheck" in results["luacheck"]["message"]

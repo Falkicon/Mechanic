@@ -1,6 +1,6 @@
 {
   "meta": {
-    "updated": "2024-12-31",
+    "updated": "2026-12-12",
     "platforms": ["windows", "darwin"],
     "note": "Run 'mech setup' to download required tools"
   },
@@ -23,6 +23,7 @@
     "luacheck": {
       "version": "0.23.0",
       "required": true,
+      "note": "Standalone Windows binary is mpeterv 0.23.0 (lunarmodules/luacheck does not publish standalone Windows .exe releases). For lunarmodules/luacheck 1.2.0+, install via 'luarocks install luacheck'.",
       "windows": {
         "url": "https://github.com/mpeterv/luacheck/releases/download/0.23.0/luacheck.exe",
         "sha256": "f1395a3fac181094a3df500cf81698d1256638fab60f6e02994e9b0b1905fcdc",
@@ -35,19 +36,23 @@
       }
     },
     "stylua": {
-      "version": "2.3.1",
+      "version": "2.6.0",
       "required": true,
       "windows": {
-        "url": "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.3.1/stylua-windows-x86_64.zip",
-        "sha256": "48f8975687078730b2178116f3ea56f4eb096add6a185f9eeb4d1f06089c888b",
+        "url": "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-windows-x86_64.zip",
+        "sha256": "fd13b4014e3b779c244bbc03f2c282e357f15bc526de6a6fa5ecbc447538313c",
         "filename": "stylua.exe",
         "archive_path": "stylua.exe"
       },
       "darwin": {
-        "url": "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.3.1/stylua-macos-x86_64.zip",
-        "sha256": "placeholder",
+        "url": "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-macos-x86_64.zip",
+        "sha256": "90779aa873837b2dff8eb3361bd27950303914c24265a59cae0a0d0629d71585",
         "filename": "stylua",
-        "archive_path": "stylua"
+        "archive_path": "stylua",
+        "arm64": {
+          "url": "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-macos-aarch64.zip",
+          "sha256": "dab9b66d340ca5ffc8225211f1dcf89b84783e09b8cbec8c518497eba81f3c42"
+        }
       }
     },
     "busted": {

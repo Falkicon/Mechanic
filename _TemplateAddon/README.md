@@ -8,8 +8,7 @@ Minimalist Ace3-based World of Warcraft addon template. It is the template Mecha
 - AceConsole-3.0 slash command support
 - AceLocale-3.0 localization support
 - CurseForge-ready `.pkgmeta`
-- Development mode detection via `DevMarker.lua`
-- Optional [Mechanic](https://github.com/Falkicon/Mechanic) integration through `MechanicLib` (a no-op when Mechanic is not installed)
+- Development mode detection and optional [Mechanic](https://github.com/Falkicon/Mechanic) integration through `MechanicLib` (a no-op when Mechanic is not installed)
 - Luacheck configuration and a GitHub Actions lint workflow
 - GitHub issue templates included
 
@@ -45,7 +44,6 @@ Either way, the `/ta` slash command and its `L["..."]` strings are not renamed a
 TemplateAddon/
 ├── TemplateAddon.toc    # Addon manifest (Interface 120100)
 ├── Core.lua             # Main addon logic
-├── DevMarker.lua        # Dev mode flag (excluded from releases)
 ├── embeds.xml           # Library loading
 ├── .pkgmeta             # CurseForge packaging config
 ├── .luacheckrc          # Linting configuration
@@ -63,7 +61,7 @@ The repository around the addon folder has `.github/` (issue templates and a Lua
 
 ## Development mode and Mechanic
 
-`DevMarker.lua` sets `ns.IS_DEV_MODE`. The file is only present in a git checkout: the TOC wraps it in a `#@debug@` block and `.pkgmeta` ignores it, so released packages never load it. It works with or without Mechanic installed. If you prefer to key debug features on Mechanic itself, `LibStub("MechanicLib-1.0", true)` returns `nil` without Mechanic and otherwise offers `MechanicLib:IsEnabled()`. `Core.lua` already registers the addon with MechanicLib in `OnEnable` (the TOC lists `!Mechanic` as an optional dependency, so it loads first); extend that table with `getDebugBuffer`, `tests`, `performance`, `tools` or `inspect` hooks as described in the Mechanic integration guide (`docs/integration/mechaniclib.md` in the Mechanic repository).
+`Core.lua` detects development mode via `MechanicLib:IsEnabled()` and registers the addon with `MechanicLib` when Mechanic is installed (`LibStub("MechanicLib-1.0", true)` returns `nil` when Mechanic is absent, so end-user installs run cleanly with zero overhead). The TOC lists `!Mechanic` as an optional dependency so it loads first; extend the registration table in `OnEnable` with `getDebugBuffer`, `tests`, `performance`, `tools`, or `inspect` hooks as described in the Mechanic integration guide (`docs/integration/mechaniclib.md` in the Mechanic repository).
 
 ## Libraries
 

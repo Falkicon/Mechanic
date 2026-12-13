@@ -1,4 +1,4 @@
-## Interface: 120100, 16001
+## Interface: 120107, 16001
 ## Title: TemplateAddon
 ## Notes: Minimalist Ace3-based addon template.
 ## Author: YourName
@@ -11,7 +11,4 @@ embeds.xml
 Locales\enUS.lua
 
 # Core
-#@debug@
-DevMarker.lua
-#@end-debug@
 Core.lua

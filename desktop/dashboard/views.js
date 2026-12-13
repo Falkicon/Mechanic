@@ -427,22 +427,25 @@ async function refreshLibraries() {
         return;
     }
 
-    const data = result.data;
+    const data = result.data || {};
+    const libs = Array.isArray(data.libraries) ? data.libraries.filter(l => l && typeof l === 'object') : [];
+    const okCount = libs.filter(l => l.status === 'ok').length;
+    const missingCount = libs.filter(l => l.status === 'missing').length;
+    const extraCount = libs.filter(l => l.status === 'extra').length;
+    const configuredCount = typeof data.configured_count === 'number' && Number.isFinite(data.configured_count)
+        ? data.configured_count
+        : libs.filter(l => l.status !== 'extra').length;
+    const configMode = data.config_mode || data.mode || 'include';
 
     const banner = document.getElementById('lib-config-banner');
     if (data.has_config) {
         banner.className = 'lib-config-status found';
-        banner.innerHTML = `<span>✅</span><span><code>libs.json</code> found with ${escapeHtml(Number(data.configured_count) || 0)} libraries configured (mode: ${escapeHtml(data.mode || 'include')})</span>`;
+        banner.innerHTML = `<span>✅</span><span><code>libs.json</code> found with ${escapeHtml(configuredCount)} libraries configured (mode: ${escapeHtml(configMode)})</span>`;
     } else {
         banner.className = 'lib-config-status missing';
         banner.innerHTML = '<span>⚠️</span><span>No <code>libs.json</code> found. <button type="button" id="btn-lib-init" class="link-btn">Initialize config</button> to manage libraries.</span>';
         document.getElementById('btn-lib-init')?.addEventListener('click', initLibsConfig);
     }
-
-    const libs = Array.isArray(data.libraries) ? data.libraries.filter(l => l && typeof l === 'object') : [];
-    const okCount = libs.filter(l => l.status === 'ok').length;
-    const missingCount = libs.filter(l => l.status === 'missing').length;
-    const extraCount = libs.filter(l => l.status === 'extra').length;
 
     document.getElementById('lib-stat-ok').textContent = okCount;
     document.getElementById('lib-stat-missing').textContent = missingCount;
@@ -480,7 +483,12 @@ async function initLibsConfig(e) {
 
     const result = await executeCommand('libs.init', { addon: selectedAddon });
     if (result.success) {
-        showToast('Config Created', `libs.json created with ${result.data?.library_count || 0} libraries`, 'success');
+        const libraryCount = typeof result.data?.libraries_count === 'number' && Number.isFinite(result.data.libraries_count)
+            ? result.data.libraries_count
+            : (typeof result.data?.library_count === 'number' && Number.isFinite(result.data.library_count)
+                ? result.data.library_count
+                : 0);
+        showToast('Config Created', `libs.json created with ${libraryCount} libraries`, 'success');
         refreshLibraries();
     } else {
         showToast('Error', result.error?.message || 'Failed to create config', 'error');

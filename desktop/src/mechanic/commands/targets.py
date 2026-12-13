@@ -1,5 +1,6 @@
 """Discover the diagnostic identities available to producers and consumers."""
 
+import asyncio
 from typing import Any, List
 from pydantic import BaseModel
 from afd import CommandResult, success
@@ -25,6 +26,7 @@ def register_commands(server):
         input: TargetsInput, context: Any = None
     ) -> CommandResult[TargetsResult]:
         try:
-            return success(data=TargetsResult(targets=discover_targets()))
+            targets = await asyncio.to_thread(discover_targets)
+            return success(data=TargetsResult(targets=targets))
         except TargetError as exc:
             return exc.result()

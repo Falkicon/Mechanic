@@ -153,6 +153,8 @@ async def test_actual_bootstrap_roundtrip(monkeypatch, tmp_path, character):
     assert '"untouched"' in path.read_text(encoding="utf-8")
     if character == "Hero":
         assert results.data.total == output.data.lua_eval_count == 5
+        assert results.data.queue_id == queued.data.queue_id
+        assert output.data.lua_eval["queueId"] == queued.data.queue_id
         assert [r["success"] for r in results.data.results] == [
             True,
             True,

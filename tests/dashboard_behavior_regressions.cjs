@@ -268,7 +268,248 @@ async function testServerInfo() {
   onClick({ target: { closest: () => null } });
 }
 
-Promise.all([testAddAddon(), testOutputRefresh(), testServerInfo()])
+// Library Manager reads real libs.check (config_mode + non-extra count) and libs.init (libraries_count) fields.
+async function testLibraryManagerFields() {
+  let checkCalls = 0;
+  const requests = [];
+  const dashboard = createDashboard({
+    addons: '{"Weekly":"C:/Addons/Weekly"}',
+    fetchImpl: async (url, options = {}) => {
+      requests.push({ url, options });
+      const body = options.body ? JSON.parse(options.body) : null;
+      if (body?.command === 'libs.check') {
+        checkCalls += 1;
+        if (checkCalls === 1) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              success: true,
+              data: {
+                addon: 'Weekly',
+                has_config: true,
+                config_mode: 'include',
+                libraries: [
+                  { name: 'Ace3', configured_version: 'latest', installed_version: 'r1', status: 'ok' },
+                  { name: 'LibStub', configured_version: 'latest', installed_version: null, status: 'missing' },
+                  { name: 'ExtraLib', configured_version: null, installed_version: 'r2', status: 'extra' },
+                ],
+                issues: ['Missing: LibStub', 'Extra (not in config): ExtraLib'],
+              },
+            }),
+          };
+        }
+        if (checkCalls === 2) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              success: true,
+              data: {
+                addon: 'Weekly',
+                has_config: true,
+                config_mode: 'exclude',
+                libraries: [
+                  { name: 'Ace3', configured_version: null, installed_version: 'r1', status: 'ok' },
+                  { name: 'FenUI', configured_version: null, installed_version: 'r3', status: 'ok' },
+                ],
+                issues: [],
+              },
+            }),
+          };
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            data: {
+              addon: 'Weekly',
+              has_config: false,
+              config_mode: null,
+              libraries: [],
+              issues: ["No libs.json - run 'libs.init' to create one"],
+            },
+          }),
+        };
+      }
+      if (body?.command === 'libs.init') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            success: true,
+            data: {
+              addon: 'Weekly',
+              config_path: 'C:/Addons/Weekly/Libs/libs.json',
+              libraries_count: 3,
+              libraries: { Ace3: 'latest', FenUI: 'latest', LibStub: 'latest' },
+            },
+          }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({ success: true, data: {} }) };
+    },
+  });
+
+  dashboard.element('addon-select').value = 'Weekly';
+  dashboard.element('addon-select').onchange();
+
+  await dashboard.element('btn-lib-refresh').onclick();
+  assert.equal(dashboard.element('lib-config-banner').className, 'lib-config-status found');
+  assert.match(dashboard.element('lib-config-banner').innerHTML, /2 libraries configured \(mode: include\)/);
+  assert.equal(dashboard.element('lib-stat-ok').textContent, 1);
+  assert.equal(dashboard.element('lib-stat-missing').textContent, 1);
+  assert.equal(dashboard.element('lib-stat-extra').textContent, 1);
+
+  await dashboard.element('btn-lib-refresh').onclick();
+  assert.match(dashboard.element('lib-config-banner').innerHTML, /2 libraries configured \(mode: exclude\)/);
+
+  await dashboard.element('btn-lib-refresh').onclick();
+  assert.equal(dashboard.element('lib-config-banner').className, 'lib-config-status missing');
+  dashboard.element('btn-lib-init').dispatch('click', { preventDefault() {} });
+  await settle();
+  await settle();
+
+  const toasts = dashboard.element('toast-container').children;
+  assert.equal(toasts.length, 1);
+  assert.match(toasts[0].children[0].textContent, /Config Created$/);
+  assert.equal(toasts[0].children[1].textContent, 'libs.json created with 3 libraries');
+  assert.ok(postedCommands(requests).some(cmd => cmd.command === 'libs.init'));
+}
+
+// api.js handles non-OK HTTP responses gracefully for both JSON and non-JSON error bodies.
+async function testApiHttpErrors() {
+  const responses = [
+    {
+      ok: false,
+      status: 403,
+      statusText: 'Forbidden',
+      text: async () => JSON.stringify({ detail: 'Cross-origin requests are not allowed' }),
+      json: async () => { throw new Error('json() must not be called when text() is available on error'); },
+    },
+    {
+      ok: false,
+      status: 400,
+      statusText: 'Bad Request',
+      text: async () => JSON.stringify({ success: false, error: { code: 'VALIDATION_ERROR', message: 'Invalid field' } }),
+      json: async () => { throw new Error('json() must not be called when text() is available on error'); },
+    },
+    {
+      ok: false,
+      status: 502,
+      statusText: 'Bad Gateway',
+      text: async () => '<html><body>Bad Gateway</body></html>',
+      json: async () => { throw new SyntaxError('Unexpected token < in JSON'); },
+    },
+    {
+      ok: false,
+      status: 503,
+      statusText: 'Service Unavailable',
+      text: async () => '<html>Service Unavailable</html>',
+      json: async () => { throw new SyntaxError('Unexpected token < in JSON'); },
+    },
+    {
+      ok: false,
+      status: 500,
+      statusText: 'Internal Server Error',
+      text: async () => 'Database is locked',
+      json: async () => { throw new SyntaxError('Unexpected token D in JSON'); },
+    },
+  ];
+  const dashboard = createDashboard({
+    fetchImpl: async () => responses.shift(),
+  });
+
+  dashboard.element('console-cmd').value = 'addon.validate';
+  dashboard.element('console-input').value = '{}';
+
+  // 1. JSON detail error body (e.g. FastAPI 403)
+  await dashboard.element('btn-execute').onclick();
+  assert.deepEqual(JSON.parse(JSON.stringify(dashboard.history()['addon.validate'][0].result)), {
+    success: false,
+    error: { code: 'HTTP_403', message: 'Cross-origin requests are not allowed' },
+  });
+
+  // 2. Structured AFD JSON error body preserves error code
+  await dashboard.element('btn-execute').onclick();
+  assert.deepEqual(JSON.parse(JSON.stringify(dashboard.history()['addon.validate'][1].result)), {
+    success: false,
+    error: { code: 'VALIDATION_ERROR', message: 'Invalid field' },
+  });
+
+  // 3. Non-JSON HTML error body returns clean structured HTTP error
+  await dashboard.element('btn-execute').onclick();
+  assert.deepEqual(JSON.parse(JSON.stringify(dashboard.history()['addon.validate'][2].result)), {
+    success: false,
+    error: { code: 'HTTP_502', message: 'HTTP 502: <html><body>Bad Gateway</body></html>' },
+  });
+  assert.match(dashboard.element('console-output').textContent, /"code": "HTTP_502"/);
+
+  // 4. Non-OK /health degrades to Unreachable without calling response.json()
+  await dashboard.loadServerInfo();
+  assert.equal(dashboard.element('settings-server-status').textContent, 'Unreachable');
+  assert.equal(dashboard.element('settings-server-status').className, 'value error');
+
+  // 5. Non-OK /api/history/clear preserves local history and shows an error toast
+  dashboard.navigateToCommand('addon.validate');
+  dashboard.element('btn-clear-history').onclick();
+  await settle();
+  assert.equal(dashboard.history()['addon.validate'].length, 3, 'failed clear must not wipe local history');
+  const lastToast = dashboard.element('toast-container').children.at(-1);
+  assert.match(lastToast.children[0].textContent, /History not cleared$/);
+  assert.match(lastToast.children[1].textContent, /HTTP 500: Database is locked/);
+}
+
+// api.js reads <meta name="mechanic-token"> and attaches X-Mechanic-Token on mutating POSTs.
+async function testSessionTokenHeaders() {
+  const requests = [];
+  const dashboard = createDashboard({
+    fetchImpl: async (url, options = {}) => {
+      requests.push({ url, options });
+      return { ok: true, status: 200, json: async () => ({ success: true, data: {} }) };
+    },
+  });
+
+  const doc = dashboard.element('console-cmd').ownerDocument;
+  doc.querySelector = selector => {
+    if (selector === 'meta[name="mechanic-token"]') {
+      return { getAttribute: name => (name === 'content' ? 'session-token-xyz' : null) };
+    }
+    return null;
+  };
+
+  dashboard.element('console-cmd').value = 'addon.validate';
+  dashboard.element('console-input').value = '{}';
+  await dashboard.element('btn-execute').onclick();
+
+  dashboard.navigateToCommand('addon.validate');
+  dashboard.element('btn-clear-history').onclick();
+  await settle();
+
+  const execReq = requests.find(req => req.url === '/api/execute');
+  const clearReq = requests.find(req => req.url === '/api/history/clear');
+  assert.ok(execReq, 'executeCommand sent POST /api/execute');
+  assert.ok(clearReq, 'clearHistory sent POST /api/history/clear');
+  assert.equal(execReq.options.headers['X-Mechanic-Token'], 'session-token-xyz');
+  assert.equal(clearReq.options.headers['X-Mechanic-Token'], 'session-token-xyz');
+
+  // When querySelector is unavailable or returns no meta tag, no token header is attached.
+  delete doc.querySelector;
+  requests.length = 0;
+  await dashboard.element('btn-execute').onclick();
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].options.headers['X-Mechanic-Token'], undefined);
+}
+
+Promise.all([
+  testAddAddon(),
+  testOutputRefresh(),
+  testServerInfo(),
+  testLibraryManagerFields(),
+  testApiHttpErrors(),
+  testSessionTokenHeaders(),
+])
   .then(() => console.log('dashboard behavior regressions passed'))
   .catch(error => {
     console.error(error);

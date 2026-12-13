@@ -8,7 +8,7 @@ local Mechanic = LibStub("AceAddon-3.0"):GetAddon(ADDON_NAME)
 local L = LibStub("AceLocale-3.0"):GetLocale(ADDON_NAME, true)
 local Console = {}
 Mechanic.Console = Console
-local ICON_PATH = [[Interface\AddOns\Mechanic\Assets\Icons\]]
+local ICON_PATH = [[Interface\AddOns\Mechanic\assets\Icons\]]
 
 local CATEGORY_COLORS = Mechanic.Utils.Colors.Categories
 local DEFAULT_CATEGORY_COLOR = Mechanic.Utils.Colors.Status.default

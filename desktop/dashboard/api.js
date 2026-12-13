@@ -1,11 +1,109 @@
 // Network layer: command execution, catalog/target discovery, output and history.
 
+function isResponseError(response) {
+    return response.ok === false || (typeof response.status === 'number' && (response.status < 200 || response.status >= 300));
+}
+
+function formatHttpStatus(response) {
+    const status = typeof response.status === 'number' ? response.status : null;
+    const statusText = typeof response.statusText === 'string' ? response.statusText.trim() : '';
+    if (status !== null && statusText) return `HTTP ${status} ${statusText}`;
+    if (status !== null) return `HTTP ${status}`;
+    return statusText || 'HTTP error';
+}
+
+async function readErrorBody(response) {
+    if (typeof response.text === 'function') {
+        try {
+            const text = await response.text();
+            const trimmed = typeof text === 'string' ? text.trim() : '';
+            if (!trimmed) return { json: null, text: '' };
+            try {
+                const parsed = JSON.parse(trimmed);
+                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                    return { json: parsed, text: trimmed };
+                }
+            } catch {
+                // Non-JSON error body (HTML, plain text, etc.)
+            }
+            return { json: null, text: trimmed };
+        } catch {
+            return { json: null, text: '' };
+        }
+    }
+    if (typeof response.json === 'function') {
+        try {
+            const parsed = await response.json();
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                return { json: parsed, text: '' };
+            }
+        } catch {
+            // Ignore malformed JSON on error responses
+        }
+    }
+    return { json: null, text: '' };
+}
+
+async function extractHttpError(response) {
+    const { json, text } = await readErrorBody(response);
+    const statusCode = typeof response.status === 'number' ? `HTTP_${response.status}` : 'HTTP_ERROR';
+    if (json?.error && typeof json.error === 'object') {
+        return {
+            code: typeof json.error.code === 'string' && json.error.code ? json.error.code : statusCode,
+            message: typeof json.error.message === 'string' && json.error.message
+                ? json.error.message
+                : formatHttpStatus(response),
+        };
+    }
+    let detail = '';
+    if (typeof json?.detail === 'string') {
+        detail = json.detail.trim();
+    } else if (Array.isArray(json?.detail)) {
+        detail = json.detail
+            .map(item => (item && typeof item.msg === 'string' ? item.msg.trim() : ''))
+            .filter(Boolean)
+            .join('; ');
+    } else if (typeof json?.message === 'string') {
+        detail = json.message.trim();
+    }
+    if (detail) {
+        return { code: statusCode, message: detail };
+    }
+    if (text) {
+        const snippet = text.length > 300 ? `${text.slice(0, 300)}…` : text;
+        const prefix = typeof response.status === 'number' ? `HTTP ${response.status}: ` : '';
+        return { code: statusCode, message: `${prefix}${snippet}` };
+    }
+    return { code: statusCode, message: formatHttpStatus(response) };
+}
+
+function getSessionToken() {
+    if (typeof document === 'undefined' || typeof document.querySelector !== 'function') {
+        return '';
+    }
+    const meta = document.querySelector('meta[name="mechanic-token"]');
+    const content = meta && typeof meta.getAttribute === 'function' ? meta.getAttribute('content') : '';
+    return typeof content === 'string' ? content.trim() : '';
+}
+
+function buildJsonHeaders() {
+    const headers = { 'Content-Type': 'application/json' };
+    const token = getSessionToken();
+    if (token) {
+        headers['X-Mechanic-Token'] = token;
+    }
+    return headers;
+}
+
 async function postExecute(command, input = {}) {
     const response = await fetch('/api/execute', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildJsonHeaders(),
         body: JSON.stringify({ command, input })
     });
+    if (isResponseError(response)) {
+        return { success: false, error: await extractHttpError(response) };
+    }
     return response.json();
 }
 
@@ -35,7 +133,7 @@ async function executeCommand(command, input = {}) {
         return result;
     } catch (err) {
         consoleOutput.textContent = `Error: ${err.message}`;
-        return { success: false, error: { message: err.message } };
+        return { success: false, error: { code: 'NETWORK_ERROR', message: err.message } };
     }
 }
 
@@ -76,6 +174,7 @@ async function loadServerInfo() {
     let info = null;
     try {
         const response = await fetch('/health');
+        if (isResponseError(response)) throw new Error(formatHttpStatus(response));
         info = await response.json();
     } catch (error) {
         info = null;
@@ -112,6 +211,10 @@ async function fetchAddonOutput() {
 async function loadHistory() {
     try {
         const res = await fetch('/api/history?limit=100');
+        if (isResponseError(res)) {
+            const httpError = await extractHttpError(res);
+            throw new Error(httpError.message);
+        }
         const data = await res.json();
         if (data.history) {
             for (const entry of data.history) {
@@ -145,11 +248,15 @@ async function loadHistory() {
 
 async function clearHistory(command = null) {
     try {
-        await fetch('/api/history/clear', {
+        const res = await fetch('/api/history/clear', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: buildJsonHeaders(),
             body: JSON.stringify({ command })
         });
+        if (isResponseError(res)) {
+            const httpError = await extractHttpError(res);
+            throw new Error(httpError.message);
+        }
         if (command) {
             commandHistory[command] = [];
             historyIndex[command] = -1;

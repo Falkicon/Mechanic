@@ -11,7 +11,7 @@ For CLI/Desktop documentation, see the root **[AGENTS.md](../AGENTS.md)**. The d
 | Item | Value |
 |------|-------|
 | **Current Version** | 1.3.7 (`Mechanic.toc`; the TOC is authoritative) |
-| **Interface** | 120100 (Retail), 16001 (WoW: Forever) |
+| **Interface** | 120107 (Retail), 16001 (WoW: Forever) |
 | **Bootstrap** | `!Mechanic` 1.4.6 (separate addon and TOC) |
 | **MechanicLib** | 1.0 (Minor 3) |
 | **Primary Commands** | `/mech`, `/mechanic` |

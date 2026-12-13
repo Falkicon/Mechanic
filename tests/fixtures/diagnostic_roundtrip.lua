@@ -15,6 +15,7 @@ assert(loadfile(queue))()
 local ns = {}
 assert(loadfile(bootstrap))("!Mechanic", ns)
 frame.callback(frame, "ADDON_LOADED", "!Mechanic")
+frame.callback(frame, "PLAYER_LOGIN")
 local function serialize(value)
     if type(value) == "table" then
         local parts = {}

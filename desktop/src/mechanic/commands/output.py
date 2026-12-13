@@ -458,19 +458,28 @@ def parse_lua_eval_from_mechanic_db(addon_data: dict) -> dict:
             "results": [...]
         }
     """
-    empty = {"total": 0, "succeeded": 0, "failed": 0, "lastRun": None, "results": []}
+    empty = {
+        "total": 0,
+        "succeeded": 0,
+        "failed": 0,
+        "lastRun": None,
+        "queueId": None,
+        "results": [],
+    }
     lua_eval = addon_data.get("luaEvalResults", {})
     if not lua_eval or not isinstance(lua_eval, dict):
         return empty
 
     results = [r for r in _as_list(lua_eval.get("results", [])) if isinstance(r, dict)]
     succeeded = sum(1 for r in results if r.get("success"))
+    queue_id = lua_eval.get("queueId")
 
     return {
         "total": len(results),
         "succeeded": succeeded,
         "failed": len(results) - succeeded,
         "lastRun": lua_eval.get("lastRun"),
+        "queueId": queue_id if isinstance(queue_id, str) else None,
         "results": results,
     }
 
@@ -761,6 +770,8 @@ def _lua_eval_section(lua_eval: dict) -> List[str]:
         f"### Lua Eval Results ({lua_eval['total']} executed)\n",
         f"**Summary:** {lua_eval['succeeded']} succeeded, {lua_eval['failed']} failed",
     ]
+    if lua_eval.get("queueId"):
+        lines.append(f"**Queue ID:** `{lua_eval['queueId']}`")
     if lua_eval.get("lastRun"):
         lines.append(f"**Last Run:** {lua_eval['lastRun']}\n")
 

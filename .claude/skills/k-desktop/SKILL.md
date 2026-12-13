@@ -17,7 +17,7 @@ Mechanic Desktop is the Python half of Mechanic: a command registry exposed thre
 
 | Path | Role |
 |---|---|
-| `desktop/pyproject.toml` | Package (`mechanic-desktop`; version single-sourced from `mechanic.__version__`), dependencies (including the hosted `afd` command framework, `afd>=0.8.0,<0.9`, pinned in `constraints-dev.txt`; there is no vendored copy), extras, console scripts `mech`/`mechanic` |
+| `desktop/pyproject.toml` | Package (`mechanic-desktop`; version single-sourced from `mechanic.__version__`), dependencies (including the hosted `afd` command framework, `afd>=0.14.0,<0.15`, pinned in `constraints-dev.txt`; there is no vendored copy), extras, console scripts `mech`/`mechanic` |
 | `desktop/src/mechanic/commands/*.py` | One module per command group, each with `register_commands(server)` |
 | `desktop/src/mechanic/commands/core.py` | Builds the server, registers every module, runs the mutation audit, installs input validation and timing |
 | `desktop/src/mechanic/commands/catalog.py` | `READ_ONLY` / `MUTATING` sets and `commands.list` |

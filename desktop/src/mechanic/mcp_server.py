@@ -736,9 +736,56 @@ def _register_enhanced_tool(mcp_server, afd_server, cmd):
                     params = inner
                 elif isinstance(inner, str):
                     try:
-                        params = json.loads(inner) if inner else {}
-                    except json.JSONDecodeError:
-                        params = {}
+                        parsed = json.loads(inner) if inner else {}
+                    except json.JSONDecodeError as exc:
+                        error_result = {
+                            "success": False,
+                            "data": None,
+                            "error": {
+                                "code": "VALIDATION_ERROR",
+                                "message": f"Invalid JSON in kwargs for '{afd_name}': {exc.msg} (pos {exc.pos})",
+                                "suggestion": 'Pass valid JSON object arguments (for example, \'{"param": "value"}\') or pass named parameters directly.',
+                                "details": {
+                                    "errors": [
+                                        {
+                                            "field": "kwargs",
+                                            "message": f"Invalid JSON: {exc.msg}",
+                                            "type": "json_invalid",
+                                        }
+                                    ]
+                                },
+                                "retryable": False,
+                            },
+                            "reasoning": None,
+                            "sources": None,
+                            "confidence": None,
+                        }
+                        return format_result_for_agent(error_result)
+                    if not isinstance(parsed, dict):
+                        error_result = {
+                            "success": False,
+                            "data": None,
+                            "error": {
+                                "code": "VALIDATION_ERROR",
+                                "message": f"Invalid kwargs for '{afd_name}': expected a JSON object, got {type(parsed).__name__}",
+                                "suggestion": 'Pass a JSON object of named fields (for example, \'{"param": "value"}\') or pass named parameters directly.',
+                                "details": {
+                                    "errors": [
+                                        {
+                                            "field": "kwargs",
+                                            "message": "expected a JSON object",
+                                            "type": "dict_type",
+                                        }
+                                    ]
+                                },
+                                "retryable": False,
+                            },
+                            "reasoning": None,
+                            "sources": None,
+                            "confidence": None,
+                        }
+                        return format_result_for_agent(error_result)
+                    params = parsed
 
             # Execute the command using original AFD name (dot notation)
             result = await afd_server.execute(afd_name, params)

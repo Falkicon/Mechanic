@@ -6,7 +6,7 @@ local Mechanic = LibStub("AceAddon-3.0"):GetAddon(ADDON_NAME)
 local L = LibStub("AceLocale-3.0"):GetLocale(ADDON_NAME, true)
 local InspectModule = Mechanic.Inspect
 local SafeValue = ns.SafeValue
-local ICON_PATH = [[Interface\AddOns\Mechanic\Assets\Icons\]]
+local ICON_PATH = [[Interface\AddOns\Mechanic\assets\Icons\]]
 
 local WATCH_TICK_SECONDS = 0.5
 local WATCH_NODE_HEIGHT = 32

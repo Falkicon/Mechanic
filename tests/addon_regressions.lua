@@ -150,27 +150,53 @@ perf.frame:Hide()
 addon.frame:Hide()
 assert(hidden == 1, "hidden tabs must not receive parent lifecycle callbacks")
 
--- Bootstrap identity gate: malformed targets fail closed and only ADDON_LOADED is observed.
-local function loadBootstrap(target)
+-- Bootstrap identity gate, PLAYER_LOGIN timing, and queueId deduplication.
+local function loadBootstrap(target, queueId, existingDB)
     local bootFrame, events = newFrame(), {}
     rawset(bootFrame, "RegisterEvent", function(_, event) events[#events + 1] = event end)
     CreateFrame = function() return bootFrame end
-    MechanicDB, MECHANIC_DIAGNOSTIC_TARGET = nil, target
+    MechanicDB, MECHANIC_DIAGNOSTIC_TARGET = existingDB, target
+    MECHANIC_LUA_TARGET = nil
+    MECHANIC_LUA_QUEUE_ID = queueId
     UnitName = function() return "Player" end
     GetRealmName = function() return "Realm" end
-    MECHANIC_LUA_QUEUE = { { label = "probe", code = "1 + 1" } }
+    USER_ADDON_LOADED = nil
+    MECHANIC_LUA_QUEUE = {
+        { label = "probe", code = "USER_ADDON_LOADED and (1 + 1) or 'too_early'" },
+        { label = "stmt", code = "TEST_SIDE_EFFECT = (TEST_SIDE_EFFECT or 0) + 1" },
+    }
     local ns = {}
     assert(loadfile("!Mechanic/Bootstrap.lua"))("!Mechanic", ns)
-    assert(#events == 1 and events[1] == "ADDON_LOADED", "bootstrap must not register unused events")
+    assert(#events == 2 and events[1] == "ADDON_LOADED" and events[2] == "PLAYER_LOGIN",
+        "bootstrap must register ADDON_LOADED and PLAYER_LOGIN only")
     bootFrame.scripts.OnEvent(bootFrame, "ADDON_LOADED", "!Mechanic")
+    assert(ns.rawDB.luaEvalResults.results == nil, "Lua queue must not execute before user addons load")
+    -- Simulate user addons loading between !Mechanic ADDON_LOADED and PLAYER_LOGIN
+    USER_ADDON_LOADED = true
+    bootFrame.scripts.OnEvent(bootFrame, "PLAYER_LOGIN")
     return ns
 end
 local function ran(ns) return ns.rawDB.luaEvalResults.results ~= nil end
-assert(ran(loadBootstrap(nil)), "no target runs the queue")
+TEST_SIDE_EFFECT = 0
+local noTargetNS = loadBootstrap(nil, "lua-id-1")
+assert(ran(noTargetNS), "no target runs the queue on PLAYER_LOGIN")
+assert(noTargetNS.rawDB.luaEvalResults.results[1].result == "2", "Lua queue sees user addons loaded before PLAYER_LOGIN")
+assert(noTargetNS.rawDB.luaEvalResults.results[2].success and TEST_SIDE_EFFECT == 1, "plain statement executes")
+assert(noTargetNS.rawDB.luaEvalResults.queueId == "lua-id-1", "queueId recorded on results")
+-- Simulate a second /reload with the same queueId: must not re-run
+local secondReloadNS = loadBootstrap(nil, "lua-id-1", MechanicDB)
+assert(TEST_SIDE_EFFECT == 1, "already-processed queueId must not re-run on reload")
+assert(secondReloadNS.rawDB.luaEvalResults.queueId == "lua-id-1")
+-- New queueId executes once more
+loadBootstrap(nil, "lua-id-2", MechanicDB)
+assert(TEST_SIDE_EFFECT == 2, "new queueId executes normally")
 assert(not ran(loadBootstrap("not a table")) and MECHANIC_LUA_QUEUE == nil, "non-table target fails closed")
 assert(not ran(loadBootstrap({ character = "Other - Realm" })), "other character is rejected")
 assert(ran(loadBootstrap({ character = "Player - Realm", profile = "Default" })), "matching target runs")
 MECHANIC_DIAGNOSTIC_TARGET = nil
+MECHANIC_LUA_QUEUE_ID = nil
+USER_ADDON_LOADED = nil
+TEST_SIDE_EFFECT = nil
 
 -- Utils: error-source detection, library listing, and the single reusable help dialog.
 local libStubTable = setmetatable({ minors = {}, IterateLibraries = function() return next, {} end }, {

@@ -4,7 +4,7 @@
 local ADDON_NAME, ns = ...
 local Mechanic = LibStub("AceAddon-3.0"):GetAddon(ADDON_NAME)
 local L = LibStub("AceLocale-3.0"):GetLocale(ADDON_NAME, true)
-local ICON_PATH = [[Interface\AddOns\Mechanic\Assets\Icons\]]
+local ICON_PATH = [[Interface\AddOns\Mechanic\assets\Icons\]]
 local TestsModule = {}
 Mechanic.Tests = TestsModule
 
@@ -29,6 +29,20 @@ local function protectedCall(fn, ...)
 		return result
 	end
 	return nil
+end
+
+local function safeText(value, default)
+	if issecretvalue and issecretvalue(value) then
+		return "[secret]"
+	end
+	if value == nil then
+		if default ~= nil then
+			return tostring(default)
+		end
+		return ""
+	end
+	local ok, str = pcall(tostring, value)
+	return ok and str or "[error]"
 end
 
 -- Registered addons that expose tests, in a stable (alphabetical) order.
@@ -267,9 +281,10 @@ function TestsModule:BuildTree()
 			end
 
 			for _, category in ipairs(categories) do
+				local categoryStr = safeText(category, "")
 				local categoryNode = {
-					text = category,
-					value = string.format("c:%s:%s", addonName, category),
+					text = categoryStr,
+					value = string.format("c:%s:%s", tostring(addonName), categoryStr),
 					children = {},
 					expanded = true,
 				}
@@ -278,11 +293,11 @@ function TestsModule:BuildTree()
 					wipe(textParts)
 					table.insert(textParts, self:GetStatusIcon(getResult(tests, test.id)))
 					table.insert(textParts, " ")
-					table.insert(textParts, tostring(test.name or test.id))
+					table.insert(textParts, safeText(test.name, test.id or ""))
 
 					table.insert(categoryNode.children, {
 						text = table.concat(textParts),
-						value = string.format("t:%s:%s", addonName, test.id),
+						value = string.format("t:%s:%s", tostring(addonName), safeText(test.id, "")),
 					})
 				end
 
@@ -342,46 +357,58 @@ end
 
 function TestsModule:UpdateDetailsPanel(testDef, result)
 	local typeTag = testDef.type == "manual" and "|cff888888(Manual)|r" or "|cff88ff88(Auto)|r"
-	self.nameLabel:SetText(string.format("%s %s", testDef.name, typeTag))
-	self.categoryLabel:SetText(string.format(L["Category: %s"], testDef.category))
+	self.nameLabel:SetText(string.format("%s %s", safeText(testDef.name, testDef.id or ""), typeTag))
+	self.categoryLabel:SetText(string.format(L["Category: %s"], safeText(testDef.category, "")))
 
 	if result then
 		local statusColor = result.passed == true and STATUS_COLORS.pass
 			or (result.passed == false and STATUS_COLORS.fail or STATUS_COLORS.pending)
 		local statusText = result.passed == true and L["PASSED"]
 			or (result.passed == false and L["FAILED"] or L["PENDING"])
-		self.statusLabel:SetText(string.format(L["Status: %s%s|r"], statusColor, statusText))
+		self.statusLabel:SetText(
+			string.format(L["Status: %s%s|r"], tostring(statusColor or ""), tostring(statusText or ""))
+		)
 
-		if result.duration then
-			self.durationLabel:SetText(string.format(L["Duration: %.3fs"], result.duration))
+		local duration = not (issecretvalue and issecretvalue(result.duration)) and tonumber(result.duration) or nil
+		if duration then
+			self.durationLabel:SetText(string.format(L["Duration: %.3fs"], duration))
 		else
 			self.durationLabel:SetText("")
 		end
 
 		local details = {}
-		if result.message then
-			table.insert(details, string.format(L["Message: %s"], result.message))
+		if result.message ~= nil then
+			table.insert(details, string.format(L["Message: %s"], safeText(result.message, "")))
 			table.insert(details, "")
 		end
 
 		-- NEW: Details array rendering per Phase 5
-		if result.details and #result.details > 0 then
+		if type(result.details) == "table" and #result.details > 0 then
 			table.insert(details, L["Details:"])
 			for _, detail in ipairs(result.details) do
-				local statusColor = STATUS_COLORS[detail.status] or STATUS_COLORS.default
-				local statusIcon = self:GetDetailStatusIcon(detail.status)
-				table.insert(
-					details,
-					string.format(L["  %s %s: %s%s|r"], statusIcon, detail.label, statusColor, detail.value)
-				)
+				if type(detail) == "table" then
+					local detailStatus = not (issecretvalue and issecretvalue(detail.status)) and detail.status or nil
+					local detailColor = STATUS_COLORS[detailStatus] or STATUS_COLORS.default or "|cffffffff"
+					local statusIcon = self:GetDetailStatusIcon(detailStatus)
+					table.insert(
+						details,
+						string.format(
+							L["  %s %s: %s%s|r"],
+							tostring(statusIcon),
+							safeText(detail.label, ""),
+							tostring(detailColor),
+							safeText(detail.value, "nil")
+						)
+					)
+				end
 			end
 			table.insert(details, "")
 		end
 
-		if result.logs and #result.logs > 0 then
+		if type(result.logs) == "table" and #result.logs > 0 then
 			table.insert(details, L["Captured Logs:"])
 			for _, log in ipairs(result.logs) do
-				table.insert(details, string.format(L["  %s"], log))
+				table.insert(details, string.format(L["  %s"], safeText(log, "nil")))
 			end
 		end
 
@@ -396,8 +423,8 @@ function TestsModule:UpdateDetailsPanel(testDef, result)
 		end
 	end
 
-	if testDef.description then
-		self.descriptionLabel:SetText(testDef.description)
+	if testDef.description ~= nil then
+		self.descriptionLabel:SetText(safeText(testDef.description, ""))
 	else
 		self.descriptionLabel:SetText("")
 	end
@@ -517,11 +544,12 @@ local function describeResult(result)
 		return "[----]", ""
 	end
 	if result.passed == true then
-		return "[PASS]", result.duration and string.format(" (%.3fs)", result.duration) or ""
+		local duration = not (issecretvalue and issecretvalue(result.duration)) and tonumber(result.duration) or nil
+		return "[PASS]", duration and string.format(" (%.3fs)", duration) or ""
 	end
 	local status = result.passed == false and "[FAIL]" or "[PEND]"
 	local fallback = result.passed == false and "Unknown Error" or "Pending"
-	return status, result.message and string.format(" - %s", tostring(result.message or fallback)) or ""
+	return status, result.message ~= nil and string.format(" - %s", safeText(result.message, fallback)) or ""
 end
 
 function TestsModule:GetCopyText(includeHeader)
@@ -567,18 +595,21 @@ function TestsModule:GetCopyText(includeHeader)
 						)
 
 						-- Include details array in copy per Phase 5
-						if result and result.details and #result.details > 0 then
+						if type(result) == "table" and type(result.details) == "table" and #result.details > 0 then
 							for _, d in ipairs(result.details) do
-								local statusTag = d.status and string.upper(d.status) or "INFO"
-								table.insert(
-									lines,
-									string.format(
-										"    [%s] %s: %s",
-										tostring(statusTag),
-										tostring(d.label or "Detail"),
-										tostring(d.value or "nil")
+								if type(d) == "table" then
+									local rawStatus = not (issecretvalue and issecretvalue(d.status)) and d.status or nil
+									local statusTag = type(rawStatus) == "string" and string.upper(rawStatus) or "INFO"
+									table.insert(
+										lines,
+										string.format(
+											"    [%s] %s: %s",
+											tostring(statusTag),
+											safeText(d.label, "Detail"),
+											safeText(d.value, "nil")
+										)
 									)
-								)
+								end
 							end
 						end
 					end
