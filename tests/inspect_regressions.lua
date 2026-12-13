@@ -3,10 +3,13 @@
 -- Uses recording stubs only; no WoW client required.
 
 local created = 0
-local SECRET = setmetatable({}, { __tostring = function() error("secret values must never be stringified") end })
+local SECRET = setmetatable({}, {
+    __tostring = function() error("secret values must never be stringified") end,
+    __eq = function() error("secret values must never be compared") end,
+})
 
 issecretvalue = function(value)
-    return value == SECRET
+    return rawequal(value, SECRET)
 end
 unpack = unpack or table.unpack
 function wipe(t)
@@ -226,6 +229,26 @@ assert(FrameResolver:GetDisplayName(arrayChild) == "3")
 assert(FrameResolver:GetDisplayName(Holder) == "Holder")
 assert(FrameResolver:GetDisplayName({}) == "<table>")
 
+-- FindMemberKey must skip secret keys and secret values (both cached and uncached)
+local secretParent = namedFrame("SecretParent")
+local onlySecretKeyChild = namedFrame(nil, secretParent)
+local normalMemberChild = namedFrame(nil, secretParent)
+secretParent[SECRET] = onlySecretKeyChild
+secretParent.secretVal = SECRET
+secretParent.normal = normalMemberChild
+
+assert(FrameResolver:FindMemberKey(secretParent, normalMemberChild) == "normal", "uncached scan finds normal member past secret entries")
+assert(FrameResolver:FindMemberKey(secretParent, onlySecretKeyChild) == nil, "uncached scan skips secret key without stringifying")
+assert(FrameResolver:FindMemberKey(secretParent, SECRET) == nil, "uncached scan never matches secret target")
+FrameResolver:WithCache(function()
+    assert(FrameResolver:FindMemberKey(secretParent, normalMemberChild) == "normal", "cached scan finds normal member past secret entries")
+    assert(FrameResolver:FindMemberKey(secretParent, onlySecretKeyChild) == nil, "cached scan skips secret key without stringifying")
+    assert(FrameResolver:FindMemberKey(secretParent, SECRET) == nil, "cached scan never matches secret target")
+end)
+local secretNamedFrame = namedFrame(SECRET, secretParent)
+secretParent.secretNamed = secretNamedFrame
+assert(FrameResolver:GetFramePath(secretNamedFrame) == "SecretParent.secretNamed", "secret GetName falls back to member path")
+
 ---------------------------------------------------------------------------
 -- SafeValue never formats or stringifies secrets
 ---------------------------------------------------------------------------
@@ -295,12 +318,55 @@ Inspect.Properties.Update = function(_, frame) stale = frame end
 Inspect:SetSelectedFrame("Holder.button")
 assert(stale == keyedChild)
 
--- Combat guard: protected frames are not editable during lockdown
+-- Combat guard: protected frames and secret IsProtected results fail closed during lockdown
 InCombatLockdown = function() return true end
 assert(Inspect:CanModify({ IsProtected = function() return true end }) == false)
 assert(Inspect:CanModify({ IsProtected = function() return false end }) == true)
+assert(Inspect:CanModify({ IsProtected = function() return false, true end }) == false, "explicitProtected blocks modification in combat")
+assert(Inspect:CanModify({ IsProtected = function() return SECRET end }) == false, "secret IsProtected must fail closed in combat")
+assert(Inspect:CanModify({ IsProtected = function() return false, SECRET end }) == false, "secret explicitProtected must fail closed in combat")
+assert(Inspect:CanModify({ IsProtected = function() error("protected check failed") end }) == false, "erroring IsProtected must fail closed in combat")
+assert(Inspect:CanModify({ IsForbidden = function() return true end }) == false, "forbidden frame is never modifiable")
+assert(Inspect:CanModify({ IsForbidden = function() return SECRET end }) == false, "secret IsForbidden fails closed")
 InCombatLockdown = function() return false end
 assert(Inspect:CanModify({ IsProtected = function() return true end }) == true)
+assert(Inspect:CanModify({ IsForbidden = function() return true end }) == false, "forbidden frame is not modifiable even out of combat")
+
+-- Pick mode and highlight must skip forbidden frames and never anchor to them
+local forbiddenFrame = newFrame()
+forbiddenFrame.IsForbidden = function() return true end
+forbiddenFrame.IsVisible = function() return true end
+forbiddenFrame.GetPoint = function() return "CENTER" end
+forbiddenFrame.GetObjectType = function() return "Frame" end
+local childOfForbidden = newFrame(forbiddenFrame)
+childOfForbidden.IsVisible = function() return true end
+local normalPickFrame = newFrame()
+normalPickFrame.IsVisible = function() return true end
+normalPickFrame.GetPoint = function() return "CENTER" end
+
+GetMouseFoci = function() return { forbiddenFrame, normalPickFrame } end
+assert(Inspect:FindPickTarget() == normalPickFrame, "FindPickTarget must skip forbidden frames")
+GetMouseFoci = function() return { childOfForbidden, normalPickFrame } end
+assert(Inspect:FindPickTarget() == normalPickFrame, "FindPickTarget must skip children of forbidden frames")
+GetMouseFoci = function() return { forbiddenFrame } end
+assert(Inspect:FindPickTarget() == nil, "FindPickTarget returns nil when only forbidden frames are under cursor")
+GetMouseFoci = function() return {} end
+
+local highlight = Inspect:GetOrCreateHighlight()
+local anchoredTargets = {}
+highlight.SetPoint = function(_, _, target) table.insert(anchoredTargets, target) end
+Inspect:ShowHighlight(normalPickFrame, "Normal")
+assert(highlight.shown == true and #anchoredTargets == 2 and anchoredTargets[1] == normalPickFrame)
+anchoredTargets = {}
+Inspect:ShowHighlight(forbiddenFrame, "Forbidden")
+assert(highlight.shown == false and #anchoredTargets == 0, "ShowHighlight must never anchor to a forbidden frame")
+local secretVisFrame = newFrame()
+secretVisFrame.IsVisible = function() return SECRET end
+Inspect:ShowHighlight(secretVisFrame)
+assert(highlight.shown == false and #anchoredTargets == 0, "ShowHighlight survives secret IsVisible")
+local prevSelected = Inspect.selectedFrame
+Inspect:SetSelectedFrame(forbiddenFrame)
+assert(Inspect.selectedFrame == prevSelected, "SetSelectedFrame refuses forbidden frames")
 
 -- Pick mode stops from OnHide even right after another pick exited
 Inspect.pickMode, Inspect.pickBtn = true, { SetActive = function(self, v) self.active = v end }
@@ -383,6 +449,11 @@ a.IsProtected = function() return true end
 local before = #prints
 Properties:Apply(a, a.SetWidth, 200)
 assert(a.width == nil and #prints == before + 1, "protected frame edit refused in combat")
+a.IsProtected = function() return SECRET end
+before = #prints
+Properties:Apply(a, a.SetWidth, 200)
+assert(a.width == nil and #prints == before + 1, "secret IsProtected edit refused in combat")
+a.IsProtected = function() return false end
 InCombatLockdown = function() return false end
 assert(Properties:Apply(a, a.SetWidth, 200) and a.width == 200)
 assert(Properties:Apply(a, function() error("invalid") end) == false, "setter errors are caught")
@@ -392,6 +463,87 @@ Properties:TrackChange("width", 200)
 assert(Properties.pendingChanges.width)
 Properties:ResetChanges()
 assert(next(Properties.pendingChanges) == nil and a.width == 100, "reset restores and clears tracking")
+
+-- ColorPickerFrame: SetupColorPickerAndShow + cancelFunc(nil) + legacy fallback without GetColorAlpha
+do
+    local changes = {}
+    local colorRow = Properties.inputs:Color(
+        newFrame(),
+        "Tint",
+        0.2, 0.4, 0.6, 0.8,
+        "tint",
+        function(r, g, b, alphaVal)
+            table.insert(changes, { r = r, g = g, b = b, a = alphaVal })
+        end
+    )
+    local tex = colorRow.swatchTex
+    tex.color = { 0.2, 0.4, 0.6, 0.8 }
+    tex.SetColorTexture = function(self, r, g, b, alphaVal)
+        self.color = { r, g, b, alphaVal }
+    end
+    tex.GetVertexColor = function(self)
+        return self.color[1], self.color[2], self.color[3], self.color[4]
+    end
+    local swatch = colorRow.swatch
+    assert(swatch and type(swatch.scripts.OnClick) == "function", "color row must expose swatch with OnClick")
+
+    local savedPicker = ColorPickerFrame
+    local savedOpacitySlider = OpacitySliderFrame
+
+    -- Retail 10.2.5+ / Midnight: SetupColorPickerAndShow + GetColorAlpha + cancelFunc(nil)
+    local capturedInfo = nil
+    ColorPickerFrame = {
+        SetupColorPickerAndShow = function(_, info) capturedInfo = info end,
+        GetColorRGB = function() return 0.9, 0.1, 0.2 end,
+        GetColorAlpha = function() return 0.5 end,
+    }
+    swatch.scripts.OnClick(swatch)
+    assert(capturedInfo ~= nil, "Retail path must call SetupColorPickerAndShow")
+    assert(capturedInfo.r == 0.2 and capturedInfo.g == 0.4 and capturedInfo.b == 0.6 and capturedInfo.opacity == 0.8)
+    assert(capturedInfo.hasOpacity == true)
+    capturedInfo.swatchFunc()
+    assert(#changes == 1 and changes[1].r == 0.9 and changes[1].g == 0.1 and changes[1].b == 0.2 and changes[1].a == 0.5)
+    assert(tex.color[1] == 0.9 and tex.color[4] == 0.5)
+    capturedInfo.cancelFunc(nil)
+    assert(
+        #changes == 2 and changes[2].r == 0.2 and changes[2].g == 0.4 and changes[2].b == 0.6 and changes[2].a == 0.8,
+        "cancelFunc(nil) must restore captured initial RGBA"
+    )
+    assert(tex.color[1] == 0.2 and tex.color[2] == 0.4 and tex.color[3] == 0.6 and tex.color[4] == 0.8)
+
+    -- Legacy client: no SetupColorPickerAndShow, no GetColorAlpha, inverted OpacitySliderFrame
+    local shownLegacy = false
+    local legacySetRGB = nil
+    ColorPickerFrame = {
+        GetColorRGB = function() return 0.3, 0.5, 0.7 end,
+        SetColorRGB = function(_, r, g, b) legacySetRGB = { r, g, b } end,
+        Show = function() shownLegacy = true end,
+    }
+    OpacitySliderFrame = {
+        GetValue = function() return 0.25 end,
+    }
+    swatch.scripts.OnClick(swatch)
+    assert(shownLegacy == true, "legacy path must call Show()")
+    assert(legacySetRGB and legacySetRGB[1] == 0.2 and legacySetRGB[2] == 0.4 and legacySetRGB[3] == 0.6)
+    assert(math.abs(ColorPickerFrame.opacity - 0.2) < 1e-6, "legacy opacity must be inverted (1 - initA)")
+    ColorPickerFrame.func()
+    assert(
+        #changes == 3 and changes[3].r == 0.3 and changes[3].g == 0.5 and changes[3].b == 0.7
+            and math.abs(changes[3].a - 0.75) < 1e-6,
+        "legacy applyPicker must read 1 - OpacitySliderFrame:GetValue()"
+    )
+    OpacitySliderFrame = nil
+    ColorPickerFrame.func()
+    assert(#changes == 4 and math.abs(changes[4].a - 0.8) < 1e-6, "fallback alpha without OpacitySliderFrame uses initA")
+    ColorPickerFrame.cancelFunc()
+    assert(
+        #changes == 5 and changes[5].r == 0.2 and changes[5].g == 0.4 and changes[5].b == 0.6 and changes[5].a == 0.8,
+        "legacy cancelFunc must restore initial RGBA"
+    )
+
+    ColorPickerFrame = savedPicker
+    OpacitySliderFrame = savedOpacitySlider
+end
 
 ---------------------------------------------------------------------------
 -- Console

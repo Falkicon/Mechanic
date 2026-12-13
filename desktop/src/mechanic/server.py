@@ -1,6 +1,8 @@
 import asyncio
+import html
 import json
 import logging
+import secrets
 import sqlite3
 from contextlib import asynccontextmanager
 from importlib.resources import files
@@ -9,7 +11,7 @@ from typing import Optional
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Query, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -25,6 +27,25 @@ _shutdown_handler = None
 
 # Command results larger than this are not inlined in /api/history listings.
 HISTORY_RESULT_LIMIT = 100_000
+
+SESSION_TOKEN_HEADER = "X-Mechanic-Token"
+SESSION_TOKEN = secrets.token_urlsafe(32)
+_PROTECTED_POST_PATHS = frozenset({"/api/execute", "/api/history/clear"})
+
+
+def get_session_token() -> str:
+    """Return the per-process session token required by mutating bridge routes."""
+    return SESSION_TOKEN
+
+
+def is_valid_session_token(request: Request) -> bool:
+    """Verify the request carries the active per-process session token."""
+    provided = request.headers.get(SESSION_TOKEN_HEADER)
+    if not provided:
+        return False
+    return secrets.compare_digest(
+        provided.encode("utf-8"), get_session_token().encode("utf-8")
+    )
 
 
 def set_http_port(port: Optional[int]) -> None:
@@ -96,6 +117,14 @@ async def check_origin(request: Request, call_next):
         return JSONResponse(
             {"detail": "Cross-origin requests are not allowed"}, status_code=403
         )
+    if (
+        request.method == "POST"
+        and request.url.path.rstrip("/") in _PROTECTED_POST_PATHS
+        and not is_valid_session_token(request)
+    ):
+        return JSONResponse(
+            {"detail": "Invalid or missing session token"}, status_code=403
+        )
     return await call_next(request)
 
 
@@ -124,8 +153,35 @@ def __getattr__(name):
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-# Mount dashboard folder
+# Dashboard HTML routes must be registered before the StaticFiles mount so
+# index.html receives the per-process session token while static assets (.js,
+# .css) continue to be served directly by StaticFiles.
 dashboard_path = Path(files("mechanic.dashboard"))
+
+
+def _render_dashboard_html() -> str:
+    """Read dashboard index.html and inject the session token meta tag into <head>."""
+    raw_html = (dashboard_path / "index.html").read_text(encoding="utf-8")
+    escaped_token = html.escape(get_session_token(), quote=True)
+    meta_tag = f'<meta name="mechanic-token" content="{escaped_token}">'
+    if "</head>" in raw_html:
+        return raw_html.replace("</head>", f"    {meta_tag}\n</head>", 1)
+    return f"{meta_tag}\n{raw_html}"
+
+
+@app.get("/dashboard", include_in_schema=False)
+async def dashboard_redirect():
+    return RedirectResponse(url="/dashboard/", status_code=307)
+
+
+@app.get("/dashboard/", include_in_schema=False)
+@app.get("/dashboard/index.html", include_in_schema=False)
+async def dashboard_index():
+    rendered = await asyncio.to_thread(_render_dashboard_html)
+    return HTMLResponse(content=rendered, headers={"Cache-Control": "no-store"})
+
+
+# Mount dashboard static assets
 app.mount(
     "/dashboard", StaticFiles(directory=dashboard_path, html=True), name="dashboard"
 )

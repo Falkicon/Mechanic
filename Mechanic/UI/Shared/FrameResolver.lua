@@ -157,13 +157,21 @@ end
 
 -- Find the member key under which `child` is stored on `parent`.
 function FrameResolver:FindMemberKey(parent, child)
+	if SafeValue.IsSecret(parent) or SafeValue.IsSecret(child) or type(parent) ~= "table" then
+		return nil
+	end
+	local isSecretTable = _G.issecrettable
+	if isSecretTable and isSecretTable(parent) then
+		return nil
+	end
+
 	local cache = self.memberCache
 	if cache then
 		local map = cache[parent]
 		if not map then
 			map = {}
 			for k, v in pairs(parent) do
-				if type(v) == "table" and map[v] == nil then
+				if not SafeValue.IsSecret(k) and not SafeValue.IsSecret(v) and type(v) == "table" and map[v] == nil then
 					map[v] = tostring(k)
 				end
 			end
@@ -173,7 +181,7 @@ function FrameResolver:FindMemberKey(parent, child)
 	end
 
 	for k, v in pairs(parent) do
-		if v == child then
+		if not SafeValue.IsSecret(k) and not SafeValue.IsSecret(v) and v == child then
 			return tostring(k)
 		end
 	end
@@ -185,7 +193,7 @@ end
 ---@param frame Frame The frame reference
 ---@return string|nil path The path string or nil if it cannot be resolved
 function FrameResolver:GetFramePath(frame)
-	if not frame or type(frame) ~= "table" or not frame.GetObjectType then
+	if not frame or SafeValue.IsSecret(frame) or type(frame) ~= "table" or not frame.GetObjectType then
 		return nil
 	end
 
@@ -193,7 +201,7 @@ function FrameResolver:GetFramePath(frame)
 	local name
 	if frame.GetName then
 		local ok, n = pcall(frame.GetName, frame)
-		if ok then
+		if ok and not SafeValue.IsSecret(n) and type(n) == "string" and n ~= "" then
 			name = n
 		end
 	end
@@ -209,7 +217,7 @@ function FrameResolver:GetFramePath(frame)
 		local currentName
 		if current.GetName then
 			local ok, n = pcall(current.GetName, current)
-			if ok then
+			if ok and not SafeValue.IsSecret(n) and type(n) == "string" and n ~= "" then
 				currentName = n
 			end
 		end
@@ -223,7 +231,7 @@ function FrameResolver:GetFramePath(frame)
 		local parent
 		if current.GetParent then
 			local ok, p = pcall(current.GetParent, current)
-			if ok then
+			if ok and not SafeValue.IsSecret(p) then
 				parent = p
 			end
 		end

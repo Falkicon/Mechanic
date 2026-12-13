@@ -1,14 +1,17 @@
 """
 Tool setup module for downloading and installing development tools.
-Supports Windows (direct download) and macOS (Homebrew/LuaRocks instructions).
+Supports Windows (direct download) and macOS (direct download with architecture
+resolution, plus Homebrew/LuaRocks instructions).
 """
 
 import hashlib
 import io
 import json
 import os
+import platform
 import re
 import shutil
+import stat
 import sys
 import zipfile
 from pathlib import Path
@@ -104,6 +107,43 @@ def _write_atomic(target: Path, content: bytes) -> None:
     os.replace(tmp, target)
 
 
+def _matches_sha256(content: bytes, expected_hash: str) -> bool:
+    """Compare raw bytes against a verified hex SHA-256 digest."""
+    return hashlib.sha256(content).hexdigest().lower() == expected_hash.lower()
+
+
+def _make_executable(path: Path) -> None:
+    """Ensure the installed binary has executable permission bits set."""
+    mode = path.stat().st_mode
+    path.chmod(mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+
+def is_apple_silicon() -> bool:
+    """True when running on ARM64 / Apple Silicon."""
+    return platform.machine().lower() in ("arm64", "aarch64")
+
+
+def resolve_macos_config(
+    info: Dict[str, Any], arch: Optional[str] = None
+) -> Dict[str, Any]:
+    """Resolve the darwin tool configuration for the current (or given) CPU architecture.
+
+    On Apple Silicon (``arm64`` / ``aarch64``), merges any ``arm64`` sub-dict
+    (such as ``url``, ``sha256``, ``archive_path``, ``filename``) over the base
+    ``darwin`` entry.
+    """
+    darwin_info = info.get("darwin") or {}
+    if not darwin_info:
+        return {}
+
+    resolved = {k: v for k, v in darwin_info.items() if k != "arm64"}
+    machine = (arch if arch is not None else platform.machine()).lower()
+    arm64_override = darwin_info.get("arm64")
+    if machine in ("arm64", "aarch64") and isinstance(arm64_override, dict):
+        resolved.update(arm64_override)
+    return resolved
+
+
 def find_tool(name: str) -> Optional[Path]:
     """
     Find a tool, checking Mechanic bin/ first, then system PATH.
@@ -145,7 +185,12 @@ def get_tool_version(tool_path: Path, name: str) -> Optional[str]:
 
     try:
         result = subprocess.run(
-            [str(tool_path)] + flags, capture_output=True, text=True, timeout=5
+            [str(tool_path)] + flags,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=5,
         )
         output = result.stdout or result.stderr
         # Extract version from first line
@@ -157,31 +202,19 @@ def get_tool_version(tool_path: Path, name: str) -> Optional[str]:
     return None
 
 
-def download_tool_windows(
-    name: str, info: Dict[str, Any], force: bool = False
+def _install_downloaded_tool(
+    name: str,
+    info: Dict[str, Any],
+    platform_info: Dict[str, Any],
+    *,
+    force: bool = False,
+    make_executable: bool = False,
 ) -> Tuple[bool, str]:
-    """
-    Download and install a tool on Windows.
-
-    Returns:
-        Tuple of (success, message)
-    """
-    platform_info = info.get("windows", {})
-    if not platform_info:
-        return False, f"No Windows configuration for {name}"
-
+    """Download, verify SHA-256, extract, and install a tool executable."""
     filename = platform_info["filename"]
     target = BIN_DIR / filename
     extras = platform_info.get("extra_files") or []
-
-    url = platform_info.get("url")
-    if not url:
-        # Tools without a download (busted) are generated or installed manually.
-        if target.exists():
-            return True, f"Already present: {filename}"
-        return False, platform_info.get(
-            "message"
-        ) or f"Manual install required for {name}"
+    url = platform_info["url"]
 
     expected_hash = platform_info.get("sha256")
     if not is_valid_sha256(expected_hash):
@@ -202,16 +235,20 @@ def download_tool_windows(
     archive_path = platform_info.get("archive_path")
 
     try:
-        content = download_file(url)
+        raw_content = download_file(url)
 
-        # The checksum covers the extracted executable, which also authenticates
-        # the archive that its companion files (DLLs) are taken from.
-        archive = content if archive_path and url.endswith(".zip") else None
+        # Accept either a checksum of the downloaded zip archive (e.g. GitHub
+        # release asset digests) or a checksum of the extracted executable.
+        archive = raw_content if archive_path and url.endswith(".zip") else None
         if archive is not None:
+            archive_verified = _matches_sha256(archive, expected_hash)
             content = extract_from_zip(archive, archive_path)
-
-        if hashlib.sha256(content).hexdigest().lower() != expected_hash.lower():
-            return False, f"Checksum mismatch for {filename}; nothing was installed"
+            if not archive_verified and not _matches_sha256(content, expected_hash):
+                return False, f"Checksum mismatch for {filename}; nothing was installed"
+        else:
+            content = raw_content
+            if not _matches_sha256(content, expected_hash):
+                return False, f"Checksum mismatch for {filename}; nothing was installed"
 
         companions = {}
         for extra in extras:
@@ -220,6 +257,8 @@ def download_tool_windows(
             companions[extra] = extract_from_zip(archive, extra)
 
         _write_atomic(target, content)
+        if make_executable:
+            _make_executable(target)
         for extra, data in companions.items():
             _write_atomic(BIN_DIR / extra, data)
         return True, f"Installed: {filename} v{info.get('version', '?')}"
@@ -232,9 +271,63 @@ def download_tool_windows(
         return False, f"Error: {str(e)}"
 
 
+def download_tool_windows(
+    name: str, info: Dict[str, Any], force: bool = False
+) -> Tuple[bool, str]:
+    """
+    Download and install a tool on Windows.
+
+    Returns:
+        Tuple of (success, message)
+    """
+    platform_info = info.get("windows", {})
+    if not platform_info:
+        return False, f"No Windows configuration for {name}"
+
+    filename = platform_info["filename"]
+    target = BIN_DIR / filename
+
+    url = platform_info.get("url")
+    if not url:
+        # Tools without a download (busted) are generated or installed manually.
+        if target.exists():
+            return True, f"Already present: {filename}"
+        return False, platform_info.get(
+            "message"
+        ) or f"Manual install required for {name}"
+
+    return _install_downloaded_tool(
+        name, info, platform_info, force=force, make_executable=False
+    )
+
+
+def download_tool_macos(
+    name: str, info: Dict[str, Any], force: bool = False
+) -> Tuple[bool, str]:
+    """
+    Download and install a tool on macOS, resolving Apple Silicon vs Intel URLs.
+
+    Returns:
+        Tuple of (success, message)
+    """
+    platform_info = resolve_macos_config(info)
+    if not platform_info:
+        return False, f"No macOS configuration for {name}"
+
+    url = platform_info.get("url")
+    if not url:
+        if find_tool(name):
+            return True, f"Already installed: {name}"
+        return False, get_macos_instructions(name, info)
+
+    return _install_downloaded_tool(
+        name, info, platform_info, force=force, make_executable=True
+    )
+
+
 def get_macos_instructions(name: str, info: Dict[str, Any]) -> str:
     """Get macOS installation instructions for a tool."""
-    platform_info = info.get("darwin", {})
+    platform_info = resolve_macos_config(info)
     if not platform_info:
         return f"No macOS configuration for {name}"
 
@@ -267,7 +360,7 @@ def setup_tools(force: bool = False, verify_only: bool = False) -> List[Dict[str
             }
         ]
 
-    platform = get_platform()
+    current_platform = get_platform()
     tools = checksums.get("tools", {})
     results = []
 
@@ -301,7 +394,7 @@ def setup_tools(force: bool = False, verify_only: bool = False) -> List[Dict[str
                 )
         else:
             # Download/install
-            if platform == "windows":
+            if current_platform == "windows":
                 success, message = download_tool_windows(name, info, force)
                 tool_path = find_tool(name)
                 results.append(
@@ -314,32 +407,47 @@ def setup_tools(force: bool = False, verify_only: bool = False) -> List[Dict[str
                         "message": message,
                     }
                 )
-            elif platform == "darwin":
-                # macOS: Check if installed, otherwise provide instructions
-                tool_path = find_tool(name)
-                if tool_path:
+            elif current_platform == "darwin":
+                darwin_info = resolve_macos_config(info)
+                if darwin_info.get("url"):
+                    success, message = download_tool_macos(name, info, force)
+                    tool_path = find_tool(name)
                     results.append(
                         {
                             "name": name,
-                            "installed": True,
-                            "path": str(tool_path),
-                            "version": get_tool_version(tool_path, name)
-                            or info.get("version"),
+                            "installed": success,
+                            "path": str(tool_path) if tool_path else None,
+                            "version": info.get("version"),
                             "required": required,
+                            "message": message,
                         }
                     )
                 else:
-                    instructions = get_macos_instructions(name, info)
-                    results.append(
-                        {
-                            "name": name,
-                            "installed": False,
-                            "path": None,
-                            "version": None,
-                            "required": required,
-                            "message": instructions,
-                        }
-                    )
+                    # macOS: Check if installed, otherwise provide instructions
+                    tool_path = find_tool(name)
+                    if tool_path:
+                        results.append(
+                            {
+                                "name": name,
+                                "installed": True,
+                                "path": str(tool_path),
+                                "version": get_tool_version(tool_path, name)
+                                or info.get("version"),
+                                "required": required,
+                            }
+                        )
+                    else:
+                        instructions = get_macos_instructions(name, info)
+                        results.append(
+                            {
+                                "name": name,
+                                "installed": False,
+                                "path": None,
+                                "version": None,
+                                "required": required,
+                                "message": instructions,
+                            }
+                        )
             else:
                 results.append(
                     {

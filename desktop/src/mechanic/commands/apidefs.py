@@ -27,7 +27,7 @@ from afd.core.metadata import create_source
 from pydantic import BaseModel, Field
 
 from ..config import get_config
-from ..lua_strings import quote_lua_string
+from ..lua_strings import encode_lua_value, quote_lua_string
 from ..pipeline_paths import find_lua_exe, get_apidefs_dir
 from ..resources import resource_path
 
@@ -600,16 +600,13 @@ def _extract_response_zip(response: requests.Response, output_path: Path) -> int
 
 
 def _lua_value(value: Any) -> str:
-    """Encode a JSON value as a Lua literal."""
-    if value is None:
+    """Encode a scalar JSON value as a Lua literal (non-finite/non-scalar -> nil)."""
+    if not isinstance(value, (type(None), bool, int, float, str)):
         return "nil"
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, (int, float)):
-        return repr(value)
-    if isinstance(value, str):
-        return quote_lua_string(value)
-    return "nil"
+    try:
+        return encode_lua_value(value, allow_unsupported_as_nil=True)
+    except ValueError:
+        return "nil"
 
 
 def _generate_lua_params(params: List[Dict], examples: List[Dict] = None) -> str:
@@ -745,31 +742,20 @@ def _write_generated_tree(
         shutil.rmtree(staging, ignore_errors=True)
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-# COMMAND IMPLEMENTATIONS
-# ═══════════════════════════════════════════════════════════════════════════════
-
-
-async def _api_populate(
-    input: APIPopulateInput, context: Any = None
-) -> CommandResult[APIPopulateOutput]:
-    """
-    Parse Blizzard API documentation and generate api_database.json.
-
-    Supports wow-ui-source from GitHub or Townlong Yak FrameXML downloads.
-    Uses the packaged Lua dumper when a Lua runtime is available, otherwise a
-    pure-Python parser.
-    """
+def _populate_sync(
+    source_path_str: str, output_path_str: Optional[str]
+) -> Tuple[str, Any]:
+    """Parse Blizzard API docs and write api_database.json off the event loop."""
     lua_exe = _get_lua_exe()
     dumper_script = _get_lua_dumper() if lua_exe else None
 
-    source_path = Path(input.source_path)
+    source_path = Path(source_path_str)
     if not source_path.exists():
-        return error(
-            code="SOURCE_NOT_FOUND",
-            message=f"Source path not found: {source_path}",
-            suggestion="Clone wow-ui-source: git clone https://github.com/Gethe/wow-ui-source",
-        )
+        return "error", {
+            "code": "SOURCE_NOT_FOUND",
+            "message": f"Source path not found: {source_path}",
+            "suggestion": "Clone wow-ui-source: git clone https://github.com/Gethe/wow-ui-source",
+        }
 
     doc_dir = (
         source_path / "Interface" / "AddOns" / "Blizzard_APIDocumentationGenerated"
@@ -777,14 +763,14 @@ async def _api_populate(
     if not doc_dir.exists():
         doc_dir = source_path / "Blizzard_APIDocumentationGenerated"
         if not doc_dir.exists():
-            return error(
-                code="DOCS_NOT_FOUND",
-                message="Blizzard_APIDocumentationGenerated folder not found",
-                suggestion="Ensure source_path points to wow-ui-source root",
-            )
+            return "error", {
+                "code": "DOCS_NOT_FOUND",
+                "message": "Blizzard_APIDocumentationGenerated folder not found",
+                "suggestion": "Ensure source_path points to wow-ui-source root",
+            }
 
     output_file = (
-        Path(input.output_path) if input.output_path else _get_default_database_path()
+        Path(output_path_str) if output_path_str else _get_default_database_path()
     )
     output_file.parent.mkdir(parents=True, exist_ok=True)
 
@@ -802,9 +788,7 @@ async def _api_populate(
     skipped: List[str] = []
 
     for file_path in files:
-        data, parse_error = await asyncio.to_thread(
-            _parse_blizzard_file, lua_exe, dumper_script, file_path
-        )
+        data, parse_error = _parse_blizzard_file(lua_exe, dumper_script, file_path)
         if parse_error:
             skipped.append(parse_error)
         if not data or "Functions" not in data:
@@ -864,19 +848,113 @@ async def _api_populate(
     for api in database["apis"].values():
         category_counts[api["category"]] += 1
 
+    return "ok", (
+        len(files),
+        len(database["apis"]),
+        dict(category_counts),
+        str(output_file),
+        database["meta"]["wow_version"],
+        skipped,
+    )
+
+
+def _generate_sync(
+    database_path_str: Optional[str],
+    output_path_str: Optional[str],
+    allow_any_output_dir: bool,
+) -> Tuple[str, Any]:
+    """Read api_database.json and generate APIDefs files off the event loop."""
+    db_path = (
+        Path(database_path_str) if database_path_str else _get_default_database_path()
+    )
+    if not db_path.exists():
+        return "error", {
+            "code": "DATABASE_NOT_FOUND",
+            "message": f"api_database.json not found at {db_path}",
+            "suggestion": "Run api.populate first to generate the database",
+        }
+
+    output_dir = (
+        Path(output_path_str) if output_path_str else _get_default_apidefs_path()
+    )
+    if not output_dir:
+        return "error", {
+            "code": "OUTPUT_NOT_FOUND",
+            "message": "Could not determine APIDefs output path",
+            "suggestion": "Specify output_path or run from the Mechanic repository",
+        }
+
+    problem = _validate_output_dir(output_dir, allow_any_output_dir)
+    if problem:
+        return "error", {
+            "code": "INVALID_OUTPUT_PATH",
+            "message": problem,
+            "suggestion": "Point output_path at an 'APIDefs' folder or set allow_any_output_dir",
+        }
+
+    try:
+        with open(db_path, "r", encoding="utf-8") as f:
+            db = json.load(f)
+    except (OSError, ValueError) as exc:
+        return "error", {
+            "code": "DATABASE_INVALID",
+            "message": f"Could not read {db_path}: {exc}",
+            "suggestion": "Regenerate the database with api.populate",
+        }
+
+    apis = db.get("apis", {}) if isinstance(db, dict) else {}
+
+    ns_buckets: Dict[str, List[Tuple[str, Dict]]] = defaultdict(list)
+    for key, data in sorted(apis.items()):
+        ns_buckets[data.get("namespace") or "Global"].append((key, data))
+
+    try:
+        generated_files = _write_generated_tree(ns_buckets, output_dir)
+    except OSError as exc:
+        return "error", {
+            "code": "WRITE_FAILED",
+            "message": f"Could not write APIDefs to {output_dir}: {exc}",
+            "suggestion": "Check folder permissions; existing files were left in place",
+        }
+
+    return "ok", (len(apis), str(output_dir), generated_files)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# COMMAND IMPLEMENTATIONS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+async def _api_populate(
+    input: APIPopulateInput, context: Any = None
+) -> CommandResult[APIPopulateOutput]:
+    """
+    Parse Blizzard API documentation and generate api_database.json.
+
+    Supports wow-ui-source from GitHub or Townlong Yak FrameXML downloads.
+    Uses the packaged Lua dumper when a Lua runtime is available, otherwise a
+    pure-Python parser.
+    """
+    status, payload = await asyncio.to_thread(
+        _populate_sync, input.source_path, input.output_path
+    )
+    if status == "error":
+        return error(**payload)
+
+    file_count, api_count, category_counts, output_file, wow_version, skipped = payload
+
     reasoning = (
-        f"Parsed {len(files)} documentation files, generated "
-        f"{len(database['apis'])} API entries"
+        f"Parsed {file_count} documentation files, generated {api_count} API entries"
     )
     if skipped:
         reasoning += f"; {len(skipped)} file(s) could not be parsed"
 
     return success(
         data=APIPopulateOutput(
-            api_count=len(database["apis"]),
-            category_counts=dict(category_counts),
-            output_file=str(output_file),
-            wow_version=database["meta"]["wow_version"],
+            api_count=api_count,
+            category_counts=category_counts,
+            output_file=output_file,
+            wow_version=wow_version,
             skipped_files=skipped,
         ),
         reasoning=reasoning,
@@ -897,71 +975,25 @@ async def _api_generate(
     Creates individual namespace files and an XML manifest for Mechanic.  Files
     are built in a staging folder and only then replace the generated files.
     """
-    db_path = (
-        Path(input.database_path)
-        if input.database_path
-        else _get_default_database_path()
+    status, payload = await asyncio.to_thread(
+        _generate_sync,
+        input.database_path,
+        input.output_path,
+        input.allow_any_output_dir,
     )
-    if not db_path.exists():
-        return error(
-            code="DATABASE_NOT_FOUND",
-            message=f"api_database.json not found at {db_path}",
-            suggestion="Run api.populate first to generate the database",
-        )
+    if status == "error":
+        return error(**payload)
 
-    output_dir = (
-        Path(input.output_path) if input.output_path else _get_default_apidefs_path()
-    )
-    if not output_dir:
-        return error(
-            code="OUTPUT_NOT_FOUND",
-            message="Could not determine APIDefs output path",
-            suggestion="Specify output_path or run from the Mechanic repository",
-        )
-
-    problem = _validate_output_dir(output_dir, input.allow_any_output_dir)
-    if problem:
-        return error(
-            code="INVALID_OUTPUT_PATH",
-            message=problem,
-            suggestion="Point output_path at an 'APIDefs' folder or set allow_any_output_dir",
-        )
-
-    try:
-        with open(db_path, "r", encoding="utf-8") as f:
-            db = json.load(f)
-    except (OSError, ValueError) as exc:
-        return error(
-            code="DATABASE_INVALID",
-            message=f"Could not read {db_path}: {exc}",
-            suggestion="Regenerate the database with api.populate",
-        )
-
-    apis = db.get("apis", {}) if isinstance(db, dict) else {}
-
-    ns_buckets: Dict[str, List[Tuple[str, Dict]]] = defaultdict(list)
-    for key, data in sorted(apis.items()):
-        ns_buckets[data.get("namespace") or "Global"].append((key, data))
-
-    try:
-        generated_files = await asyncio.to_thread(
-            _write_generated_tree, ns_buckets, output_dir
-        )
-    except OSError as exc:
-        return error(
-            code="WRITE_FAILED",
-            message=f"Could not write APIDefs to {output_dir}: {exc}",
-            suggestion="Check folder permissions; existing files were left in place",
-        )
+    api_count, output_dir, generated_files = payload
 
     return success(
         data=APIGenerateOutput(
-            api_count=len(apis),
+            api_count=api_count,
             namespace_count=len(generated_files) - 1,
-            output_dir=str(output_dir),
+            output_dir=output_dir,
             files=generated_files,
         ),
-        reasoning=f"Generated {len(generated_files) - 1} namespace files with {len(apis)} APIs",
+        reasoning=f"Generated {len(generated_files) - 1} namespace files with {api_count} APIs",
         sources=[create_source(type="file", id="api_database", title="API Database")],
     )
 
@@ -1048,7 +1080,7 @@ async def _api_download(
     else:
         output_path = config.data_dir / "framexml" / version
 
-    output_path.mkdir(parents=True, exist_ok=True)
+    await asyncio.to_thread(output_path.mkdir, parents=True, exist_ok=True)
 
     try:
         file_count = await asyncio.to_thread(_extract_zip_bytes, payload, output_path)
@@ -1064,8 +1096,20 @@ async def _api_download(
         refresh_result = await _api_refresh(
             APIRefreshInput(source_path=str(output_path)), context
         )
-        if refresh_result.success:
-            api_count = refresh_result.data.api_count
+        if not refresh_result.success:
+            err = refresh_result.error
+            return error(
+                code=getattr(err, "code", None) or "REFRESH_FAILED",
+                message=(
+                    f"Downloaded {version} to {output_path}, but api.refresh failed: "
+                    f"{getattr(err, 'message', None) or 'unknown error'}"
+                ),
+                suggestion=(
+                    getattr(err, "suggestion", None)
+                    or f"Run api.refresh manually with source_path='{output_path}'"
+                ),
+            )
+        api_count = refresh_result.data.api_count
 
     return success(
         data=APIDownloadOutput(

@@ -69,8 +69,12 @@ profile = "OtherProfile"
 pending[1](); pending[2]()
 assert(executed == 0 and addon.db.profile.luaEvalResults == nil, "profile switch must block delayed queues")
 profile = "Chosen"
-addon:ExecuteAPITestQueue({{api = "KnownAPI"}}, MECHANIC_DIAGNOSTIC_TARGET)
+addon:ExecuteAPITestQueue({{api = "KnownAPI"}}, MECHANIC_DIAGNOSTIC_TARGET, "api-id-1")
 assert(executed == 1)
+-- Re-running the same API queueId on subsequent reload must be skipped
+addon:ExecuteAPITestQueue({{api = "KnownAPI"}}, MECHANIC_DIAGNOSTIC_TARGET, "api-id-1")
+assert(executed == 1, "processed API queueId must not re-execute")
+assert(not addon:DiagnosticTargetMatches(false), "false target must fail closed")
 UnitName = function() return nil end
 assert(not addon:DiagnosticTargetMatches(MECHANIC_DIAGNOSTIC_TARGET), "unknown identity must fail closed")
 
@@ -133,20 +137,27 @@ addon.optionsFrame = nil
 addon:OpenSettings()
 assert(opened == "!Mechanic")
 
--- Lua eval fallback executor must survive secret values and hostile __tostring.
+-- Lua eval fallback executor must survive secret values, hostile __tostring, and plain statements.
 MECHANIC_DIAGNOSTIC_TARGET = nil
 SECRETVAL = "s3cret"
+CORE_STMT_COUNT = 0
 issecretvalue = function(value) return value == SECRETVAL end
 addon.db.profile.luaEvalResults = nil
 addon:ExecuteLuaEvalQueue({
     {label = "secret", code = "SECRETVAL"},
     {label = "hostile", code = "{setmetatable({}, {__tostring = function() error('no') end})}"},
     {label = "raised", code = "error(setmetatable({}, {__tostring = function() error('no') end}))"},
-})
+    {label = "stmt", code = "CORE_STMT_COUNT = CORE_STMT_COUNT + 1"},
+}, nil, "core-lua-1")
 local evalResults = addon.db.profile.luaEvalResults.results
 assert(evalResults[1].success and evalResults[1].result == "[secret]")
 assert(evalResults[2].success and evalResults[2].result == "{1=[unprintable]}")
 assert(evalResults[3].success == false and evalResults[3].error == "Runtime error: [unprintable]")
+assert(evalResults[4].success and CORE_STMT_COUNT == 1, "plain statement must compile and run")
+assert(addon.db.profile.luaEvalResults.queueId == "core-lua-1")
+addon:ExecuteLuaEvalQueue({{label = "stmt", code = "CORE_STMT_COUNT = CORE_STMT_COUNT + 1"}}, nil, "core-lua-1")
+assert(CORE_STMT_COUNT == 1, "duplicate Lua queueId must not re-run")
+CORE_STMT_COUNT = nil
 issecretvalue = nil
 
 -- The deferred API queue moves from the bootstrap namespace to the main addon exactly once.

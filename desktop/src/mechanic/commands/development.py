@@ -15,7 +15,9 @@ from afd import CommandResult, error, success
 from afd.core.metadata import WarningSeverity, create_source, create_warning
 from pydantic import BaseModel, Field
 
+from ..analysis_common import find_addon_tocs
 from ..config import find_addon_path
+from ..lua_tokenizer import NAME as LUA_NAME, tokenize as tokenize_lua
 from ..resources import resource_path
 from ._common import addon_not_found, is_under_libs
 
@@ -48,6 +50,7 @@ class ValidationResult(BaseModel):
 # Interface versions for the game clients addons should currently target.
 # Update when a client patch changes its TOC interface number.
 VALID_INTERFACE_VERSIONS = {
+    "120107": "Retail 12.1.7",
     "120100": "Retail 12.1",
     "16001": "WoW: Forever 1.60.1",
 }
@@ -115,12 +118,15 @@ def parse_toc_file(toc_path: Path) -> Dict[str, Any]:
     }
 
 
-def check_interface_versions(versions: List[str]) -> Tuple[List[str], List[str]]:
+def check_interface_versions(
+    versions: List[str], *, allow_known_classic: bool = False
+) -> Tuple[List[str], List[str]]:
     """Return (errors, warnings) for the values of a TOC ``## Interface`` line.
 
     Every value must be a numeric build. The list is valid when it contains at
     least one current target (``VALID_INTERFACE_VERSIONS``), so multi-client TOCs
-    such as ``11508, 50503, 120100`` pass.
+    such as ``11508, 50503, 120100`` pass. Secondary flavour TOCs may pass
+    ``allow_known_classic=True`` so known Classic builds are also accepted.
     """
     if not versions:
         return ["Missing ## Interface directive"], []
@@ -140,7 +146,12 @@ def check_interface_versions(versions: List[str]) -> Tuple[List[str], List[str]]
             warnings.append(
                 f"Interface {version} is a classic-style value Mechanic does not recognise"
             )
-    if not errors and not any(v in VALID_INTERFACE_VERSIONS for v in versions):
+    accepted = (
+        VALID_INTERFACE_VERSIONS.keys() | KNOWN_CLASSIC_INTERFACES
+        if allow_known_classic
+        else VALID_INTERFACE_VERSIONS.keys()
+    )
+    if not errors and not any(v in accepted for v in versions):
         errors.append(
             f"Interface version outdated: {', '.join(versions)}. Should include one of: "
             + ", ".join(
@@ -150,19 +161,66 @@ def check_interface_versions(versions: List[str]) -> Tuple[List[str], List[str]]
     return errors, warnings
 
 
+def _validate_secondary_toc(
+    toc_path: Path, addon_path: Path, addon_name: str, result: ValidationResult
+) -> None:
+    """Validate an additional flavour TOC, prefixing findings with ``[<toc_name>]``."""
+    prefix = f"[{toc_path.name}] "
+    parsed = parse_toc_file(toc_path)
+    metadata = parsed["metadata"]
+    files = parsed["files"]
+    interface_versions = parsed["interface_versions"]
+
+    interface_errors, interface_warnings = check_interface_versions(
+        interface_versions, allow_known_classic=True
+    )
+    if interface_errors:
+        result.errors.extend(f"{prefix}{msg}" for msg in interface_errors)
+        result.valid = False
+    else:
+        result.info.append(f"{prefix}Interface: {', '.join(interface_versions)}")
+    result.warnings.extend(f"{prefix}{msg}" for msg in interface_warnings)
+
+    for field in REQUIRED_FIELDS:
+        if field not in metadata:
+            result.errors.append(f"{prefix}Missing required field: ## {field}")
+            result.valid = False
+
+    for field in RECOMMENDED_FIELDS:
+        if field not in metadata:
+            result.warnings.append(f"{prefix}Missing recommended field: ## {field}")
+
+    if "SavedVariables" in metadata:
+        sv_name = metadata["SavedVariables"]
+        normalized = addon_name.lstrip("_!")
+        if not sv_name.startswith(addon_name) and not sv_name.startswith(normalized):
+            result.warnings.append(
+                f"{prefix}SavedVariables '{sv_name}' doesn't match addon name '{addon_name}'"
+            )
+
+    missing_files = [
+        file_info["path"]
+        for file_info in files
+        if not (addon_path / file_info["path"].replace("\\", "/")).exists()
+    ]
+    if missing_files:
+        result.errors.append(f"{prefix}Missing files: {', '.join(missing_files)}")
+        result.valid = False
+    else:
+        result.info.append(f"{prefix}All {len(files)} files exist")
+
+
 def validate_toc(addon_path: Path, addon_name: str) -> ValidationResult:
-    """Validate a single addon's .toc file."""
+    """Validate an addon's primary .toc file and any secondary flavour .toc files."""
     result = ValidationResult(addon=addon_name, valid=True)
 
-    # Find .toc file
-    toc_files = list(addon_path.glob("*.toc"))
+    toc_files = find_addon_tocs(addon_path, addon_name)
     if not toc_files:
         result.errors.append("No .toc file found")
         result.valid = False
         return result
 
-    # Prefer .toc matching addon name
-    main_toc = next((toc for toc in toc_files if toc.stem == addon_name), toc_files[0])
+    main_toc = toc_files[0]
 
     parsed = parse_toc_file(main_toc)
     metadata = parsed["metadata"]
@@ -233,6 +291,9 @@ def validate_toc(addon_path: Path, addon_name: str) -> ValidationResult:
                 result.warnings.append(
                     "enUS.lua exists but is not referenced in the .toc file"
                 )
+
+    for secondary_toc in toc_files[1:]:
+        _validate_secondary_toc(secondary_toc, addon_path, addon_name, result)
 
     return result
 
@@ -365,14 +426,45 @@ def compile_deprecation_pattern(names: List[str]) -> Optional["re.Pattern[str]"]
 
 def scan_lua_text(text: str, pattern: "re.Pattern[str]") -> List[Tuple[int, str]]:
     """Return ``(line_number, deprecated_name)`` for each deprecated call."""
-    hits = []
-    for line_num, line in enumerate(text.splitlines(), 1):
-        if line.strip().startswith("--"):
+    tokens, comments = tokenize_lua(text)
+    ignored_lines = set()
+    for comment in comments:
+        if "@scan-ignore:" in comment.text or "@scan-ignore " in comment.text:
+            ignored_lines.update(range(comment.line, comment.end_line + 1))
+
+    hits: List[Tuple[int, str]] = []
+    for idx, tok in enumerate(tokens):
+        if not tok.is_op("(") or idx == 0:
             continue
-        if "@scan-ignore:" in line or "@scan-ignore " in line:
+        prev_idx = idx - 1
+        if tokens[prev_idx].kind != LUA_NAME:
             continue
-        for match in pattern.finditer(line):
-            hits.append((line_num, match.group(1)))
+
+        parts = [tokens[prev_idx].value]
+        start_idx = prev_idx
+        while (
+            start_idx >= 2
+            and tokens[start_idx - 1].is_op(".")
+            and tokens[start_idx - 2].kind == LUA_NAME
+        ):
+            start_idx -= 2
+            parts.append(tokens[start_idx].value)
+
+        if start_idx > 0:
+            before = tokens[start_idx - 1]
+            if before.is_op(".") or before.is_op(":") or before.is_kw("function"):
+                continue
+
+        callee = ".".join(reversed(parts))
+        match = pattern.fullmatch(callee + "(")
+        if match is None:
+            continue
+
+        start_line = tokens[start_idx].line
+        if start_line in ignored_lines or tok.line in ignored_lines:
+            continue
+        hits.append((start_line, match.group(1)))
+
     return hits
 
 

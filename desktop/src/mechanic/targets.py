@@ -175,7 +175,9 @@ def read_profile(selected: SelectedTarget) -> dict:
     return db["profiles"][selected.profile]
 
 
-def queue_target_lua(selected: SelectedTarget) -> str:
+def queue_target_lua(
+    selected: SelectedTarget, var_name: str = "MECHANIC_DIAGNOSTIC_TARGET"
+) -> str:
     from .lua_strings import quote_lua_string
 
     entries = []
@@ -183,4 +185,4 @@ def queue_target_lua(selected: SelectedTarget) -> str:
         value = getattr(selected, key)
         if value is not None:
             entries.append(f"[{quote_lua_string(key)}] = {quote_lua_string(value)}")
-    return "MECHANIC_DIAGNOSTIC_TARGET = {" + ", ".join(entries) + "}\n"
+    return f"{var_name} = {{" + ", ".join(entries) + "}\n"

@@ -1,4 +1,4 @@
-## Interface: 120100, 16001
+## Interface: 120107, 16001
 ## Title: Mechanic
 ## Notes: In-game development hub for addon developers. Centralizes debugging, testing, error capture, and performance monitoring.
 ## Author: Fen (Falkicon)

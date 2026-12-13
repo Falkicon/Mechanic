@@ -140,3 +140,9 @@ def test_regional_locales_are_complete(regional, parent):
     files = locale_files()
     missing = set(locale_keys(files[parent])) - set(locale_keys(files[regional]))
     assert sorted(missing) == [], f"{regional} must carry every {parent} translation"
+
+
+@pytest.mark.parametrize("name", sorted(set(locale_files()) - {"enUS"}))
+def test_all_locales_have_complete_parity(name):
+    files = locale_files()
+    assert sorted(set(locale_keys(files["enUS"])) - set(locale_keys(files[name]))) == []

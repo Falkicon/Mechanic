@@ -14,8 +14,7 @@ Technical reference for AI agents working on this addon.
 
 | File | Purpose |
 |------|---------|
-| `TemplateAddon/Core.lua` | Main addon initialization and logic (also registers with Mechanic when present) |
-| `TemplateAddon/DevMarker.lua` | Development mode detection (excluded from releases) |
+| `TemplateAddon/Core.lua` | Main addon initialization and logic (also detects dev mode and registers with Mechanic when present) |
 | `TemplateAddon/embeds.xml` | Library loading manifest |
 | `TemplateAddon/Locales/enUS.lua` | English localization strings |
 | `TemplateAddon/.luacheckrc` | Linting configuration |
@@ -45,11 +44,12 @@ After installing changes, follow the protocol in `.claude/skills/using-mechanic/
 
 ## Development Mode
 
-The addon detects development mode via `DevMarker.lua`:
+The addon detects development mode via `MechanicLib:IsEnabled()`:
 
 ```lua
 -- In your addon code:
-if ns.IS_DEV_MODE then
+local MechanicLib = LibStub("MechanicLib-1.0", true)
+if MechanicLib and MechanicLib:IsEnabled() then
     -- Enable debug features
 end
 ```

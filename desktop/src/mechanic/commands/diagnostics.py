@@ -103,13 +103,14 @@ def register_commands(server):
                 async_tasks=len(asyncio.all_tasks()),
                 websocket_connections=len(http.manager.active_connections),
             )
+        history_stats = await asyncio.to_thread(
+            Storage.read_stats, get_data_dir(create=False) / "mechanic.db"
+        )
         return success(
             MetricsOutput(
                 desktop=telemetry.metrics.snapshot(),
                 runtime=runtime,
-                history=HistoryMetrics(
-                    **Storage.read_stats(get_data_dir(create=False) / "mechanic.db")
-                ),
+                history=HistoryMetrics(**history_stats),
                 target=selected,
                 addon=addon,
                 addon_status=addon_status,

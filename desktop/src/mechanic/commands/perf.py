@@ -5,6 +5,7 @@ Tracks performance baselines and detects regressions.
 Migrated from ADDON_DEV/Tools/PerformanceProfiler to AFD commands.
 """
 
+import asyncio
 import json
 import os
 import tempfile
@@ -174,6 +175,42 @@ def _save_baseline(addon_name: str, data: Dict[str, Any]):
         raise
 
 
+def _record_baseline_sync(
+    addon: str, version: str, memory_kb: float, cpu_ms: float
+) -> tuple[str, int]:
+    """Load, append, trim, and atomically save an addon baseline off the event loop."""
+    baseline = _load_baseline(addon)
+
+    measurement = {
+        "version": version,
+        "timestamp": datetime.now().isoformat(),
+        "memory_kb": memory_kb,
+        "cpu_ms": cpu_ms,
+    }
+
+    baseline["history"].append(measurement)
+
+    # Keep last 50 measurements
+    if len(baseline["history"]) > 50:
+        baseline["history"] = baseline["history"][-50:]
+
+    _save_baseline(addon, baseline)
+    return measurement["timestamp"], len(baseline["history"])
+
+
+def _list_baselines() -> List[str]:
+    """Scan baseline filenames in the baselines directory off the event loop."""
+    baselines_dir = _get_baselines_dir()
+    if not baselines_dir.is_dir():
+        return []
+    addons = [
+        path.name.removesuffix("_baseline.json")
+        for path in baselines_dir.glob("*_baseline.json")
+    ]
+    addons.sort()
+    return addons
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # COMMAND IMPLEMENTATIONS
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -189,24 +226,15 @@ async def _perf_baseline(
         return _invalid_addon_error(input.addon)
 
     try:
-        baseline = _load_baseline(input.addon)
+        timestamp, history_count = await asyncio.to_thread(
+            _record_baseline_sync,
+            input.addon,
+            input.version,
+            input.memory_kb,
+            input.cpu_ms,
+        )
     except BaselineError as exc:
         return _baseline_error(exc)
-
-    measurement = {
-        "version": input.version,
-        "timestamp": datetime.now().isoformat(),
-        "memory_kb": input.memory_kb,
-        "cpu_ms": input.cpu_ms,
-    }
-
-    baseline["history"].append(measurement)
-
-    # Keep last 50 measurements
-    if len(baseline["history"]) > 50:
-        baseline["history"] = baseline["history"][-50:]
-
-    _save_baseline(input.addon, baseline)
 
     return success(
         data=PerfBaselineOutput(
@@ -214,8 +242,8 @@ async def _perf_baseline(
             version=input.version,
             memory_kb=input.memory_kb,
             cpu_ms=input.cpu_ms,
-            timestamp=measurement["timestamp"],
-            history_count=len(baseline["history"]),
+            timestamp=timestamp,
+            history_count=history_count,
         ),
         reasoning=f"Recorded baseline for {input.addon} v{input.version}",
     )
@@ -231,7 +259,7 @@ async def _perf_compare(
         return _invalid_addon_error(input.addon)
 
     try:
-        baseline = _load_baseline(input.addon)
+        baseline = await asyncio.to_thread(_load_baseline, input.addon)
     except BaselineError as exc:
         return _baseline_error(exc)
 
@@ -300,7 +328,7 @@ async def _perf_report(
         return _invalid_addon_error(input.addon)
 
     try:
-        baseline = _load_baseline(input.addon)
+        baseline = await asyncio.to_thread(_load_baseline, input.addon)
     except BaselineError as exc:
         return _baseline_error(exc)
 
@@ -371,14 +399,7 @@ async def _perf_list(
     """
     List all addons with performance baselines.
     """
-    baselines_dir = _get_baselines_dir()
-    addons = []
-
-    if baselines_dir.is_dir():
-        for path in baselines_dir.glob("*_baseline.json"):
-            addons.append(path.name.removesuffix("_baseline.json"))
-
-    addons.sort()
+    addons = await asyncio.to_thread(_list_baselines)
 
     return success(
         data=PerfListOutput(addons=addons, count=len(addons)),

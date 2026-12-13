@@ -3,7 +3,7 @@
 
 -- TODO: Search and replace 'TemplateAddon' with your addon name throughout this file.
 
-local ADDON_NAME, ns = ...
+local ADDON_NAME = ...
 local TemplateAddon = LibStub("AceAddon-3.0"):NewAddon(ADDON_NAME, "AceConsole-3.0", "AceEvent-3.0", "AceHook-3.0")
 _G[ADDON_NAME] = TemplateAddon
 
@@ -27,7 +27,8 @@ function TemplateAddon:OnInitialize()
 
 	self:Print(L["Initialized. Type /ta for help."])
 
-	if ns.IS_DEV_MODE then
+	local MechanicLib = LibStub("MechanicLib-1.0", true)
+	if MechanicLib and MechanicLib:IsEnabled() then
 		self:Print("|cffff0000" .. L["Development Mode Active"] .. "|r")
 	end
 end
@@ -36,7 +37,7 @@ function TemplateAddon:OnEnable()
 	-- Optional: show up in Mechanic's Console/Tests/Performance tabs when Mechanic is installed.
 	-- MechanicLib comes from the !Mechanic addon (no need to embed it); this is a no-op without it.
 	local MechanicLib = LibStub("MechanicLib-1.0", true)
-	if MechanicLib then
+	if MechanicLib and MechanicLib:IsEnabled() then
 		MechanicLib:Register(ADDON_NAME, {
 			version = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version"),
 		})

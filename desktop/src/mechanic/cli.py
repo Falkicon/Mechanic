@@ -12,11 +12,12 @@ import click
 import uvicorn
 import webbrowser
 import asyncio
+import ipaddress
 import json
 from pathlib import Path
 import os
 import sys
-from typing import Any
+from typing import Any, Optional
 
 from . import server as http_server
 from .server import app
@@ -24,6 +25,19 @@ from .watcher import SVWatcher
 
 # SSE exposes every command, including mutating ones, without authentication.
 DEFAULT_MCP_SSE_PORT = 3101
+
+
+def is_loopback_host(host: str) -> bool:
+    """Return True only for loopback hostnames/addresses (localhost, 127.x, ::1)."""
+    normalized = host.strip().lower()
+    if normalized.startswith("[") and normalized.endswith("]"):
+        normalized = normalized[1:-1]
+    if normalized == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(normalized).is_loopback
+    except ValueError:
+        return False
 
 
 def describe_send_keys(keys: str) -> str:
@@ -163,6 +177,50 @@ def print_commands(commands: list, json_output: bool = False) -> None:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
+def _session_token_file(port: int, *, create: bool = False) -> Path:
+    from .config import get_data_dir
+
+    return get_data_dir(create=create) / f"dashboard-{port}.token"
+
+
+def _write_session_token_file(port: int, token: str) -> Optional[Path]:
+    try:
+        token_path = _session_token_file(port, create=True)
+        token_path.write_text(token, encoding="utf-8")
+        if os.name != "nt":
+            os.chmod(token_path, 0o600)
+        return token_path
+    except OSError:
+        return None
+
+
+def _read_session_token(port: int) -> Optional[str]:
+    """Read the running dashboard's session token from its runtime file or HTML."""
+    import re
+    import urllib.request
+
+    token_path = _session_token_file(port, create=False)
+    try:
+        if token_path.is_file():
+            token = token_path.read_text(encoding="utf-8").strip()
+            if token:
+                return token
+    except OSError:
+        pass
+
+    try:
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{port}/dashboard/", timeout=2
+        ) as resp:
+            html = resp.read().decode("utf-8", errors="replace")
+        match = re.search(r'<meta\s+name="mechanic-token"\s+content="([^"]+)"', html)
+        if match:
+            return match.group(1)
+    except Exception:
+        pass
+    return None
+
+
 async def start_services(
     port,
     watch_paths,
@@ -183,6 +241,7 @@ async def start_services(
     # /health reports the port; server.shutdown stops this supervisor gracefully.
     http_server.set_http_port(port)
     http_server.set_shutdown_handler(stop_event.set)
+    token_path = _write_session_token_file(port, http_server.get_session_token())
 
     async def serve():
         try:
@@ -214,6 +273,11 @@ async def start_services(
         click.echo("\nShutting down services...")
         http_server.set_shutdown_handler(None)
         http_server.set_http_port(None)
+        if token_path is not None:
+            try:
+                token_path.unlink(missing_ok=True)
+            except OSError:
+                pass
         stop_event.set()
         watcher.stop()
         server.should_exit = True
@@ -548,7 +612,9 @@ def status(ctx):
     help="Automatically trigger in-game reload on file changes.",
 )
 @click.option(
-    "--reload-key", default="9", help="Key to send for auto-reload (default: 9)."
+    "--reload-key",
+    default="^+r",
+    help="Key to send for auto-reload (default: ^+r, Ctrl+Shift+R).",
 )
 @click.pass_context
 def dashboard(ctx, port, watch, src, no_browser, auto_reload, reload_key):
@@ -614,10 +680,12 @@ def stop(ctx, port):
     try:
         url = f"http://127.0.0.1:{port}/api/execute"
         data = json.dumps({"command": "server.shutdown", "input": {}}).encode("utf-8")
+        headers = {"Content-Type": "application/json"}
+        token = _read_session_token(port)
+        if token:
+            headers[http_server.SESSION_TOKEN_HEADER] = token
 
-        req = urllib.request.Request(
-            url, data=data, headers={"Content-Type": "application/json"}
-        )
+        req = urllib.request.Request(url, data=data, headers=headers)
         with urllib.request.urlopen(req, timeout=2) as response:
             result = json.loads(response.read().decode("utf-8"))
             if json_output:
@@ -980,10 +1048,16 @@ def setup_busted_cmd():
     "--host",
     default="127.0.0.1",
     show_default=True,
-    help="Bind address for SSE transport",
+    help="Bind address for SSE transport (loopback only unless --allow-remote is passed)",
+)
+@click.option(
+    "--allow-remote",
+    is_flag=True,
+    default=False,
+    help="Allow binding unauthenticated SSE transport to a non-loopback address",
 )
 @click.pass_context
-def mcp(ctx, transport, port, host):
+def mcp(ctx, transport, port, host, allow_remote):
     """Run Mechanic as an MCP server for AI agents.
 
     This exposes all commands as MCP tools with rich descriptions,
@@ -1044,6 +1118,18 @@ def mcp(ctx, transport, port, host):
     mcp_server = create_mcp_server(server, verbose=verbose)
 
     if transport == "sse":
+        if not is_loopback_host(host) and not allow_remote:
+            click.secho(
+                f"[X] Refusing to bind unauthenticated SSE MCP server to non-loopback host {host!r}.",
+                fg="red",
+                err=True,
+            )
+            click.echo(
+                "    SSE exposes mutating commands without authentication. "
+                "Bind to 127.0.0.1, or pass --allow-remote to opt in explicitly.",
+                err=True,
+            )
+            sys.exit(2)
         # Warn on stderr regardless of --quiet: this is a security boundary.
         click.secho(
             f"[!] SSE transport on {host}:{port} is unauthenticated and exposes "

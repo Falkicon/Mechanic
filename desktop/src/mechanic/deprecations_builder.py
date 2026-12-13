@@ -269,6 +269,8 @@ def _git_commit(directory: Path) -> Optional[str]:
             ["git", "-C", str(directory), "rev-parse", "HEAD"],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=10,
         )
     except (OSError, subprocess.TimeoutExpired):

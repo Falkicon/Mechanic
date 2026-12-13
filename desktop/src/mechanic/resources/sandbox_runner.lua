@@ -15,6 +15,13 @@ local real_getmetatable = getmetatable
 local real_collectgarbage = collectgarbage
 local real_exit = os.exit
 local real_stderr = io.stderr
+local real_io_open = io.open
+local real_string_byte = string.byte
+local real_string_sub = string.sub
+local real_string_format = string.format
+local real_string_match = string.match
+local real_string_find = string.find
+local real_string_gsub = string.gsub
 
 local config_path = arg and arg[1]
 if not config_path then
@@ -79,6 +86,13 @@ for _, name in ipairs({
 end
 env.math = copy_table(math)
 env.string = copy_table(string, { dump = true })
+-- Lua 5.1 shares the string metatable across environments; clear real
+-- string.dump and rebind __index so ("").dump cannot reach bytecode dumping.
+string.dump = nil
+local str_mt = real_getmetatable("")
+if type(str_mt) == "table" then
+	str_mt.__index = env.string
+end
 env.table = copy_table(table)
 env.coroutine = copy_table(coroutine)
 env._G = env
@@ -99,11 +113,22 @@ env.collectgarbage = function(option)
 	return 0
 end
 
+local function strip_utf8_bom(source)
+	if
+		real_string_byte(source, 1) == 239
+		and real_string_byte(source, 2) == 187
+		and real_string_byte(source, 3) == 191
+	then
+		return real_string_sub(source, 4)
+	end
+	return source
+end
+
 env.loadstring = function(source, chunkname)
 	if type(source) ~= "string" then
 		error("bad argument #1 to 'loadstring' (string expected)", 2)
 	end
-	if source:byte(1) == 27 then
+	if real_string_byte(source, 1) == 27 then
 		return nil, "precompiled chunks are not allowed in the sandbox"
 	end
 	local fn, err = real_loadstring(source, chunkname)
@@ -114,7 +139,17 @@ env.loadstring = function(source, chunkname)
 end
 
 local function load_in_env(path)
-	local fn, err = real_loadfile(path)
+	local handle, open_err = real_io_open(path, "rb")
+	if not handle then
+		error("cannot open " .. tostring(path) .. ": " .. tostring(open_err), 0)
+	end
+	local source = handle:read("*a") or ""
+	handle:close()
+	source = strip_utf8_bom(source)
+	if real_string_byte(source, 1) == 27 then
+		error("precompiled chunks are not allowed in the sandbox", 0)
+	end
+	local fn, err = real_loadstring(source, "@" .. path)
 	if not fn then
 		error(err, 0)
 	end
@@ -127,16 +162,20 @@ end
 if cfg.require_root then
 	local loaded = {}
 	env.require = function(name)
-		if type(name) ~= "string" or not name:match("^[%w_%.]+$") or name:find("..", 1, true) then
+		if
+			type(name) ~= "string"
+			or not real_string_match(name, "^[%w_%.]+$")
+			or real_string_find(name, "..", 1, true)
+		then
 			error("module name not allowed in the sandbox: " .. tostring(name), 2)
 		end
 		if loaded[name] ~= nil then
 			return loaded[name]
 		end
-		local base = cfg.require_root .. "/" .. name:gsub("%.", "/")
+		local base = cfg.require_root .. "/" .. real_string_gsub(name, "%.", "/")
 		local path
 		for _, candidate in ipairs({ base .. ".lua", base .. "/init.lua" }) do
-			local handle = io.open(candidate, "r")
+			local handle = real_io_open(candidate, "r")
 			if handle then
 				handle:close()
 				path = candidate
@@ -159,7 +198,9 @@ local function load_list(paths, what)
 	for _, path in ipairs(paths or {}) do
 		local ok, err = pcall(load_in_env, path)
 		if not ok then
-			real_stderr:write(string.format("sandbox_runner: failed loading %s %s: %s\n", what, path, tostring(err)))
+			real_stderr:write(
+				real_string_format("sandbox_runner: failed loading %s %s: %s\n", what, path, tostring(err))
+			)
 			real_exit(3)
 		end
 	end
@@ -172,15 +213,16 @@ end
 if cfg.mode == "exec" then
 	load_list(cfg.sources, "addon file")
 
-	local handle = io.open(cfg.code_file, "rb")
+	local handle = real_io_open(cfg.code_file, "rb")
 	if not handle then
 		real_stderr:write("sandbox_runner: cannot read user code\n")
 		real_exit(2)
 	end
-	local source = handle:read("*a")
+	local source = handle:read("*a") or ""
 	handle:close()
+	source = strip_utf8_bom(source)
 
-	if source:byte(1) == 27 then
+	if real_string_byte(source, 1) == 27 then
 		real_stderr:write("precompiled chunks are not allowed in the sandbox\n")
 		real_exit(1)
 	end

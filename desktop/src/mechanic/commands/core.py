@@ -12,8 +12,17 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 from typing import Dict, Any, List
 from .. import __version__
-import sys
 import asyncio
+import sys
+import warnings
+
+# Mechanic registers dotted registry names (e.g. addon.output) and translates
+# them to kebab-case in mcp_server.py; suppress AFD 0.14's naming UserWarning.
+warnings.filterwarnings(
+    "ignore",
+    message=r"\[AFD\] Command name .* must use kebab-case",
+    category=UserWarning,
+)
 
 # Create the AFD server instance
 server = create_server(name="mechanic-desktop", version=__version__)
@@ -173,7 +182,7 @@ async def get_metrics(
         else get_data_dir(create=False) / "mechanic.db"
     )
     try:
-        metrics = Storage.read_latest_metrics(path)
+        metrics = await asyncio.to_thread(Storage.read_latest_metrics, path)
     except (sqlite3.Error, OSError) as exc:
         return error(
             code="HISTORY_READ_FAILED",
@@ -213,7 +222,7 @@ async def discover_sv(
 ) -> CommandResult[DiscoverOutput]:
     from ..config import discover_saved_variables, get_config
 
-    paths = discover_saved_variables()
+    paths = await asyncio.to_thread(discover_saved_variables)
 
     if not paths:
         return error(

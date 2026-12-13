@@ -48,6 +48,7 @@ local defaults = {
         apiTests = {},
         apiNotes = {},
         luaEvalResults = {},
+        processedQueueIds = {},
         
         -- Console buffer for desktop
         consoleBuffer = {},
@@ -61,12 +62,88 @@ local defaults = {
     },
 }
 
+local MAX_PROCESSED_QUEUE_IDS = 50
+
+local function resolveIdentity()
+    local name = UnitName and UnitName("player")
+    local realm = GetRealmName and GetRealmName()
+    return name and realm and (name .. " - " .. realm) or nil
+end
+
+local function targetMatches(target, character, profile)
+    -- Queue files are shared by every account on this client. Never execute
+    -- a character-bound request on another character or unknown identity.
+    -- A malformed (non-table) target fails closed, matching Core.
+    if target == nil then
+        return true
+    end
+    if type(target) ~= "table" then
+        return false
+    end
+    if target.character and target.character ~= character then
+        return false
+    end
+    if target.profile and target.profile ~= profile then
+        return false
+    end
+    return true
+end
+
+local function isQueueProcessed(db, queueId)
+    if type(queueId) ~= "string" or queueId == "" then
+        return false
+    end
+    return type(db) == "table"
+        and type(db.processedQueueIds) == "table"
+        and db.processedQueueIds[queueId] ~= nil
+end
+
+local function markQueueProcessed(db, queueId, timestamp)
+    if type(db) ~= "table" or type(queueId) ~= "string" or queueId == "" then
+        return
+    end
+    if type(db.processedQueueIds) ~= "table" then
+        db.processedQueueIds = {}
+    end
+    db.processedQueueIds[queueId] = timestamp or date("%Y-%m-%d %H:%M:%S")
+    local keys = {}
+    for id in pairs(db.processedQueueIds) do
+        keys[#keys + 1] = id
+    end
+    if #keys > MAX_PROCESSED_QUEUE_IDS then
+        table.sort(keys, function(a, b)
+            local ta = tostring(db.processedQueueIds[a] or "")
+            local tb = tostring(db.processedQueueIds[b] or "")
+            if ta ~= tb then
+                return ta < tb
+            end
+            return tostring(a) < tostring(b)
+        end)
+        for i = 1, #keys - MAX_PROCESSED_QUEUE_IDS do
+            db.processedQueueIds[keys[i]] = nil
+        end
+    end
+end
+
+ns.IsQueueProcessed = isQueueProcessed
+ns.MarkQueueProcessed = markQueueProcessed
+
+local function getActiveProfileDB()
+    local main = _G.Mechanic
+    if main and not main.isBootstrap and main.db and main.db.profile then
+        local profile = (main.db.GetCurrentProfile and main.db:GetCurrentProfile()) or ns.profileName
+        return main.db.profile, profile
+    end
+    return ns.rawDB, ns.profileName
+end
+
 --------------------------------------------------------------------------------
 -- Event Frame
 --------------------------------------------------------------------------------
 
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
+frame:RegisterEvent("PLAYER_LOGIN")
 
 frame:SetScript("OnEvent", function(self, event, arg1)
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
@@ -78,27 +155,9 @@ frame:SetScript("OnEvent", function(self, event, arg1)
         if not MechanicDB.profiles then
             MechanicDB.profiles = {}
         end
-        local name = UnitName and UnitName("player")
-        local realm = GetRealmName and GetRealmName()
-        local character = name and realm and (name .. " - " .. realm)
+        local character = resolveIdentity()
         MechanicDB.profileKeys = MechanicDB.profileKeys or {}
         local profile = character and MechanicDB.profileKeys[character] or "Default"
-        local target = _G.MECHANIC_DIAGNOSTIC_TARGET
-        -- Queue files are shared by every account on this client. Never execute
-        -- a character-bound request on another character or unknown identity.
-        -- A malformed (non-table) target fails closed, matching Core.
-        local matches = target == nil or type(target) == "table"
-        if matches and target then
-            if target.character and target.character ~= character then
-                matches = false
-            elseif target.profile and target.profile ~= profile then
-                matches = false
-            end
-        end
-        if not matches then
-            _G.MECHANIC_LUA_QUEUE = nil
-            _G.MECHANIC_API_QUEUE = nil
-        end
         MechanicDB.profiles[profile] = MechanicDB.profiles[profile] or {}
         ns.rawDB = MechanicDB.profiles[profile]
         ns.profileName = profile
@@ -116,12 +175,33 @@ frame:SetScript("OnEvent", function(self, event, arg1)
                 end
             end
         end
-        
-        -- Process queues immediately (before main addon loads)
-        Mechanic:ProcessLuaEvalQueue()
+
+        -- Stash Lua queue for PLAYER_LOGIN so user addons have loaded before snippets run.
+        local luaQueue = _G.MECHANIC_LUA_QUEUE
+        local luaQueueId = _G.MECHANIC_LUA_QUEUE_ID
+        local luaTarget = _G.MECHANIC_LUA_TARGET
+        if luaTarget == nil then
+            luaTarget = _G.MECHANIC_DIAGNOSTIC_TARGET
+        end
+        _G.MECHANIC_LUA_QUEUE = nil
+        _G.MECHANIC_LUA_QUEUE_ID = nil
+        _G.MECHANIC_LUA_TARGET = nil
+        if luaQueue and #luaQueue > 0 then
+            if targetMatches(luaTarget, character, profile) and not isQueueProcessed(ns.rawDB, luaQueueId) then
+                ns.pendingLuaQueue = luaQueue
+                ns.pendingLuaQueueId = luaQueueId
+                ns.pendingLuaTarget = luaTarget
+            end
+        end
+
+        -- Stash API test queue for main addon (needs APIDefs)
         Mechanic:ProcessAPITestQueue()
-        
+
         self:UnregisterEvent("ADDON_LOADED")
+    elseif event == "PLAYER_LOGIN" then
+        -- All addons have now loaded; execute any pending Lua eval queue
+        Mechanic:ProcessLuaEvalQueue()
+        self:UnregisterEvent("PLAYER_LOGIN")
     end
 end)
 
@@ -145,15 +225,39 @@ end)
 --------------------------------------------------------------------------------
 
 function Mechanic:ProcessLuaEvalQueue()
-    local queue = _G.MECHANIC_LUA_QUEUE
-    
+    local queue, queueId, target
+    if ns.pendingLuaQueue ~= nil then
+        queue = ns.pendingLuaQueue
+        queueId = ns.pendingLuaQueueId
+        target = ns.pendingLuaTarget
+        ns.pendingLuaQueue = nil
+        ns.pendingLuaQueueId = nil
+        ns.pendingLuaTarget = nil
+    else
+        queue = _G.MECHANIC_LUA_QUEUE
+        queueId = _G.MECHANIC_LUA_QUEUE_ID
+        target = _G.MECHANIC_LUA_TARGET
+        if target == nil then
+            target = _G.MECHANIC_DIAGNOSTIC_TARGET
+        end
+        _G.MECHANIC_LUA_QUEUE = nil
+        _G.MECHANIC_LUA_QUEUE_ID = nil
+        _G.MECHANIC_LUA_TARGET = nil
+    end
+
     if not queue or #queue == 0 then
         return
     end
-    
-    -- Clear global immediately
-    _G.MECHANIC_LUA_QUEUE = nil
-    
+
+    local activeDB, activeProfile = getActiveProfileDB()
+    local character = resolveIdentity()
+    if not targetMatches(target, character, activeProfile) then
+        return
+    end
+    if isQueueProcessed(activeDB, queueId) then
+        return
+    end
+
     local results = {}
     local lastRun = date("%Y-%m-%d %H:%M:%S")
 
@@ -185,11 +289,11 @@ function Mechanic:ProcessLuaEvalQueue()
         end
         return "{" .. table.concat(parts, ", ") .. "}"
     end
-    
+
     for i, item in ipairs(queue) do
         local code = item.code
         local label = item.label or ("snippet_" .. i)
-        
+
         -- Execute the code
         local fn, loadErr
         if type(code) ~= "string" or code == "" then
@@ -203,7 +307,7 @@ function Mechanic:ProcessLuaEvalQueue()
         end
 
         local entry = { label = label, code = code, executedAt = lastRun }
-        
+
         if fn then
             local success, result = pcall(fn)
             if success then
@@ -220,10 +324,13 @@ function Mechanic:ProcessLuaEvalQueue()
         end
         table.insert(results, entry)
     end
-    
+
     -- Store results in SavedVariables for desktop to read
-    ns.rawDB.luaEvalResults = { results = results, lastRun = lastRun }
-    
+    if activeDB then
+        activeDB.luaEvalResults = { results = results, lastRun = lastRun, queueId = queueId }
+        markQueueProcessed(activeDB, queueId, lastRun)
+    end
+
     -- Print summary
     local passed, failed = 0, 0
     for _, r in pairs(results) do
@@ -238,17 +345,35 @@ end
 
 function Mechanic:ProcessAPITestQueue()
     local queue = _G.MECHANIC_API_QUEUE
-    
+    local queueId = _G.MECHANIC_API_QUEUE_ID
+    local target = _G.MECHANIC_API_TARGET
+    if target == nil then
+        target = _G.MECHANIC_DIAGNOSTIC_TARGET
+    end
+
+    -- Clear globals immediately
+    _G.MECHANIC_API_QUEUE = nil
+    _G.MECHANIC_API_QUEUE_ID = nil
+    _G.MECHANIC_API_TARGET = nil
+
     if not queue or #queue == 0 then
         return
     end
-    
-    -- Clear global immediately
-    _G.MECHANIC_API_QUEUE = nil
-    
+
+    local activeDB, activeProfile = getActiveProfileDB()
+    local character = resolveIdentity()
+    if not targetMatches(target, character, activeProfile) then
+        return
+    end
+    if isQueueProcessed(activeDB, queueId) then
+        return
+    end
+
     -- Store queue for main addon to process (needs APIDefs)
     ns.pendingAPIQueue = queue
-    
+    ns.pendingAPIQueueId = queueId
+    ns.pendingAPITarget = target
+
     print(string.format("|cFF00FFFF[!Mechanic] API Queue: %d test(s) queued for main addon|r", #queue))
 end
 

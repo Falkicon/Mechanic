@@ -111,13 +111,29 @@ class SourceCache:
         return [p for p in paths if self.read(p) is not None]
 
 
+def find_addon_tocs(addon_path: Path, addon_name: Optional[str] = None) -> List[Path]:
+    """Return all ``*.toc`` files directly inside ``addon_path``, sorted.
+
+    When ``addon_name`` is provided and a matching primary TOC exists (exact
+    ``<addon_name>.toc`` preferred, then ``<addon_name without leading !>.toc``),
+    it is placed first while remaining files stay sorted.
+    """
+    tocs = [t for t in sorted(Path(addon_path).glob("*.toc")) if t.is_file()]
+    if not addon_name or not tocs:
+        return tocs
+    stripped = addon_name.lstrip("!")
+    primary = next((t for t in tocs if t.stem == addon_name), None)
+    if primary is None and stripped != addon_name:
+        primary = next((t for t in tocs if t.stem == stripped), None)
+    if primary is None:
+        return tocs
+    return [primary] + [t for t in tocs if t != primary]
+
+
 def find_main_toc(addon_path: Path, addon_name: str) -> Optional[Path]:
     """The addon's primary TOC: ``<name>.toc`` if present, else the first ``*.toc``."""
-    toc_files = sorted(Path(addon_path).glob("*.toc"))
-    for toc in toc_files:
-        if toc.stem in (addon_name, addon_name.lstrip("!")):
-            return toc
-    return toc_files[0] if toc_files else None
+    tocs = find_addon_tocs(addon_path, addon_name)
+    return tocs[0] if tocs else None
 
 
 def confidence_rank(confidence: str) -> int:

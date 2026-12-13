@@ -185,6 +185,37 @@ def parse_xml_includes(
     return included
 
 
+def _is_local_lib_config(lib_config: Any) -> bool:
+    """True when a libs.json entry declares a locally developed library."""
+    if isinstance(lib_config, str):
+        return lib_config.strip().lower() == "local"
+    if isinstance(lib_config, dict):
+        source = lib_config.get("source")
+        version = lib_config.get("version")
+        return (isinstance(source, str) and source.strip().lower() == "local") or (
+            isinstance(version, str) and version.strip().lower() == "local"
+        )
+    return False
+
+
+def _extract_library_names(entries: Any) -> Set[str]:
+    """Extract library names from a libs.json mapping or list (strings or objects)."""
+    names: Set[str] = set()
+    if isinstance(entries, dict):
+        for key in entries:
+            if isinstance(key, str) and key:
+                names.add(key)
+    elif isinstance(entries, list):
+        for item in entries:
+            if isinstance(item, str) and item:
+                names.add(item)
+            elif isinstance(item, dict):
+                name = item.get("name")
+                if isinstance(name, str) and name:
+                    names.add(name)
+    return names
+
+
 def is_library_under_development(addon_path: Path, addon_name: str) -> bool:
     """Check if this addon is a library under active development.
 
@@ -197,6 +228,7 @@ def is_library_under_development(addon_path: Path, addon_name: str) -> bool:
     embedded Libs folder (third-party dependencies).
     """
     addon_parent = addon_path.parent
+    target = addon_name.lower()
 
     try:
         siblings = list(addon_parent.iterdir())
@@ -214,16 +246,41 @@ def is_library_under_development(addon_path: Path, addon_name: str) -> bool:
                 config = json.loads(libs_json.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 continue
-            include = config.get("include", {}) if isinstance(config, dict) else {}
-            if not isinstance(include, dict):
+            if not isinstance(config, dict):
                 continue
-            for lib_name, lib_config in include.items():
-                if (
-                    isinstance(lib_config, dict)
-                    and lib_config.get("source") == "local"
-                    and lib_name.lower() == addon_name.lower()
-                ):
-                    return True
+
+            # Current schema: {"mode": "include"|"exclude", "libraries": {...} | [...]}
+            mode = str(config.get("mode", "include")).strip().lower()
+            libraries = config.get("libraries")
+            if mode != "exclude":
+                if isinstance(libraries, dict):
+                    for lib_name, lib_config in libraries.items():
+                        if (
+                            isinstance(lib_name, str)
+                            and lib_name.lower() == target
+                            and _is_local_lib_config(lib_config)
+                        ):
+                            return True
+                elif isinstance(libraries, list):
+                    for entry in libraries:
+                        if (
+                            isinstance(entry, dict)
+                            and isinstance(entry.get("name"), str)
+                            and entry["name"].lower() == target
+                            and _is_local_lib_config(entry)
+                        ):
+                            return True
+
+            # Legacy schema: {"include": {"LibName": {"source": "local"}}}
+            include = config.get("include")
+            if isinstance(include, dict):
+                for lib_name, lib_config in include.items():
+                    if (
+                        isinstance(lib_name, str)
+                        and lib_name.lower() == target
+                        and _is_local_lib_config(lib_config)
+                    ):
+                        return True
 
     return False
 
@@ -353,12 +410,29 @@ def _declared_libraries(addon_path: Path) -> Set[str]:
             continue
         if not isinstance(config, dict):
             continue
-        if "include" in config:
-            declared.update(config["include"])
+        if "libraries" in config:
+            mode = str(config.get("mode", "include")).strip().lower()
+            lib_names = _extract_library_names(config["libraries"])
+            if mode == "exclude":
+                for lib_folder in libs_path.iterdir():
+                    if (
+                        lib_folder.is_dir()
+                        and lib_folder.name != "__pycache__"
+                        and lib_folder.name not in lib_names
+                    ):
+                        declared.add(lib_folder.name)
+            else:
+                declared.update(lib_names)
+        elif "include" in config:
+            declared.update(_extract_library_names(config["include"]))
         elif "exclude" in config:
-            excluded = config["exclude"]
+            excluded = _extract_library_names(config["exclude"])
             for lib_folder in libs_path.iterdir():
-                if lib_folder.is_dir() and lib_folder.name not in excluded:
+                if (
+                    lib_folder.is_dir()
+                    and lib_folder.name != "__pycache__"
+                    and lib_folder.name not in excluded
+                ):
                     declared.add(lib_folder.name)
 
     xml_files = [addon_path / "embeds.xml"] + sorted(libs_path.glob("*.xml"))

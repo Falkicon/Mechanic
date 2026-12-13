@@ -48,9 +48,9 @@ class SVWatcher:
         self.raw_watch = watch_paths
         self.raw_src = src_paths or []
 
-        # Filter valid
-        self.watch_paths = [p for p in watch_paths if p.exists()]
-        self.src_paths = [p for p in (src_paths or []) if p.exists()]
+        # Filter valid and resolve relative paths so is_relative_to() matches awatch paths
+        self.watch_paths = [p.resolve() for p in watch_paths if p.exists()]
+        self.src_paths = [p.resolve() for p in (src_paths or []) if p.exists()]
 
         self.target = target
         self.auto_reload = auto_reload
@@ -102,8 +102,10 @@ class SVWatcher:
                     file_path_obj = Path(file_path)
 
                     # Case 1: Source code change (Hot Reload)
+                    resolved_file_path = file_path_obj.resolve()
                     is_src_change = any(
-                        file_path_obj.is_relative_to(src_p) for src_p in self.src_paths
+                        resolved_file_path.is_relative_to(src_p)
+                        for src_p in self.src_paths
                     )
                     if is_src_change and file_path.endswith(".lua"):
                         if self.auto_reload:

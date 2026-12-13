@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import sqlite3
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -21,12 +22,18 @@ def bridge(monkeypatch, tmp_path):
         yield client
 
 
+def _auth_headers(**extra):
+    from mechanic import server
+
+    return {server.SESSION_TOKEN_HEADER: server.get_session_token(), **extra}
+
+
 def test_bridge_blocks_foreign_origin_and_host(bridge):
     assert (
         bridge.post(
             "/api/execute",
             json={"command": "tools.status"},
-            headers={"Origin": "https://example.com"},
+            headers=_auth_headers(Origin="https://example.com"),
         ).status_code
         == 403
     )
@@ -49,7 +56,117 @@ def test_bridge_blocks_foreign_origin_and_host(bridge):
     ],
 )
 def test_bridge_rejects_malformed_requests(bridge, body):
-    assert bridge.post("/api/execute", json=body).status_code == 422
+    assert (
+        bridge.post("/api/execute", json=body, headers=_auth_headers()).status_code
+        == 422
+    )
+
+
+def test_bridge_requires_session_token_for_execute(bridge, monkeypatch):
+    from afd import success
+    from mechanic import server
+    from mechanic.commands import core
+
+    execute = AsyncMock(return_value=success({"ok": True}))
+    monkeypatch.setattr(core, "get_server", lambda: SimpleNamespace(execute=execute))
+
+    missing = bridge.post("/api/execute", json={"command": "tools.status"})
+    assert missing.status_code == 403
+    assert missing.json() == {"detail": "Invalid or missing session token"}
+
+    wrong = bridge.post(
+        "/api/execute",
+        json={"command": "tools.status"},
+        headers={server.SESSION_TOKEN_HEADER: "wrong-token"},
+    )
+    assert wrong.status_code == 403
+    assert wrong.json() == {"detail": "Invalid or missing session token"}
+
+    empty = bridge.post(
+        "/api/execute",
+        json={"command": "tools.status"},
+        headers={server.SESSION_TOKEN_HEADER: ""},
+    )
+    assert empty.status_code == 403
+    execute.assert_not_awaited()
+
+    allowed = bridge.post(
+        "/api/execute",
+        json={"command": "tools.status"},
+        headers=_auth_headers(),
+    )
+    assert allowed.status_code == 200
+    assert allowed.json()["success"] is True
+    execute.assert_awaited_once()
+
+
+def test_bridge_requires_session_token_for_history_clear(bridge):
+    from mechanic import server
+
+    server.get_storage().save_command_result("demo", {"success": True})
+    assert len(bridge.get("/api/history").json()["history"]) == 1
+
+    missing = bridge.post("/api/history/clear", json={})
+    assert missing.status_code == 403
+    assert missing.json() == {"detail": "Invalid or missing session token"}
+
+    wrong = bridge.post(
+        "/api/history/clear",
+        json={},
+        headers={server.SESSION_TOKEN_HEADER: "wrong-token"},
+    )
+    assert wrong.status_code == 403
+    assert wrong.json() == {"detail": "Invalid or missing session token"}
+    assert len(bridge.get("/api/history").json()["history"]) == 1
+
+    allowed = bridge.post("/api/history/clear", json={}, headers=_auth_headers())
+    assert allowed.status_code == 200
+    assert allowed.json()["cleared"] == 1
+    assert bridge.get("/api/history").json()["history"] == []
+
+
+def test_dashboard_injects_session_token_and_authorizes_mutations(bridge, monkeypatch):
+    from afd import success
+    from mechanic import server
+    from mechanic.commands import core
+
+    meta_pattern = re.compile(r'<meta name="mechanic-token" content="([^"]+)">')
+    tokens = set()
+    for path in ("/dashboard/", "/dashboard/index.html", "/dashboard"):
+        response = bridge.get(path)
+        assert response.status_code == 200, path
+        assert "text/html" in response.headers["content-type"], path
+        assert response.headers.get("cache-control") == "no-store", path
+        match = meta_pattern.search(response.text)
+        assert match is not None, f"missing mechanic-token meta tag on {path}"
+        tokens.add(match.group(1))
+
+    assert tokens == {server.get_session_token()}
+    token = next(iter(tokens))
+
+    # Static assets remain served with their expected content types.
+    api_js = bridge.get("/dashboard/api.js")
+    assert api_js.status_code == 200
+    assert "javascript" in api_js.headers["content-type"]
+    css = bridge.get("/dashboard/dashboard.css")
+    assert css.status_code == 200
+    assert "text/css" in css.headers["content-type"]
+
+    # Using the token extracted from the HTML authorizes mutating endpoints.
+    execute = AsyncMock(return_value=success({"authorized": True}))
+    monkeypatch.setattr(core, "get_server", lambda: SimpleNamespace(execute=execute))
+
+    headers = {server.SESSION_TOKEN_HEADER: token}
+    exec_resp = bridge.post(
+        "/api/execute", json={"command": "example.run"}, headers=headers
+    )
+    assert exec_resp.status_code == 200
+    assert exec_resp.json()["success"] is True
+    execute.assert_awaited_once()
+
+    clear_resp = bridge.post("/api/history/clear", json={}, headers=headers)
+    assert clear_resp.status_code == 200
+    assert clear_resp.json()["cleared"] >= 1
 
 
 def test_bridge_bounds_history(bridge):
@@ -80,7 +197,11 @@ def test_history_failure_does_not_hide_executed_result(bridge, monkeypatch):
         raise sqlite3.OperationalError("database locked")
 
     monkeypatch.setattr(server.storage, "save_command_result", unavailable)
-    response = bridge.post("/api/execute", json={"command": "example.mutate"})
+    response = bridge.post(
+        "/api/execute",
+        json={"command": "example.mutate"},
+        headers=_auth_headers(),
+    )
     assert response.status_code == 200
     assert response.json()["success"] is True
     execute.assert_awaited_once()

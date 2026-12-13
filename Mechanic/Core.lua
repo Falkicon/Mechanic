@@ -26,7 +26,11 @@ if BootstrapMechanic then
 	local bootstrapNS = _G.MechanicNS
 	if bootstrapNS then
 		Mechanic.pendingAPIQueue = bootstrapNS.pendingAPIQueue
+		Mechanic.pendingAPIQueueId = bootstrapNS.pendingAPIQueueId
+		Mechanic.pendingAPITarget = bootstrapNS.pendingAPITarget
 		bootstrapNS.pendingAPIQueue = nil
+		bootstrapNS.pendingAPIQueueId = nil
+		bootstrapNS.pendingAPITarget = nil
 	end
 end
 
@@ -69,6 +73,7 @@ local defaults = {
 		-- NEW: API test data (Phase 7)
 		apiTests = {},
 		apiNotes = {},
+		processedQueueIds = {},
 		-- NOTE: apiTestQueue is NOT in defaults - it's read directly from SavedVariables
 		-- to avoid AceDB overwriting the CLI-injected queue with empty defaults
 		-- NEW: Self-registration (dogfooding)
@@ -107,20 +112,29 @@ function Mechanic:OnInitialize()
 	-- Process API test queue - check both pending from bootstrap and fresh global
 	-- Bootstrap may have stored pending queue for us
 	if self.pendingAPIQueue and #self.pendingAPIQueue > 0 then
-		local queue, target = self.pendingAPIQueue, _G.MECHANIC_DIAGNOSTIC_TARGET
+		local queue = self.pendingAPIQueue
+		local queueId = self.pendingAPIQueueId
+		local target = self.pendingAPITarget
+		if target == nil then
+			target = _G.MECHANIC_DIAGNOSTIC_TARGET
+		end
 		self.pendingAPIQueue = nil
-		if self:DiagnosticTargetMatches(target) then
+		self.pendingAPIQueueId = nil
+		self.pendingAPITarget = nil
+		if self:DiagnosticTargetMatches(target) and not self:IsQueueProcessed(queueId) then
 			C_Timer.After(0.5, function()
-				self:ExecuteAPITestQueue(queue, target)
+				self:ExecuteAPITestQueue(queue, target, queueId)
 			end)
 		end
 	else
 		self:ProcessAPITestQueue()
 	end
-	
-	-- Lua eval queue is processed by bootstrap (results already in SavedVariables)
-	-- We just need to handle fresh queues if bootstrap missed them
-	self:ProcessLuaEvalQueue()
+
+	-- Lua eval queue is handled by !Mechanic Bootstrap on PLAYER_LOGIN
+	-- (after all user addons finish loading). Only run fallback if loaded standalone.
+	if not BootstrapMechanic then
+		self:ProcessLuaEvalQueue()
+	end
 
 	-- Notify bootstrap we're loaded (transfers pending registrations)
 	if BootstrapMechanic and BootstrapMechanic.OnMainAddonLoaded then
@@ -145,9 +159,54 @@ end
 -- API Test Queue Processing (CLI-driven automation)
 --------------------------------------------------------------------------------
 
+local MAX_PROCESSED_QUEUE_IDS = 50
+
+function Mechanic:IsQueueProcessed(queueId)
+	if type(queueId) ~= "string" or queueId == "" then
+		return false
+	end
+	local profile = self.db and self.db.profile
+	return type(profile) == "table"
+		and type(profile.processedQueueIds) == "table"
+		and profile.processedQueueIds[queueId] ~= nil
+end
+
+function Mechanic:MarkQueueProcessed(queueId, timestamp)
+	if type(queueId) ~= "string" or queueId == "" then
+		return
+	end
+	local profile = self.db and self.db.profile
+	if type(profile) ~= "table" then
+		return
+	end
+	if type(profile.processedQueueIds) ~= "table" then
+		profile.processedQueueIds = {}
+	end
+	profile.processedQueueIds[queueId] = timestamp or date("%Y-%m-%d %H:%M:%S")
+	local keys = {}
+	for id in pairs(profile.processedQueueIds) do
+		keys[#keys + 1] = id
+	end
+	if #keys > MAX_PROCESSED_QUEUE_IDS then
+		table.sort(keys, function(a, b)
+			local ta = tostring(profile.processedQueueIds[a] or "")
+			local tb = tostring(profile.processedQueueIds[b] or "")
+			if ta ~= tb then
+				return ta < tb
+			end
+			return tostring(a) < tostring(b)
+		end)
+		for i = 1, #keys - MAX_PROCESSED_QUEUE_IDS do
+			profile.processedQueueIds[keys[i]] = nil
+		end
+	end
+end
+
 --- Recheck identity after AceDB initialization and again at delayed execution.
 function Mechanic:DiagnosticTargetMatches(target)
-	target = target or _G.MECHANIC_DIAGNOSTIC_TARGET
+	if target == nil then
+		target = _G.MECHANIC_DIAGNOSTIC_TARGET
+	end
 	if target == nil then return true end
 	if type(target) ~= "table" then return false end
 	local name = UnitName and UnitName("player")
@@ -162,30 +221,37 @@ function Mechanic:DiagnosticTargetMatches(target)
 end
 
 function Mechanic:ProcessAPITestQueue()
-	local target = _G.MECHANIC_DIAGNOSTIC_TARGET
+	local target = _G.MECHANIC_API_TARGET
+	if target == nil then
+		target = _G.MECHANIC_DIAGNOSTIC_TARGET
+	end
+	local queue = _G.MECHANIC_API_QUEUE
+	local queueId = _G.MECHANIC_API_QUEUE_ID
+
+	-- Clear globals immediately so stale values are not re-read
+	_G.MECHANIC_API_QUEUE = nil
+	_G.MECHANIC_API_QUEUE_ID = nil
+	_G.MECHANIC_API_TARGET = nil
+
 	if not self:DiagnosticTargetMatches(target) then
-		_G.MECHANIC_API_QUEUE = nil
 		return
 	end
-	-- Read from MECHANIC_API_QUEUE global (set by MechanicQueue.lua)
-	-- This file is written by CLI and read on addon load
-	local queue = _G.MECHANIC_API_QUEUE
-	
 	if not queue or #queue == 0 then
 		return
 	end
-	
-	-- Clear the global immediately so it doesn't re-run
-	_G.MECHANIC_API_QUEUE = nil
+	if self:IsQueueProcessed(queueId) then
+		return
+	end
 
 	-- Defer execution slightly to ensure API module is loaded
 	C_Timer.After(0.5, function()
-		self:ExecuteAPITestQueue(queue, target)
+		self:ExecuteAPITestQueue(queue, target, queueId)
 	end)
 end
 
-function Mechanic:ExecuteAPITestQueue(queue, target)
+function Mechanic:ExecuteAPITestQueue(queue, target, queueId)
 	if not self:DiagnosticTargetMatches(target) then return end
+	if self:IsQueueProcessed(queueId) then return end
 	if not self.API then
 		self:Print("|cFFFF6666[Queue] API module not loaded|r")
 		return
@@ -226,6 +292,13 @@ function Mechanic:ExecuteAPITestQueue(queue, target)
 		end
 	end
 
+	if queueId then
+		self:MarkQueueProcessed(queueId)
+		if self.db and self.db.profile then
+			self.db.profile.apiTestQueueLastId = queueId
+		end
+	end
+
 	-- Summary
 	self:Print(string.format("|cFF00FF00[Queue] Completed: %d passed, %d failed. /reload to save.|r", passed, failed))
 end
@@ -235,24 +308,31 @@ end
 --------------------------------------------------------------------------------
 
 function Mechanic:ProcessLuaEvalQueue()
-	local target = _G.MECHANIC_DIAGNOSTIC_TARGET
+	local target = _G.MECHANIC_LUA_TARGET
+	if target == nil then
+		target = _G.MECHANIC_DIAGNOSTIC_TARGET
+	end
+	local queue = _G.MECHANIC_LUA_QUEUE
+	local queueId = _G.MECHANIC_LUA_QUEUE_ID
+
+	-- Clear globals immediately so stale values are not re-read
+	_G.MECHANIC_LUA_QUEUE = nil
+	_G.MECHANIC_LUA_QUEUE_ID = nil
+	_G.MECHANIC_LUA_TARGET = nil
+
 	if not self:DiagnosticTargetMatches(target) then
-		_G.MECHANIC_LUA_QUEUE = nil
 		return
 	end
-	-- Read from MECHANIC_LUA_QUEUE global (set by MechanicQueue.lua)
-	local queue = _G.MECHANIC_LUA_QUEUE
-	
 	if not queue or #queue == 0 then
 		return
 	end
-	
-	-- Clear the global immediately so it doesn't re-run
-	_G.MECHANIC_LUA_QUEUE = nil
-	
+	if self:IsQueueProcessed(queueId) then
+		return
+	end
+
 	-- Defer execution slightly to ensure everything is loaded
 	C_Timer.After(0.5, function()
-		self:ExecuteLuaEvalQueue(queue, target)
+		self:ExecuteLuaEvalQueue(queue, target, queueId)
 	end)
 end
 
@@ -265,76 +345,77 @@ local function describeValue(value)
 	return ok and text or "[unprintable]"
 end
 
-function Mechanic:ExecuteLuaEvalQueue(queue, target)
+function Mechanic:ExecuteLuaEvalQueue(queue, target, queueId)
 	if not self:DiagnosticTargetMatches(target) then return end
+	if self:IsQueueProcessed(queueId) then return end
 	local count = #queue
 	self:Print(string.format("|cFF00FFFF[Lua Eval] Processing %d snippet(s) from CLI...|r", count))
-	
+
+	local lastRun = date("%Y-%m-%d %H:%M:%S")
 	-- Initialize results storage
-	self.db.profile.luaEvalResults = self.db.profile.luaEvalResults or {}
-	self.db.profile.luaEvalResults.results = {}
-	self.db.profile.luaEvalResults.lastRun = date("%Y-%m-%d %H:%M:%S")
-	
+	self.db.profile.luaEvalResults = {
+		results = {},
+		lastRun = lastRun,
+		queueId = queueId,
+	}
+
 	local succeeded, failed = 0, 0
-	
+
 	for i, item in ipairs(queue) do
 		local label = item.label or ("snippet_" .. i)
 		local code = item.code
-		
-		if not code or code == "" then
+
+		if type(code) ~= "string" or code == "" then
 			failed = failed + 1
 			table.insert(self.db.profile.luaEvalResults.results, {
 				label = label,
 				success = false,
 				error = "Empty code snippet",
-				executedAt = date("%Y-%m-%d %H:%M:%S"),
+				executedAt = lastRun,
 			})
 		else
-			-- Wrap code in a return if it doesn't have one
-			local execCode = code
-			if not code:match("^%s*return%s") and not code:match("^%s*local%s") then
-				execCode = "return " .. code
+			-- Try expression form first; fall back to statement chunk (e.g., x = 1)
+			local func, compileErr = loadstring("return " .. code, label)
+			if not func then
+				func, compileErr = loadstring(code, label)
 			end
-			
-			-- Compile and execute
-			local func, compileErr = loadstring(execCode, label)
-			
+
 			if not func then
 				failed = failed + 1
-				self:Print(string.format("|cFFFF6666[Lua Eval] %s → COMPILE ERROR: %s|r", label, compileErr or "unknown"))
+				self:Print(string.format("|cFFFF6666[Lua Eval] %s → COMPILE ERROR: %s|r", label, describeValue(compileErr)))
 				table.insert(self.db.profile.luaEvalResults.results, {
 					label = label,
 					success = false,
-					error = "Compile error: " .. (compileErr or "unknown"),
+					error = "Compile error: " .. describeValue(compileErr),
 					code = code,
-					executedAt = date("%Y-%m-%d %H:%M:%S"),
+					executedAt = lastRun,
 				})
 			else
 				-- Execute in protected mode
 				local ok, result = pcall(func)
-				
+
 				if ok then
 					succeeded = succeeded + 1
 					-- Serialize result for storage
 					local resultStr = describeValue(result)
 					local resultType = type(result)
-					
+
 					-- For tables, try to serialize more usefully
 					if resultType == "table" and not (issecretvalue and issecretvalue(result)) then
 						local parts = {}
-						local count = 0
+						local tblCount = 0
 						for k, v in pairs(result) do
-							count = count + 1
-							if count <= 10 then
+							tblCount = tblCount + 1
+							if tblCount <= 10 then
 								table.insert(parts, describeValue(k) .. "=" .. describeValue(v))
 							end
 						end
-						if count > 10 then
-							table.insert(parts, "...+" .. (count - 10) .. " more")
+						if tblCount > 10 then
+							table.insert(parts, "...+" .. (tblCount - 10) .. " more")
 						end
 						resultStr = "{" .. table.concat(parts, ", ") .. "}"
 					end
-					
+
 					self:Print(string.format("|cFF00FF00[Lua Eval] %s → %s|r", label, resultStr))
 					table.insert(self.db.profile.luaEvalResults.results, {
 						label = label,
@@ -342,7 +423,7 @@ function Mechanic:ExecuteLuaEvalQueue(queue, target)
 						result = resultStr,
 						resultType = resultType,
 						code = code,
-						executedAt = date("%Y-%m-%d %H:%M:%S"),
+						executedAt = lastRun,
 					})
 				else
 					failed = failed + 1
@@ -352,12 +433,14 @@ function Mechanic:ExecuteLuaEvalQueue(queue, target)
 						success = false,
 						error = "Runtime error: " .. describeValue(result),
 						code = code,
-						executedAt = date("%Y-%m-%d %H:%M:%S"),
+						executedAt = lastRun,
 					})
 				end
 			end
 		end
 	end
+
+	self:MarkQueueProcessed(queueId, lastRun)
 	
 	-- Summary
 	self:Print(string.format("|cFF00FFFF[Lua Eval] Completed: %d succeeded, %d failed. /reload to save.|r", succeeded, failed))
@@ -453,6 +536,11 @@ function Mechanic:OnEnable()
 	-- Modules will also be initialized here
 	if self.CreateMainFrame then
 		self:CreateMainFrame()
+	end
+
+	-- Populate Mechanic's own watch frames now that self.frame exists
+	if self.db.profile.registerSelf then
+		self:PopulateSelfWatchFrames()
 	end
 end
 
@@ -584,6 +672,77 @@ end
 -- Self-Registration (Dogfooding)
 --------------------------------------------------------------------------------
 
+--- Collect Mechanic's own UI frames for the Inspect Watch List.
+---@return table frames Array of { label, frame, property }
+function Mechanic:GetSelfWatchFrames()
+	local frames = {}
+	if self.frame then
+		table.insert(frames, { label = "Main Window", frame = self.frame, property = "Visibility" })
+		if self.frame.tabs then
+			table.insert(frames, { label = "Tabs", frame = self.frame.tabs, property = "Selected" })
+		end
+		if self.frame.moduleContent then
+			table.insert(
+				frames,
+				{ label = "Content Area", frame = self.frame.moduleContent, property = "Visibility" }
+			)
+		end
+		if self.frame.statusBar then
+			table.insert(
+				frames,
+				{ label = "Status Bar", frame = self.frame.statusBar, property = "Visibility" }
+			)
+		end
+	end
+
+	-- Module-specific frames
+	if self.Console and self.Console.frame then
+		table.insert(
+			frames,
+			{ label = "Console Module", frame = self.Console.frame, property = "Visibility" }
+		)
+	end
+	if self.Errors and self.Errors.frame then
+		table.insert(
+			frames,
+			{ label = "Errors Module", frame = self.Errors.frame, property = "Visibility" }
+		)
+	end
+	if self.Perf and self.Perf.frame then
+		table.insert(frames, { label = "Perf Module", frame = self.Perf.frame, property = "Visibility" })
+	end
+	if self.Inspect and self.Inspect.frame then
+		table.insert(
+			frames,
+			{ label = "Inspect Module", frame = self.Inspect.frame, property = "Visibility" }
+		)
+	end
+
+	return frames
+end
+
+--- Register Mechanic's own UI frames in the Watch List once they exist.
+--- Safe to call repeatedly; skips frames already present in the watch list.
+function Mechanic:PopulateSelfWatchFrames()
+	local MechanicLib = LibStub("MechanicLib-1.0", true)
+	if not MechanicLib or not MechanicLib.AddToWatchList then
+		return
+	end
+
+	local existing = MechanicLib.GetWatchList and MechanicLib:GetWatchList() or nil
+	for _, data in ipairs(self:GetSelfWatchFrames()) do
+		if data.frame then
+			local key = tostring(data.frame)
+			if not (existing and existing[key]) then
+				MechanicLib:AddToWatchList(data.frame, data.label, {
+					source = "!Mechanic",
+					property = data.property,
+				})
+			end
+		end
+	end
+end
+
 --- Register !Mechanic with itself via MechanicLib.
 --- This allows it to appear in Performance, Tools, and Tests tabs.
 function Mechanic:RegisterSelf()
@@ -632,50 +791,7 @@ function Mechanic:RegisterSelf()
 		-- Key frames for the Watch List (Inspect tool)
 		inspect = {
 			getWatchFrames = function()
-				local frames = {}
-				if self.frame then
-					table.insert(frames, { label = "Main Window", frame = self.frame, property = "Visibility" })
-					if self.frame.tabs then
-						table.insert(frames, { label = "Tabs", frame = self.frame.tabs, property = "Selected" })
-					end
-					if self.frame.moduleContent then
-						table.insert(
-							frames,
-							{ label = "Content Area", frame = self.frame.moduleContent, property = "Visibility" }
-						)
-					end
-					if self.frame.statusBar then
-						table.insert(
-							frames,
-							{ label = "Status Bar", frame = self.frame.statusBar, property = "Visibility" }
-						)
-					end
-				end
-
-				-- Module-specific frames
-				if self.Console and self.Console.frame then
-					table.insert(
-						frames,
-						{ label = "Console Module", frame = self.Console.frame, property = "Visibility" }
-					)
-				end
-				if self.Errors and self.Errors.frame then
-					table.insert(
-						frames,
-						{ label = "Errors Module", frame = self.Errors.frame, property = "Visibility" }
-					)
-				end
-				if self.Perf and self.Perf.frame then
-					table.insert(frames, { label = "Perf Module", frame = self.Perf.frame, property = "Visibility" })
-				end
-				if self.Inspect and self.Inspect.frame then
-					table.insert(
-						frames,
-						{ label = "Inspect Module", frame = self.Inspect.frame, property = "Visibility" }
-					)
-				end
-
-				return frames
+				return self:GetSelfWatchFrames()
 			end,
 		},
 	})

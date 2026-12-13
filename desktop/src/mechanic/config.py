@@ -391,6 +391,22 @@ def get_config() -> MechanicConfig:
     return MechanicConfig.get()
 
 
+def _is_safe_addon_name(addon_name: Any) -> bool:
+    """True when ``addon_name`` is a single folder name with no traversal or path syntax."""
+    if (
+        not isinstance(addon_name, str)
+        or not addon_name
+        or addon_name != addon_name.strip()
+    ):
+        return False
+    if addon_name in (".", ".."):
+        return False
+    if any(ch in addon_name for ch in ("/", "\\", ":", "\x00")):
+        return False
+    candidate = Path(addon_name)
+    return not candidate.is_absolute() and candidate.name == addon_name
+
+
 def find_addon_path(
     addon_name: str, override_path: Optional[str] = None
 ) -> Optional[Path]:
@@ -412,6 +428,9 @@ def find_addon_path(
         p = Path(override_path)
         if p.exists():
             return p
+        return None
+
+    if not _is_safe_addon_name(addon_name):
         return None
 
     config = get_config()

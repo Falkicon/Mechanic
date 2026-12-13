@@ -6,7 +6,6 @@ ignore:
   - .luacheckrc
   - .cursor
   - .cursorignore
-  - DevMarker.lua
   - Tests
 
 externals:

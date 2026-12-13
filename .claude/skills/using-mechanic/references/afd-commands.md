@@ -293,7 +293,7 @@ Queue API tests for in-game execution. After running this, /reload in WoW to exe
 | `apis` | array of string | yes |  | List of API names to queue for testing |
 | `params` | object of object | no | null | Optional parameters per API: {'C_Spell.GetSpellInfo': {'spellID': 8690}} |
 
-Output fields: `target`, `queued`, `queue_file`, `message`
+Output fields: `target`, `queue_id`, `queued`, `queue_file`, `message`
 
 #### `api.refresh` (mutating)
 
@@ -607,7 +607,7 @@ Queue Lua code snippets for in-game execution. After running this, /reload in Wo
 | `code` | array of string | yes |  | List of Lua code snippets to execute. Each snippet should return a value. |
 | `labels` | array of string | no | null | Optional labels for each snippet (for easier identification in results) |
 
-Output fields: `target`, `queued`, `queue_file`, `snippets`, `message`
+Output fields: `target`, `queue_id`, `queued`, `queue_file`, `snippets`, `message`
 
 #### `lua.results` (read-only)
 
@@ -617,7 +617,7 @@ Get results from the last Lua eval queue execution
 |---|---|---|---|---|
 | `target` | `target` object | no | null |  |
 
-Output fields: `target`, `results`, `total`, `last_run`
+Output fields: `target`, `queue_id`, `results`, `total`, `last_run`
 
 ### perf
 
@@ -808,4 +808,4 @@ Update the version in a WoW addon's .toc file
 | `version` | string | yes |  | New version string (e.g., '1.2.0') |
 | `path` | string | no | null | Override path to addon folder |
 
-Output fields: `addon`, `old_version`, `new_version`, `toc_file`
+Output fields: `addon`, `old_version`, `new_version`, `toc_file`, `toc_files`

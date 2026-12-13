@@ -7,7 +7,7 @@
 local ADDON_NAME, ns = ...
 local Mechanic = LibStub("AceAddon-3.0"):GetAddon(ADDON_NAME)
 local L = LibStub("AceLocale-3.0"):GetLocale(ADDON_NAME, true)
-local ICON_PATH = [[Interface\AddOns\Mechanic\Assets\Icons\]]
+local ICON_PATH = [[Interface\AddOns\Mechanic\assets\Icons\]]
 local PerformanceModule = {}
 Mechanic.Perf = PerformanceModule
 

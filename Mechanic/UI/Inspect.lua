@@ -6,7 +6,7 @@
 local ADDON_NAME, ns = ...
 local Mechanic = LibStub("AceAddon-3.0"):GetAddon(ADDON_NAME)
 local L = LibStub("AceLocale-3.0"):GetLocale(ADDON_NAME, true)
-local ICON_PATH = [[Interface\AddOns\Mechanic\Assets\Icons\]]
+local ICON_PATH = [[Interface\AddOns\Mechanic\assets\Icons\]]
 local SafeValue = ns.SafeValue
 
 local InspectModule = {}
@@ -250,8 +250,24 @@ function InspectModule:GetOrCreateHighlight()
 	return highlight
 end
 
+local function isForbiddenFrame(frame)
+	if SafeValue.IsSecret(frame) then
+		return true
+	end
+	if not frame or type(frame) ~= "table" then
+		return false
+	end
+	if frame.IsForbidden then
+		local ok, forbidden = pcall(frame.IsForbidden, frame)
+		if not ok or SafeValue.IsSecret(forbidden) or forbidden then
+			return true
+		end
+	end
+	return false
+end
+
 function InspectModule:ShowHighlight(frame, name)
-	if not frame then
+	if SafeValue.IsSecret(frame) or not frame or isForbiddenFrame(frame) then
 		self:HideHighlight()
 		return
 	end
@@ -260,7 +276,7 @@ function InspectModule:ShowHighlight(frame, name)
 	local isVisible = false
 	if frame.IsVisible then
 		local ok, vis = pcall(frame.IsVisible, frame)
-		if ok then
+		if ok and not SafeValue.IsSecret(vis) then
 			isVisible = vis
 		end
 	end
@@ -272,11 +288,16 @@ function InspectModule:ShowHighlight(frame, name)
 
 	local highlight = self:GetOrCreateHighlight()
 	highlight:ClearAllPoints()
-	highlight:SetPoint("TOPLEFT", frame, "TOPLEFT", -3, 3)
-	highlight:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 3, -3)
+	local ok1 = pcall(highlight.SetPoint, highlight, "TOPLEFT", frame, "TOPLEFT", -3, 3)
+	local ok2 = ok1 and pcall(highlight.SetPoint, highlight, "BOTTOMRIGHT", frame, "BOTTOMRIGHT", 3, -3)
+	if not ok2 then
+		highlight:ClearAllPoints()
+		self:HideHighlight()
+		return
+	end
 	highlight:Show()
 
-	if type(name) ~= "string" then
+	if type(name) ~= "string" or SafeValue.IsSecret(name) then
 		name = ns.FrameResolver:GetDebugName(frame)
 	end
 	highlight.label:SetText("|cffFFD100" .. name .. "|r")
@@ -288,21 +309,27 @@ function InspectModule:HideHighlight()
 	end
 end
 
---- First frame under the cursor that is not UIParent/WorldFrame or part of Mechanic itself.
+--- First frame under the cursor that is not UIParent/WorldFrame, forbidden, or part of Mechanic itself.
 function InspectModule:FindPickTarget()
 	for _, f in ipairs(GetMouseFoci()) do
-		if f and f ~= UIParent and f ~= WorldFrame then
-			local isMechanic = false
+		if not SafeValue.IsSecret(f) and f and not isForbiddenFrame(f) and f ~= UIParent and f ~= WorldFrame then
+			local skip = false
 			local p = f
 			while p do
-				if p == Mechanic.frame or p == self.pickBar or p == self.pickHighlight or p == self.pickBtn then
-					isMechanic = true
+				if
+					isForbiddenFrame(p)
+					or p == Mechanic.frame
+					or p == self.pickBar
+					or p == self.pickHighlight
+					or p == self.pickBtn
+				then
+					skip = true
 					break
 				end
 				local ok, parent = pcall(p.GetParent, p)
-				p = ok and parent or nil
+				p = (ok and not SafeValue.IsSecret(parent)) and parent or nil
 			end
-			if not isMechanic then
+			if not skip then
 				return f
 			end
 		end
@@ -456,6 +483,12 @@ function InspectModule:SetSelectedFrame(frame, path)
 		end
 	end
 
+	if isForbiddenFrame(frame) then
+		self:HideHighlight()
+		Mechanic:Print("Cannot inspect a forbidden frame.")
+		return
+	end
+
 	local previous = self.selectedFrame
 	self.selectedFrame = frame
 	local displayPath = type(path) == "string" and path or ns.FrameResolver:GetFramePath(frame)
@@ -465,7 +498,7 @@ function InspectModule:SetSelectedFrame(frame, path)
 	local isFrame = false
 	if frame and frame.IsObjectType then
 		local ok, result = pcall(frame.IsObjectType, frame, "Frame")
-		if ok then
+		if ok and not SafeValue.IsSecret(result) then
 			isFrame = result
 		end
 	end
@@ -514,13 +547,23 @@ function InspectModule:SetSelectedFrame(frame, path)
 end
 
 --- False when editing the frame would be blocked: protected frames cannot be
---- changed by insecure code during combat lockdown.
+--- changed by insecure code during combat lockdown, and forbidden frames cannot
+--- be modified at all. Fails closed when IsProtected returns a secret value.
 function InspectModule:CanModify(frame)
+	if SafeValue.IsSecret(frame) or not frame or type(frame) ~= "table" or isForbiddenFrame(frame) then
+		return false
+	end
 	if not InCombatLockdown() then
 		return true
 	end
-	local protected = SafeValue.Get(frame, "IsProtected")
-	return not protected
+	if frame.IsProtected then
+		local ok, isProtected, explicitProtected = pcall(frame.IsProtected, frame)
+		if not ok or SafeValue.IsSecret(isProtected) or SafeValue.IsSecret(explicitProtected) then
+			return false
+		end
+		return not (isProtected or explicitProtected)
+	end
+	return true
 end
 
 function InspectModule:WatchCurrent()
@@ -968,7 +1011,7 @@ local function copyMembers(obj, props)
 	end
 	-- pairs() order is arbitrary; sort so repeated exports are comparable.
 	table.sort(keys, function(a, b)
-		return tostring(a) < tostring(b)
+		return SafeValue.ToString(a) < SafeValue.ToString(b)
 	end)
 	for i, k in ipairs(keys) do
 		if i > MAX_EXPORT_MEMBERS then
