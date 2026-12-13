@@ -64,7 +64,8 @@ class AddonOutputResult(BaseModel):
         default_factory=dict, description="Consolidated addon performance metrics"
     )
     api_tests: Dict[str, Any] = Field(
-        default_factory=dict, description="API Test Bench results"
+        default_factory=dict,
+        description="API Test Bench results and last completed API queue ID",
     )
     lua_eval: Dict[str, Any] = Field(
         default_factory=dict, description="Lua eval queue results"
@@ -387,11 +388,23 @@ def parse_api_tests_from_mechanic_db(addon_data: dict) -> dict:
             "tests": [...]
         }
     """
+    # The test bench is session-scoped. Its last queue acknowledgement survives
+    # reloads and does not necessarily describe every row (e.g. manual tests).
+    queue_id = addon_data.get("apiTestQueueLastId")
+    if not isinstance(queue_id, str) or not queue_id:
+        queue_id = None
     api_tests = addon_data.get("apiTests", {})
     if not api_tests or not isinstance(api_tests, dict):
-        return {"total": 0, "summary": {}, "by_namespace": {}, "tests": []}
+        return {
+            "total": 0,
+            "queueId": queue_id,
+            "summary": {},
+            "by_namespace": {},
+            "tests": [],
+        }
 
     result = {
+        "queueId": queue_id,
         "total": 0,
         "summary": {
             "pass": 0,
@@ -739,11 +752,14 @@ def _api_test_detail(t: dict) -> List[str]:
 
 
 def _api_tests_section(api_tests: dict, agent_mode: bool) -> List[str]:
+    queue_id = api_tests.get("queueId")
+    acknowledgement = [f"**Last API Queue ID:** `{queue_id}`\n"] if queue_id else []
     if api_tests["total"] <= 0:
-        return []
+        return acknowledgement
     summary = api_tests["summary"]
     lines = [
         f"### API Test Bench ({api_tests['total']} tested)\n",
+        *acknowledgement,
         f"**Summary:** {summary.get('pass', 0)} pass, {summary.get('secret', 0)} secret, {summary.get('error', 0)} error\n",
     ]
     if agent_mode:
@@ -977,6 +993,7 @@ def register_commands(server):
             and not result.tests
             and not result.console
             and result.api_test_count == 0
+            and not result.api_tests.get("queueId")
             and result.lua_eval_count == 0
         ):
             return success(

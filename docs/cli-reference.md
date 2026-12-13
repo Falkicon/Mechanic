@@ -1,6 +1,6 @@
 # CLI Reference
 
-> Auto-generated from `mechanic-desktop` v0.5.0 on 2026-09-30
+> Auto-generated from `mechanic-desktop` v0.5.0 on 2026-12-12
 
 This document lists all available Mechanic CLI commands and their input parameters.
 Examples are invocation templates: replace placeholders and supply valid values for your addon. Empty arrays/objects and numeric samples illustrate JSON types, not every command's validation rules. For complete schemas and mutation metadata, use `mech --json call commands.list`.
@@ -22,6 +22,7 @@ Examples are invocation templates: replace placeholders and supply valid values 
 | `addon.deadcode` | Detect dead code in a WoW addon (unused functions, orphaned ... |
 | `addon.deprecations` | Scan a WoW addon's Lua files for deprecated API calls |
 | `addon.format` | Run StyLua formatter on a WoW addon |
+| `addon.interface` | Preview or update matching Interface builds across addon TOC... |
 | `addon.lint` | Run Luacheck linter on a WoW addon |
 | `addon.output` | Get all addon output (errors, tests, console) for agent cons... |
 | `addon.security` | Detect security issues in a WoW addon (combat lockdown, secr... |
@@ -305,6 +306,29 @@ Run StyLua formatter on a WoW addon
 
 ```bash
 mech call addon.format '{"addon": "<addon>"}'
+```
+
+---
+
+### `addon.interface`
+
+Preview or update matching Interface builds across addon TOCs
+
+**Parameters:**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `addon` | `string` | Yes | Name of the addon to update |
+| `path` | `string \| null` | No (default: `None`) | Override path to the addon folder |
+| `from_version` | `string` | Yes | Exact Interface build to replace across TOCs |
+| `to_version` | `string \| null` | No (default: `None`) | New build, required unless a reference TOC identifies one newer build for this client |
+| `reference_toc` | `string \| null` | No (default: `None`) | Local trusted TOC containing the desired Interface build |
+| `dry_run` | `boolean` | No (default: `True`) | Preview without modifying any files |
+
+**Example:**
+
+```bash
+mech call addon.interface '{"addon": "<addon>","from_version": "120100","to_version": "120107","dry_run": true}'
 ```
 
 ---
@@ -913,6 +937,7 @@ Get results from the last Lua eval queue execution
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `target` | `object \| null` | No (default: `None`) |  |
+| `queue_id` | `string \| null` | No (default: `None`) | Only return results if the latest saved queue ID matches this lua.queue request. |
 
 **Example:**
 

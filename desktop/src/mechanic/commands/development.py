@@ -74,7 +74,7 @@ def _excerpt(*texts: str, limit: int = EXCERPT_LIMIT) -> str:
 
 def parse_toc_file(toc_path: Path) -> Dict[str, Any]:
     """Parse a .toc file and extract metadata and file list."""
-    content = toc_path.read_text(encoding="utf-8", errors="replace")
+    content = toc_path.read_text(encoding="utf-8-sig", errors="replace")
     lines = content.splitlines()
 
     metadata = {}

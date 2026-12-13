@@ -236,7 +236,9 @@ async def start_services(
         watch_paths, src_paths=src_paths, auto_reload=auto_reload, reload_key=reload_key
     )
 
-    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="info")
+    config = uvicorn.Config(
+        app, host="127.0.0.1", port=port, log_level="info", proxy_headers=False
+    )
     server = uvicorn.Server(config)
     # /health reports the port; server.shutdown stops this supervisor gracefully.
     http_server.set_http_port(port)
@@ -1110,7 +1112,7 @@ def mcp(ctx, transport, port, host, allow_remote):
         _ = FastMCP
     except ImportError:
         click.secho("[X] FastMCP not installed", fg="red")
-        click.echo("    Install with: pip install mcp")
+        click.echo('    Install with: pip install "mcp>=1.28,<2"')
         sys.exit(1)
 
     # Create enhanced MCP server with rich descriptions

@@ -67,3 +67,38 @@ def test_large_table_scans_without_copying_remaining_input_per_token():
     parsed, end = parse_lua_table(source)
     assert len(parsed) == 5000 and parsed["entry4999"] == 4999
     assert end == len(source)
+
+
+def test_shared_literal_reader_keeps_documentation_expressions_opaque():
+    from mechanic.parsers import parse_lua_table_literal
+
+    source = r"""-- { ignored }
+        local x = { text = [=[a}--b]=], n = -0x10, --[[ comment } ]]
+                    value = call(1, { "}", 2 }), tail = "\065" }"""
+    assert parse_lua_table_literal(source) == {
+        "text": "a}--b",
+        "n": -16,
+        "value": 'expr:call(1, { "}", 2 })',
+        "tail": "A",
+    }
+    assert parse_lua_table_literal("{ args = {} }") == {"args": []}
+    assert parse_lua_table("{ args = {} }")[0] == {"args": {}}
+
+
+def test_api_entries_use_the_same_string_and_comment_rules():
+    from mechanic.commands.api import parse_lua_table_simple
+
+    api = parse_lua_table_simple(r"""APIDefs["C_Test.\065"] = {
+        -- } should not end this table
+        name = "A", note = [[brace }]], count = 3,
+    }""")
+    assert api["C_Test.A"]["note"] == "brace }"
+    assert api["C_Test.A"]["count"] == 3
+
+
+def test_invalid_api_key_escape_does_not_discard_other_entries():
+    from mechanic.commands.api import parse_lua_table_simple
+
+    entries = parse_lua_table_simple(r"""APIDefs["\999"] = { name = "bad" }
+APIDefs["ok"] = { name = "ok" }""")
+    assert list(entries) == ["ok"]

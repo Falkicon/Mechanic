@@ -354,6 +354,7 @@ assert(testReport:find("Secret: [secret]", 1, true), "GetCopyText formats secret
 -- Bug 15 & Bug 16a: API Test Bench
 ---------------------------------------------------------------------------
 loadAddonFile("Mechanic/UI/API.lua")
+loadAddonFile("Mechanic/UI/APIResults.lua")
 local API = Mechanic.API
 
 -- Bug 15a: Positional nil arguments are preserved in RunAPISilent, ExecuteAPITest, and RunAPI
@@ -485,6 +486,30 @@ end
 assert(safeKeyCount == 2 and sawPlainUnderSecret and sawSecretUnderSecret,
     "both secret-keyed entries must be serialized under safe string keys")
 
+-- Exercise the UI result lifecycle independently of the queue acknowledgement.
+do
+    local profile = Mechanic.db.profile
+    profile.apiTests = {}
+    profile.apiTestQueueLastId = "api-completed"
+    local previousBuildInfo = GetBuildInfo
+    GetBuildInfo = function() return "offline" end
+    API:SaveNotes("C_Test.GetValue", "keep this note")
+    API:SaveAPIResult("C_Test.GetValue", {
+        timestamp = 1, duration = 2, success = true, results = { false, SECRET }, params = { false },
+    })
+    local report = API:GetAPIResults()
+    assert(report.testedAPIs == 1 and report.summary.pass == 1)
+    local row = report.tests["C_Test.GetValue"]
+    assert(row.namespace == "C_Test" and row.results[1] == false and row.results[2] == "<secret>")
+    assert(row.params[1] == false)
+    API:ClearAPIResults()
+    assert(API:GetAPIResults().testedAPIs == 0)
+    assert(profile.apiNotes["C_Test.GetValue"] == "keep this note")
+    assert(profile.apiTestQueueLastId == "api-completed")
+    GetBuildInfo = previousBuildInfo
+end
+
+
 ---------------------------------------------------------------------------
 -- Case-sensitive assets\Icons\ paths across Mechanic/UI/*.lua
 ---------------------------------------------------------------------------
@@ -581,7 +606,9 @@ do
     end
 
     local coreChunk = assert(loadfile("Mechanic/Core.lua"))
-    coreChunk("Mechanic", { Utils = Mechanic.Utils })
+    local coreNS = { Utils = Mechanic.Utils }
+    coreChunk("Mechanic", coreNS)
+    assert(loadfile("Mechanic/Queues.lua"))("Mechanic", coreNS)
     assert(coreAddon ~= nil and _G.Mechanic == coreAddon, "Core.lua must register main Mechanic addon")
 
     coreAddon.db = { profile = { registerSelf = true, hiddenAddons = {} } }

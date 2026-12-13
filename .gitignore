@@ -10,6 +10,7 @@ desktop.ini
 *.orig
 
 # WoW / Addon Dev
+MechanicQueue.lua.lock
 *.bak
 *.old
 *.tmp

@@ -105,6 +105,22 @@ def _long_bracket_end(source: str, start: int, level: int) -> Tuple[int, int]:
     return idx, idx + len(closer)
 
 
+def next_lexeme(source: str, pos: int) -> tuple[str, str, int]:
+    """One raw lexical unit for strict literal readers, without a full token list."""
+    m = _TOKEN_RE.match(source, pos)
+    if m is None:
+        return "eof", "", pos
+    kind, end = m.lastgroup, m.end()
+    if kind in ("lcomment_start", "lstring_start"):
+        comment = kind == "lcomment_start"
+        level = len(m.group("lc_eq" if comment else "ls_eq"))
+        body_end, after = _long_bracket_end(source, end, level)
+        if body_end == after:
+            raise ValueError(f"Unterminated long bracket at position {pos}")
+        return ("comment" if comment else "longstr"), source[end:body_end], after
+    return kind, m.group(), end
+
+
 def tokenize(source: str) -> Tuple[List[Token], List[Comment]]:
     """Tokenize Lua source into ``(tokens, comments)``."""
     if source.startswith(BOM):

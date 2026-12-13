@@ -72,6 +72,7 @@ TOOL_ANNOTATIONS = {
     "sv.discover": {"idempotent": True},
     "dashboard.metrics": {"idempotent": True},
     "addon.validate": {"idempotent": True},
+    "addon.interface": {"idempotent": True},
     "addon.lint": {"idempotent": True},
     "addon.deprecations": {"idempotent": True},
     "addon.output": {"idempotent": True},
@@ -112,6 +113,7 @@ TOOL_TITLES = {
     "sv.parse": "Parse SavedVariables",
     "sv.discover": "Discover SV Paths",
     "addon.validate": "Validate Addon TOC",
+    "addon.interface": "Update TOC Interface Builds",
     "addon.lint": "Lint Addon Code",
     "addon.format": "Format Addon Code",
     "addon.test": "Run Addon Tests",
@@ -188,6 +190,7 @@ TOOL_EXAMPLES = {
     "server.shutdown": "{}",
     # Addon Development
     "addon.validate": '{"addon": "Weekly"}',
+    "addon.interface": '{"addon":"Weekly","from_version":"120100","to_version":"120107","dry_run":true}',
     "addon.lint": '{"addon": "Weekly"}',
     "addon.format": '{"addon": "Weekly", "check": true}',
     "addon.test": '{"addon": "Weekly"}',

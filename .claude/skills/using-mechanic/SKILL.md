@@ -35,9 +35,9 @@ An edit in a worktree does not change the installed addon, and file-watcher even
 
 1. Make the change and complete the offline checks first (`addon.lint`, `addon.test`/`sandbox.test`, the repo's regression harnesses).
 2. Make sure the installed addon is the changed code (junction links via `addon.sync`, or the user copies/links it). Documentation-only changes need no reload.
-3. To run code in game: `lua.queue` (or `api.queue`) with the selected `target`. The queue is written into that client's `!Mechanic` addon and runs on the next load.
+3. Call `lua.queue` or `api.queue` with the selected `target` and retain its `queue_id`. Each client has one pending slot per queue type. A new request of the same type replaces that slot, even for a different target.
 4. **Ask the user to `/reload`, then wait for their explicit confirmation.** Do not infer completion from elapsed time or watcher events. `reload.trigger` does not exist; the dashboard Reload button only shows instructions.
-5. Only then read results: `addon.output` with `agent_mode=true` and the same `target` (also covers Lua eval results), or `lua.results` for just the queue results.
+5. Only then read `addon.output` with `agent_mode=true` and the same `target`. Compare `lua_eval.queueId` or `api_tests.queueId` to the saved request ID. The latter identifies the last completed API queue. Individual test rows can include manual runs. For Lua alone, pass the same `target` and `queue_id` to `lua.results` to reject unrelated results.
 6. Check freshness: `addon.output` reports the profile's last sync time (else the last Lua eval run). Older than your reload means the reload has not been captured yet; ask the user again rather than guessing. A `BUGGRABBER_UNREADABLE` warning means the error list could not be read.
 7. State what was and was not verified in game.
 
@@ -45,7 +45,7 @@ An edit in a worktree does not change the installed addon, and file-watcher even
 
 Read-only commands are safe to call freely. Mutating commands (flag in the reference) change files, git state, launch things or execute code.
 
-- `release.all`, `addon.sync`, `libs.sync` and `assets.sync` support `dry_run`. **Always run `dry_run: true` first**, show the plan to the user, and run the real call only after they confirm.
+- `addon.interface`, `release.all`, `addon.sync`, `libs.sync` and `assets.sync` support `dry_run`. **Always run `dry_run: true` first**, show the plan to the user, and run the real call only after they confirm.
 - Never run `git.commit`, `git.tag`, `version.bump`, `changelog.add`, `release.all` (real run), `api.download` or `research.query` (network) unless the user asked for that action.
 - `sandbox.exec` and `sandbox.test` run Lua in a restricted environment (whitelisted globals, no `os`/`io`/`require`/`load*`, 30s timeout, 256KB output cap, memory not limited).
 - `addon.test` runs Busted with the addon's own code; treat it as code execution.
@@ -59,6 +59,8 @@ Results are `{success, data, error, warnings, reasoning}`. Failures carry `error
 |---|---|
 | `TARGET_AMBIGUOUS` / `TARGET_NOT_FOUND` / `TARGET_READ_ERROR` | Target selection failed; see `error.details.candidates` and call `diagnostic.targets` |
 | `VALIDATION_ERROR` | Invalid input; `error.details.errors` lists `field`, `message`, `type` |
+| `QUEUE_ID_MISMATCH` | No matching Lua run in the latest snapshot. Check the target and IDs. WoW saves the executed run on a subsequent reload or logout. Follow the confirmation protocol again before rereading. |
+| `QUEUE_WRITE_ERROR` | Check addon directory permissions, queue file encoding and other writers before retrying. |
 | `ADDON_NOT_FOUND` | Addon name or `path` wrong; addons are looked up in the configured `_dev_` folder |
 | `NOT_RUNNING` | `server.shutdown` was called outside a dashboard process |
 | `CATALOG_NOT_FOUND` | FenCore did not register a catalog in the selected MechanicDB (load FenCore, `/reload`) |

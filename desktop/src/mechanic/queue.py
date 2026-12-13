@@ -13,12 +13,17 @@ addons cannot delete ``MechanicQueue.lua`` from disk.
 
 from pathlib import Path
 import re
+from tempfile import NamedTemporaryFile
 from typing import Optional
 import uuid
+
+from afd import error
+from filelock import FileLock
 
 from .targets import SelectedTarget, queue_target_lua, select_target
 
 QUEUE_FILENAME = "MechanicQueue.lua"
+_LOCK_TIMEOUT = 5
 
 _BOUNDARY_RE = re.compile(r"^-- MECHANIC_QUEUE_BOUNDARY:([0-9a-f]+)\r?$", re.MULTILINE)
 
@@ -73,25 +78,10 @@ def _build_section_body(
     return "\n".join(parts)
 
 
-def write_queue_section(
-    addon_path: Path,
-    kind: str,
-    body: str,
-    target: Optional[SelectedTarget] = None,
-) -> Path:
-    """Write the ``lua`` or ``api`` section of MechanicQueue.lua, preserving the other."""
-    queue_file = addon_path / QUEUE_FILENAME
+def _merge_sections(existing: str, kind: str, body: str) -> str:
     other_kind = "api" if kind == "lua" else "lua"
-    other_body: Optional[str] = None
-
-    if queue_file.exists():
-        try:
-            existing = queue_file.read_text(encoding="utf-8")
-            other_body = _extract_section_body(existing, other_kind)
-        except OSError:
-            other_body = None
-
-    sections = {kind: _build_section_body(kind, body, target)}
+    other_body = _extract_section_body(existing, other_kind)
+    sections = {kind: body}
     if other_body:
         sections[other_kind] = other_body
 
@@ -106,12 +96,49 @@ def write_queue_section(
             start_marker, end_marker = _section_markers(key, boundary)
             wrapped.append(f"{start_marker}\n{sections[key]}\n{end_marker}")
 
-    content = (
+    return (
         f"-- MECHANIC_QUEUE_BOUNDARY:{boundary}\n"
         + _HEADER
         + "\n"
         + "\n\n".join(wrapped)
         + "\n"
     )
-    queue_file.write_text(content, encoding="utf-8")
+
+
+def write_queue_section(
+    addon_path: Path,
+    kind: str,
+    body: str,
+    target: Optional[SelectedTarget] = None,
+) -> Path:
+    """Serialize the entire read/merge/replace across threads and processes."""
+    queue_file = addon_path / QUEUE_FILENAME
+    section = _build_section_body(kind, body, target)
+    # Lock a stable sibling. The queue itself is replaced on every write.
+    with FileLock(addon_path / (QUEUE_FILENAME + ".lock"), timeout=_LOCK_TIMEOUT):
+        try:
+            existing = queue_file.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            existing = ""
+        content = _merge_sections(existing, kind, section)
+        # Keep the temporary file on the same volume and close it before renaming
+        # on Windows. A failed write leaves the previous queue intact.
+        temp = NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=addon_path, suffix=".tmp", delete=False
+        )
+        pending = Path(temp.name)
+        try:
+            with temp:
+                temp.write(content)
+            pending.replace(queue_file)
+        finally:
+            pending.unlink(missing_ok=True)
     return queue_file
+
+
+def queue_write_error(exc: Exception):
+    return error(
+        code="QUEUE_WRITE_ERROR",
+        message=f"Could not update {QUEUE_FILENAME}: {exc}",
+        suggestion="Check the addon folder permissions and queue encoding, then retry after any other writer finishes.",
+    )

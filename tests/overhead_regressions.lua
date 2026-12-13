@@ -34,6 +34,7 @@ local ns = {
     APIDefinitions = {KnownAPI = {}},
 }
 assert(loadfile("Mechanic/Core.lua"))("Mechanic", ns)
+assert(loadfile("Mechanic/Queues.lua"))("Mechanic", ns)
 addon.Print = function() end
 local profile = "Chosen"
 addon.db = {profile = {}, GetCurrentProfile = function() return profile end}
@@ -74,6 +75,18 @@ assert(executed == 1)
 -- Re-running the same API queueId on subsequent reload must be skipped
 addon:ExecuteAPITestQueue({{api = "KnownAPI"}}, MECHANIC_DIAGNOSTIC_TARGET, "api-id-1")
 assert(executed == 1, "processed API queueId must not re-execute")
+for i = 1, 55 do
+    addon:MarkQueueProcessed("lua-" .. i, "2026-09-06 12:00:00")
+end
+assert(addon.db.profile.processedQueueIds["api-id-1"] == nil, "test must evict the API ID")
+addon:ExecuteAPITestQueue({{api = "KnownAPI"}}, MECHANIC_DIAGNOSTIC_TARGET, "api-id-1")
+assert(executed == 1, "the last API acknowledgement must survive Lua history churn")
+addon:ExecuteAPITestQueue({{api = "KnownAPI"}}, MECHANIC_DIAGNOSTIC_TARGET, "api-id-2")
+assert(executed == 2 and addon.db.profile.apiTestQueueLastId == "api-id-2")
+addon:ExecuteLuaEvalQueue({{code = "1 + 1"}}, MECHANIC_DIAGNOSTIC_TARGET, "lua-fallback")
+addon.db.profile.processedQueueIds = {}
+addon:ExecuteLuaEvalQueue({{code = "1 + 2"}}, MECHANIC_DIAGNOSTIC_TARGET, "lua-fallback")
+assert(addon.db.profile.luaEvalResults.results[1].result == "2", "standalone Lua must also skip replay")
 assert(not addon:DiagnosticTargetMatches(false), "false target must fail closed")
 UnitName = function() return nil end
 assert(not addon:DiagnosticTargetMatches(MECHANIC_DIAGNOSTIC_TARGET), "unknown identity must fail closed")
@@ -165,5 +178,6 @@ local deferred = {{api = "KnownAPI"}}
 Mechanic = {}
 MechanicNS = {pendingAPIQueue = deferred}
 assert(loadfile("Mechanic/Core.lua"))("Mechanic", ns)
+assert(loadfile("Mechanic/Queues.lua"))("Mechanic", ns)
 assert(addon.pendingAPIQueue == deferred and MechanicNS.pendingAPIQueue == nil)
 print("Overhead and main-addon queue guard regressions passed")

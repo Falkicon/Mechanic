@@ -91,7 +91,7 @@ def extract_from_zip(zip_content: bytes, archive_path: str) -> bytes:
 
         # Try finding the file by name (in case it's nested)
         for member in zf.namelist():
-            if member.endswith(archive_path) or member.endswith("/" + archive_path):
+            if member.endswith("/" + archive_path):
                 return zf.read(member)
 
         raise FileNotFoundError(
@@ -239,9 +239,11 @@ def _install_downloaded_tool(
 
         # Accept either a checksum of the downloaded zip archive (e.g. GitHub
         # release asset digests) or a checksum of the extracted executable.
-        archive = raw_content if archive_path and url.endswith(".zip") else None
+        archive = raw_content if archive_path else None
         if archive is not None:
             archive_verified = _matches_sha256(archive, expected_hash)
+            if platform_info.get("verify_archive") and not archive_verified:
+                return False, f"Checksum mismatch for {filename}; nothing was installed"
             content = extract_from_zip(archive, archive_path)
             if not archive_verified and not _matches_sha256(content, expected_hash):
                 return False, f"Checksum mismatch for {filename}; nothing was installed"
@@ -254,13 +256,17 @@ def _install_downloaded_tool(
         for extra in extras:
             if archive is None:
                 return False, f"Cannot install {extra}: {name} is not a zip archive"
-            companions[extra] = extract_from_zip(archive, extra)
+            # Windows searches for the manifest beside the renamed executable.
+            dest = (
+                filename + ".manifest" if extra == archive_path + ".manifest" else extra
+            )
+            companions[dest] = extract_from_zip(archive, extra)
 
+        for extra, data in companions.items():
+            _write_atomic(BIN_DIR / extra, data)
         _write_atomic(target, content)
         if make_executable:
             _make_executable(target)
-        for extra, data in companions.items():
-            _write_atomic(BIN_DIR / extra, data)
         return True, f"Installed: {filename} v{info.get('version', '?')}"
 
     except HTTPError as e:

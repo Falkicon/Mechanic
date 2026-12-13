@@ -18,7 +18,9 @@ def bridge(monkeypatch, tmp_path):
     from mechanic.storage import Storage
 
     monkeypatch.setattr(server, "storage", Storage(tmp_path / "history.db"))
-    with TestClient(server.app, base_url="http://localhost") as client:
+    with TestClient(
+        server.app, base_url="http://localhost", client=("127.0.0.1", 50000)
+    ) as client:
         yield client
 
 
@@ -366,3 +368,30 @@ async def test_mcp_factory_defaults_are_evaluated_per_request():
         return json.loads(text.split("--- Full Response ---", 1)[1])["data"]["nonce"]
 
     assert [await nonce(), await nonce(), await nonce()] == [1, 2, 3]
+
+
+def test_nonlocal_peer_cannot_read_token_or_use_bridge():
+    from mechanic import server
+    from starlette.websockets import WebSocketDisconnect
+
+    headers = {
+        "X-Forwarded-For": "127.0.0.1",
+        "Origin": "http://localhost",
+        server.SESSION_TOKEN_HEADER: server.get_session_token(),
+    }
+    with TestClient(
+        server.app,
+        base_url="http://localhost",
+        client=("192.0.2.10", 50000),
+        headers=headers,
+    ) as remote:
+        for route in ("/dashboard/", "/api/history", "/health"):
+            assert remote.get(route).status_code == 403
+        assert (
+            remote.post("/api/execute", json={"command": "commands.list"}).status_code
+            == 403
+        )
+        with pytest.raises(WebSocketDisconnect) as exc:
+            with remote.websocket_connect("ws://localhost/ws"):
+                pytest.fail("Nonlocal socket accepted")
+        assert exc.value.code == 1008

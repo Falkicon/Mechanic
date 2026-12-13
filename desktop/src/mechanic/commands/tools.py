@@ -22,8 +22,6 @@ class ToolInfo(BaseModel):
 class ToolsStatusInput(BaseModel):
     """Input for tools.status command (empty)."""
 
-    pass
-
 
 class ToolsStatusOutput(BaseModel):
     """Output for tools.status command."""

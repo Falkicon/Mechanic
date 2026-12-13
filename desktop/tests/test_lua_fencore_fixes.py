@@ -223,7 +223,7 @@ async def test_fencore_without_catalog_or_target_is_actionable(tmp_path, monkeyp
     missing = await get_server().execute("fencore-catalog", {})
     assert missing.error.code == "CATALOG_NOT_FOUND" and missing.error.suggestion
 
-    monkeypatch.setattr(config, "discover_saved_variables", lambda: [])
+    monkeypatch.setattr(config, "discover_saved_variables", list)
     none = await get_server().execute("fencore-catalog", {})
     assert none.error.code == "TARGET_NOT_FOUND" and none.error.suggestion
 

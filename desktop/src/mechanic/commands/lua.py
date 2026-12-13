@@ -33,6 +33,7 @@ from ..lua_strings import quote_lua_string as escape_lua_label
 from ..queue import (
     find_addon_path as _shared_find_addon_path,
     generate_queue_id,
+    queue_write_error,
     write_queue_section,
 )
 
@@ -65,6 +66,11 @@ class LuaQueueResult(BaseModel):
 
 class LuaResultsInput(BaseModel):
     target: Optional[DiagnosticTarget] = None
+    queue_id: Optional[str] = Field(
+        None,
+        pattern=r"\S",
+        description="Only return results if the latest saved queue ID matches this lua.queue request.",
+    )
 
 
 class LuaResultsResult(BaseModel):
@@ -187,6 +193,8 @@ def register_commands(server):
             selected, queue_path = await asyncio.to_thread(queue)
         except TargetError as exc:
             return exc.result()
+        except (OSError, UnicodeError) as exc:
+            return queue_write_error(exc)
 
         if not queue_path:
             return error(
@@ -232,6 +240,20 @@ def register_commands(server):
         except TargetError as exc:
             return exc.result()
 
+        queue_id = results_data.get("queueId")
+        if not isinstance(queue_id, str):
+            queue_id = None
+        if input.queue_id is not None and input.queue_id != queue_id:
+            return error(
+                code="QUEUE_ID_MISMATCH",
+                message="The latest saved Lua results do not match the requested queue ID.",
+                suggestion="Verify the target and wait for WoW to save the run on reload or logout. Only the latest run is retained.",
+                details={
+                    "requested_queue_id": input.queue_id,
+                    "saved_queue_id": queue_id,
+                },
+            )
+
         if not results_data:
             return success(
                 data=LuaResultsResult(
@@ -247,9 +269,6 @@ def register_commands(server):
             results = []
         results = [r for r in results if isinstance(r, dict)]
         last_run = results_data.get("lastRun")
-        queue_id = results_data.get("queueId")
-        if not isinstance(queue_id, str):
-            queue_id = None
 
         src = create_source(
             type="file", id="mechanic-db", title="MechanicDB Lua Results"

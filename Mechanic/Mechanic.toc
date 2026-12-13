@@ -35,6 +35,7 @@ UI\Shared\FrameResolver.lua
 # Core
 Utils.lua
 Core.lua
+Queues.lua
 
 # Settings (Phase 3)
 Settings.lua
@@ -48,6 +49,7 @@ UI\Tools.lua
 UI\APIDefinitions.lua
 UI\APIDefs\APIDefs.xml
 UI\API.lua
+UI\APIResults.lua
 UI\Inspect.lua
 UI\InspectTree.lua
 UI\InspectDetails.lua

@@ -1,174 +1,178 @@
+"""Streaming Lua literals shared by SavedVariables and offline API definitions."""
+
 import re
 
-_NUMBER = re.compile(r"-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?")
-_IDENTIFIER = re.compile(r"[a-zA-Z_][a-zA-Z0-9_]*")
-_NAMED_FIELD = re.compile(r"([a-zA-Z_][a-zA-Z0-9_]*)\s*=")
+from .lua_tokenizer import next_lexeme
+
 _ESCAPES = {"a": "\a", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "v": "\v"}
+_SPACE = re.compile(r"\s*")
 
 
-def parse_lua_value(text, pos=0):
-    """Parse a Lua value starting at pos. Returns (value, new_pos)."""
-    # Skip whitespace and comments
-    while pos < len(text):
-        if text[pos : pos + 2] == "--":
-            end = text.find("\n", pos)
-            pos = end + 1 if end != -1 else len(text)
-        elif text[pos] in " \t\n\r":
-            pos += 1
+class LuaParseError(ValueError):
+    """A documentation table could not be parsed without executing Lua."""
+
+
+def _skip(text, pos):
+    while True:
+        pos = _SPACE.match(text, pos).end()
+        if not text.startswith("--", pos):
+            return pos
+        _, _, pos = next_lexeme(text, pos)
+
+
+def _quoted(text, pos):
+    quote = text[pos]
+    end = pos + 1
+    parts = []
+    while end < len(text):
+        if text[end] == "\\":
+            end += 1
+            if end >= len(text):
+                break
+            escaped = text[end]
+            if escaped in "0123456789":
+                start = end
+                while end < min(start + 3, len(text)) and text[end] in "0123456789":
+                    end += 1
+                code = int(text[start:end])
+                if code > 255:
+                    raise ValueError(f"Invalid decimal escape at position {start}")
+                parts.append(chr(code))
+                continue
+            if escaped in "\r\n":
+                if (
+                    end + 1 < len(text)
+                    and text[end + 1] in "\r\n"
+                    and text[end + 1] != escaped
+                ):
+                    end += 1
+                parts.append("\n")
+            else:
+                # Lua 5.1 also accepts escaped punctuation and unknown letters.
+                parts.append(_ESCAPES.get(escaped, escaped))
+            end += 1
+        elif text[end] == quote:
+            return "".join(parts), end + 1
         else:
-            break
+            parts.append(text[end])
+            end += 1
+    raise ValueError(f"Unterminated string at position {pos}")
 
+
+def _expression(text, start):
+    """Keep unsupported documentation expressions opaque, including nested calls."""
+    pos = start
+    closing = []
+    pairs = {"(": ")", "[": "]", "{": "}"}
+    while pos < len(text):
+        kind, token, end = next_lexeme(text, pos)
+        if kind == "op":
+            if not closing and token in {",", ";", "}", "]"}:
+                break
+            if token in pairs:
+                closing.append(pairs[token])
+            elif token in ")]}" and (not closing or closing.pop() != token):
+                raise LuaParseError(f"Unbalanced expression at position {pos}")
+        pos = end
+    if start == pos or closing:
+        raise LuaParseError(f"Incomplete expression at position {start}")
+    return "expr:" + text[start:pos].strip(), pos
+
+
+def parse_lua_value(text, pos=0, *, documentation=False):
+    """Return a literal and its end offset, without evaluating Lua code."""
+    start = pos = _skip(text, pos)
     if pos >= len(text):
         raise ValueError(f"Expected value at position {pos}")
-
-    char = text[pos]
-
-    # String (double/single quote)
-    if char == '"' or char == "'":
-        quote = char
-        end = pos + 1
-        parts = []
-        while end < len(text):
-            if text[end] == "\\":
-                end += 1
-                if end >= len(text):
-                    break
-                escaped = text[end]
-                if escaped in "0123456789":
-                    start = end
-                    while end < min(start + 3, len(text)) and text[end] in "0123456789":
-                        end += 1
-                    code = int(text[start:end])
-                    if code > 255:
-                        raise ValueError(f"Invalid decimal escape at position {start}")
-                    parts.append(chr(code))
-                    continue
-                if escaped in "\r\n":
-                    if (
-                        end + 1 < len(text)
-                        and text[end + 1] in "\r\n"
-                        and text[end + 1] != escaped
-                    ):
-                        end += 1
-                    parts.append("\n")
-                else:
-                    # Lua 5.1 also accepts escaped punctuation and unknown letters.
-                    parts.append(_ESCAPES.get(escaped, escaped))
-                end += 1
-            elif text[end] == quote:
-                return "".join(parts), end + 1
+    if text[pos] in ("'", '"'):
+        value, pos = _quoted(text, pos)
+    elif text[pos] == "{":
+        return parse_lua_table(text, pos, documentation=documentation)
+    else:
+        negative = text[pos] == "-"
+        kind, raw, pos = next_lexeme(text, pos + int(negative))
+        if kind == "number":
+            if raw.lower().startswith("0x"):
+                value = int(raw, 16)
             else:
-                parts.append(text[end])
-                end += 1
-        raise ValueError(f"Unterminated string at position {pos}")
-
-    # Table
-    if char == "{":
-        return parse_lua_table(text, pos)
-
-    # Number
-    num_match = _NUMBER.match(text, pos)
-    if num_match:
-        num_str = num_match.group()
-        end = pos + len(num_str)
-        try:
-            if "." in num_str or "e" in num_str.lower():
-                return float(num_str), end
-            else:
-                return int(num_str), end
-        except ValueError:
-            pass
-
-    # Identifier (for table references)
-    id_match = _IDENTIFIER.match(text, pos)
-    if id_match:
-        identifier = id_match.group()
-        if identifier in ("true", "false", "nil"):
-            return {"true": True, "false": False, "nil": None}[
-                identifier
-            ], id_match.end()
-        return f"<{identifier}>", id_match.end()
-
-    raise ValueError(f"Unexpected character '{char}' at position {pos}")
+                value = float(raw) if "." in raw or "e" in raw.lower() else int(raw)
+            if negative:
+                value = -value
+        elif kind == "longstr" and not negative:
+            value = raw
+        elif kind == "name" and not negative and raw in ("true", "false", "nil"):
+            value = {"true": True, "false": False, "nil": None}[raw]
+        elif documentation:
+            return _expression(text, start)
+        elif kind == "name" and not negative:
+            return f"<{raw}>", pos
+        else:
+            raise ValueError(
+                f"Unexpected character {text[start]!r} at position {start}"
+            )
+    if documentation:
+        following = _skip(text, pos)
+        if following < len(text) and text[following] not in ",;}]":
+            return _expression(text, start)
+    return value, pos
 
 
-def parse_lua_table(text, pos=0):
-    """Parse a Lua table starting at pos. Returns (dict/list, new_pos)."""
+def parse_lua_table(text, pos=0, *, documentation=False):
+    """Read a table without expanding sparse numeric keys into a large list."""
     if pos >= len(text) or text[pos] != "{":
         raise ValueError(f"Expected '{{' at position {pos}")
-
     pos += 1
     result = {}
-    array_index = 1
-    is_array = True
-    closed = False
-
-    while pos < len(text):
-        while pos < len(text) and text[pos] in " \t\n\r":
-            pos += 1
-
+    index = 1
+    keyed = False
+    while True:
+        pos = _skip(text, pos)
         if pos >= len(text):
-            break
-
-        if text[pos : pos + 2] == "--":
-            end = text.find("\n", pos)
-            pos = end + 1 if end != -1 else len(text)
-            continue
-
+            raise ValueError(f"Unterminated table at position {pos}")
         if text[pos] == "}":
-            pos += 1
-            closed = True
-            break
-
+            # SavedVariables uses {} as an empty mapping, API docs use an array.
+            if not keyed and (result or documentation):
+                return list(result.values()), pos + 1
+            return result, pos + 1
         if text[pos] in ",;":
             pos += 1
             continue
 
-        # [key] = value
-        if text[pos] == "[":
-            pos += 1
-            while pos < len(text) and text[pos] in " \t\n\r":
+        kind, raw, end = next_lexeme(text, pos)
+        if kind == "op" and raw == "[":
+            key, pos = parse_lua_value(text, end, documentation=documentation)
+            for expected in "]=":
+                pos = _skip(text, pos)
+                if pos >= len(text) or text[pos] != expected:
+                    raise ValueError(f"Expected {expected!r} at position {pos}")
                 pos += 1
-            key, pos = parse_lua_value(text, pos)
-            while pos < len(text) and text[pos] in " \t\n\r":
-                pos += 1
-            if pos >= len(text) or text[pos] != "]":
-                raise ValueError(f"Expected ']' at position {pos}")
-            pos += 1
-            while pos < len(text) and text[pos] in " \t\n\r":
-                pos += 1
-            if pos >= len(text) or text[pos] != "=":
-                raise ValueError(f"Expected '=' at position {pos}")
-            pos += 1
-            value, pos = parse_lua_value(text, pos)
-            result[key] = value
-            is_array = False
-            continue
+            keyed = True
+        elif (
+            kind == "name"
+            and text.startswith("=", equal := _skip(text, end))
+            and not text.startswith("==", equal)
+        ):
+            key, pos, keyed = raw, equal + 1, True
+        else:
+            key = index
+            index += 1
+        value, pos = parse_lua_value(text, pos, documentation=documentation)
+        if isinstance(key, (dict, list)):
+            raise ValueError("Table keys must be scalars")
+        result[key] = value
 
-        # key = value
-        id_match = _NAMED_FIELD.match(text, pos)
-        if id_match:
-            key = id_match.group(1)
-            pos = id_match.end()
-            value, pos = parse_lua_value(text, pos)
-            result[key] = value
-            is_array = False
-            continue
 
-        # Array value
-        value, pos = parse_lua_value(text, pos)
-        result[array_index] = value
-        array_index += 1
-
-    if not closed:
-        raise ValueError(f"Unterminated table at position {pos}")
-
-    if is_array and result:
-        max_key = max(k for k in result.keys() if isinstance(k, int))
-        if all(isinstance(k, int) and 1 <= k <= max_key for k in result.keys()):
-            return [result.get(i) for i in range(1, max_key + 1)], pos
-
-    return result, pos
+def parse_lua_table_literal(content: str, pos: int = 0):
+    """Read the first table outside comments/strings in Blizzard documentation."""
+    try:
+        while pos < len(content):
+            kind, raw, end = next_lexeme(content, pos)
+            if kind == "op" and raw == "{":
+                return parse_lua_table(content, pos, documentation=True)[0]
+            pos = end
+    except (ValueError, RecursionError) as exc:
+        raise LuaParseError(str(exc)) from exc
+    raise LuaParseError("No table constructor found")
 
 
 PARSE_ERROR_PREFIX = "<parse error:"

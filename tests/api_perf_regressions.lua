@@ -61,6 +61,7 @@ define("T.Logout")
 define("Other.GetElsewhere", { category = "combat_midnight" })
 
 assert(loadfile("Mechanic/UI/API.lua"))("Mechanic", ns)
+assert(loadfile("Mechanic/UI/APIResults.lua"))("Mechanic", ns)
 local api = addon.API
 
 -- Namespace comes from the key; category is only a topic bucket shared across namespaces.

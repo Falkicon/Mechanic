@@ -121,6 +121,8 @@ def build_command_example(command: dict) -> str:
         for field in command.get("parameters", [])
         if field["required"]
     }
+    if command["name"] == "addon.interface":
+        example_input.update(from_version="120100", to_version="120107", dry_run=True)
     args = json.dumps(example_input, separators=(",", ": "))
     return f"mech call {command['name']} '{args}'"
 

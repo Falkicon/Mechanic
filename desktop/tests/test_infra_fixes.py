@@ -27,7 +27,9 @@ def bridge(monkeypatch, tmp_path):
     from mechanic import server
 
     monkeypatch.setattr(server, "storage", Storage(tmp_path / "history.db"))
-    with TestClient(server.app, base_url="http://localhost") as client:
+    with TestClient(
+        server.app, base_url="http://localhost", client=("127.0.0.1", 50000)
+    ) as client:
         yield client
 
 
@@ -362,7 +364,7 @@ def test_null_path_settings_do_not_crash_properties():
     instance._loaded = True
     assert instance.template_path is None
     assert instance.dev_path is None or isinstance(instance.dev_path, Path)
-    instance.wow_root  # must not raise
+    _ = instance.wow_root  # must not raise
 
 
 # --- CLI --------------------------------------------------------------------

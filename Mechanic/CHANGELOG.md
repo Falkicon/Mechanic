@@ -4,6 +4,8 @@ All notable changes to the Mechanic in-game addons will be documented in this fi
 
 ## [Unreleased]
 
+Updated AceDB to r40 and AceConfigDialog to r94 from [Ace3](https://github.com/WoWUIDev/Ace3/tree/8767719942600158bd696f759391a6e0af8ad2b6) in the addon and template, and [LibDBIcon](https://www.wowace.com/projects/libdbicon-1-0) to r57 in the addon.
+
 TOC versions are not bumped yet (`!Mechanic` 1.4.6, `Mechanic` 1.3.7); these entries ship with the next release.
 
 ### Added
@@ -12,6 +14,7 @@ TOC versions are not bumped yet (`!Mechanic` 1.4.6, `Mechanic` 1.3.7); these ent
 - API definitions were regenerated from Blizzard's 12.0.1.64914 documentation: 4,521 APIs (previously 5,133). Entries that were widget methods mis-keyed as global APIs and events mis-read as APIs are gone. Only APIs marked `SecretArguments=NotAllowed` are classed as restricted; `AllowedWhenUntainted` APIs are normal.
 
 ### Changed
+- Queue handling and API test reports now load from separate modules.
 - Console print capture now post-hooks `print` with `hooksecurefunc` instead of replacing `_G.print`, so other addons' wrappers and taint behavior are unaffected. Output from AceConsole `:Print()` is still not captured.
 - Tools tab panels are built once per addon instead of on every selection.
 - Performance tab CPU column shows ms per second over the refresh window; the event-frequency option was removed.
@@ -20,6 +23,7 @@ TOC versions are not bumped yet (`!Mechanic` 1.4.6, `Mechanic` 1.3.7); these ent
 - `/mech` help no longer lists the unimplemented `copy` command.
 
 ### Fixed
+- The bootstrap and main addon check the last completed Lua and API IDs independently. A queued request left on disk stays suppressed after the other queue fills the 50-entry history.
 - A failing callback from a registered addon is recorded in the Health Log and leaves that section at its previous value instead of aborting the whole hub sync. The Health Log is now filled by these failures.
 - A malformed queue `target` fails closed in both the bootstrap and the main addon, so queued code is not run on a mismatched character or profile.
 - Late addon registrations appear in the settings panel, and the settings entry opens the right category.

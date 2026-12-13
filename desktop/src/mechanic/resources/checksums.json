@@ -10,10 +10,16 @@
       "required": false,
       "windows": {
         "url": "https://sourceforge.net/projects/luabinaries/files/5.1.5/Tools%20Executables/lua-5.1.5_Win64_bin.zip/download",
-        "sha256": "a45f0f8376d3059a8bc79a4d6d07536cc1d9dec429852cfbc1f899ee96d6cd88",
+        "sha256": "5f34cf7d40a20a587ea351482a4207d93b92ef6f1983e910a13338253819fe93",
         "filename": "lua.exe",
-        "archive_path": "lua.exe",
-        "extra_files": ["lua5.1.dll"]
+        "archive_path": "lua5.1.exe",
+        "verify_archive": true,
+        "extra_files": [
+          "lua5.1.dll", "lua5.1.dll.manifest", "lua5.1.exe.manifest",
+          "Microsoft.VC80.CRT/Microsoft.VC80.CRT.manifest",
+          "Microsoft.VC80.CRT/msvcr80.dll", "Microsoft.VC80.CRT/msvcp80.dll",
+          "Microsoft.VC80.CRT/msvcm80.dll"
+        ]
       },
       "darwin": {
         "install_cmd": "brew install lua@5.1",
@@ -21,17 +27,16 @@
       }
     },
     "luacheck": {
-      "version": "0.23.0",
+      "version": "1.2.0",
       "required": true,
-      "note": "Standalone Windows binary is mpeterv 0.23.0 (lunarmodules/luacheck does not publish standalone Windows .exe releases). For lunarmodules/luacheck 1.2.0+, install via 'luarocks install luacheck'.",
       "windows": {
-        "url": "https://github.com/mpeterv/luacheck/releases/download/0.23.0/luacheck.exe",
-        "sha256": "f1395a3fac181094a3df500cf81698d1256638fab60f6e02994e9b0b1905fcdc",
+        "url": "https://github.com/lunarmodules/luacheck/releases/download/v1.2.0/luacheck.exe",
+        "sha256": "0f1c69c4d09f1ebb4d8df14c215e4553e2e639bd4cb7bf3c639b0daa6198317b",
         "filename": "luacheck.exe",
         "archive_path": null
       },
       "darwin": {
-        "install_cmd": "luarocks install luacheck",
+        "install_cmd": "luarocks install luacheck 1.2.0-1",
         "verify_cmd": "luacheck --version"
       }
     },

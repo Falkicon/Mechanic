@@ -9,7 +9,7 @@ from afd import error, success
 from afd.server import create_server
 from afd.server.decorators import get_command_metadata
 from pydantic import BaseModel
-from mechanic.commands import catalog, environment
+from mechanic.commands import catalog, environment, libraries
 from mechanic.commands.core import get_server
 
 
@@ -170,6 +170,8 @@ def sync_fixture(tmp_path, monkeypatch):
             flavors=["_retail_"],
         ),
     )
+    monkeypatch.setattr(libraries, "find_addon_path", environment.find_addon_path)
+    monkeypatch.setattr(libraries, "get_config", environment.get_config)
     return addon, source, wow
 
 
@@ -211,14 +213,14 @@ async def test_libs_partial_failure_retains_completed_actions(
     sync_fixture, monkeypatch
 ):
     addon, source, wow = sync_fixture
-    original = environment.shutil.copytree
+    original = libraries.shutil.copytree
 
     def copy(src, dst, **kwargs):
         if src.name == "Two":
             raise OSError("Injected copy failure")
         return original(src, dst, **kwargs)
 
-    monkeypatch.setattr(environment.shutil, "copytree", copy)
+    monkeypatch.setattr(libraries.shutil, "copytree", copy)
     result = await get_server().execute(
         "libs.sync", {"addon": "Demo", "source": str(source)}
     )
@@ -265,7 +267,9 @@ async def test_mcp_routes_once_through_execute_and_reports_mutation(monkeypatch)
     result = json.loads(text.split("--- Full Response ---", 1)[1])
     assert result["success"] and result["data"] == {"count": 3}
     assert calls == ["route.test"] and seen == [3]
-    with pytest.raises(Exception):
+    from mcp.server.fastmcp.exceptions import ToolError
+
+    with pytest.raises(ToolError):
         await mcp.call_tool("route-test", {"count": "bad"})
     assert len(calls) == 1
 
