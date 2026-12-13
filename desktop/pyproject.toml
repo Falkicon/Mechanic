@@ -31,6 +31,7 @@ dependencies = [
     "afd>=0.14.0,<0.15",
     "click>=8.0",
     "fastapi>=0.115.0",
+    "filelock>=4.5.3,<5",
     "uvicorn[standard]>=0.20",
     "watchfiles>=0.20",
     "pydantic>=2.0",

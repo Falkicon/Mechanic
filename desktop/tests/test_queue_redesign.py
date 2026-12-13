@@ -3,11 +3,14 @@
 import os
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Barrier
 
 import pytest
+from filelock import FileLock
 
-from mechanic import config, sv_cache
+from mechanic import config, queue, sv_cache
 from mechanic.commands import api, lua
 from mechanic.commands.core import get_server
 
@@ -71,6 +74,62 @@ async def test_lua_and_api_queues_coexist_in_same_queue_file(tmp_path, monkeypat
     assert "C_Test.Ping" in content_2
 
 
+def test_concurrent_queue_writes_keep_both_sections(tmp_path):
+    start = Barrier(2, timeout=5)
+
+    def write(kind):
+        start.wait()
+        return queue.write_queue_section(tmp_path, kind, f"-- {kind} request")
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        lua_path, api_path = pool.map(write, ("lua", "api"))
+    assert lua_path == api_path
+    content = lua_path.read_text(encoding="utf-8")
+    for kind in ("lua", "api"):
+        assert queue._extract_section_body(content, kind) == f"-- {kind} request"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure", ["busy", "read", "replace"])
+@pytest.mark.parametrize("kind", ["api", "lua"])
+async def test_queue_write_failure_preserves_other_request(
+    tmp_path, monkeypatch, kind, failure
+):
+    addon, _ = _install_client(tmp_path, monkeypatch)
+    monkeypatch.setattr(api, "load_all_apis", lambda: {"C_Test.Ping": {}})
+    server = get_server()
+    inputs = {"lua": {"code": ["1"]}, "api": {"apis": ["C_Test.Ping"]}}
+    other = "api" if kind == "lua" else "lua"
+    assert (await server.execute(f"{other}.queue", inputs[other])).success
+    path = addon / queue.QUEUE_FILENAME
+    before = path.read_bytes()
+
+    def fail(*args, **kwargs):
+        raise PermissionError("simulated I/O failure")
+
+    if failure == "busy":
+        monkeypatch.setattr(queue, "_LOCK_TIMEOUT", 0)
+        with FileLock(str(path) + ".lock"):
+            result = await server.execute(f"{kind}.queue", inputs[kind])
+    else:
+        if failure == "read":
+            read = Path.read_text
+
+            def read_text(self, *args, **kwargs):
+                if self == path:
+                    fail()
+                return read(self, *args, **kwargs)
+
+            monkeypatch.setattr(Path, "read_text", read_text)
+        else:
+            monkeypatch.setattr(Path, "replace", fail)
+        result = await server.execute(f"{kind}.queue", inputs[kind])
+
+    assert not result.success and result.error.code == "QUEUE_WRITE_ERROR"
+    assert path.read_bytes() == before
+    assert not list(addon.glob("*.tmp"))
+
+
 def test_queue_boundary_cannot_be_spoofed_by_lua_snippet(tmp_path, monkeypatch):
     monkeypatch.setattr(lua, "find_addon_path", lambda: tmp_path)
     monkeypatch.setattr(api, "find_addon_path", lambda: tmp_path)
@@ -117,6 +176,63 @@ MechanicDB = {
     assert res.success and res.data.queue_id == "lua-abc123def456"
     assert out.success and out.data.lua_eval["queueId"] == "lua-abc123def456"
     assert "lua-abc123def456" in out.data.output
+    match = await server.execute("lua.results", {"queue_id": "lua-abc123def456"})
+    assert match.success and match.data.results == res.data.results
+    stale = await server.execute("lua.results", {"queue_id": "lua-other"})
+    assert not stale.success and stale.data is None
+    assert stale.error.code == "QUEUE_ID_MISMATCH"
+    assert stale.error.details == {
+        "requested_queue_id": "lua-other",
+        "saved_queue_id": "lua-abc123def456",
+    }
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("legacy", [False, True])
+async def test_lua_results_missing_id_requires_explicit_opt_in(
+    tmp_path, monkeypatch, legacy
+):
+    body = (
+        '["luaEvalResults"] = { ["results"] = { { ["result"] = "old" } } }'
+        if legacy
+        else ""
+    )
+    _install_client(
+        tmp_path,
+        monkeypatch,
+        'MechanicDB = { ["profiles"] = { ["Default"] = { ' + body + " } } }",
+    )
+    server = get_server()
+    latest = await server.execute("lua.results", {})
+    assert latest.success and latest.data.total == int(legacy)
+    missing = await server.execute("lua.results", {"queue_id": "lua-new"})
+    assert not missing.success and missing.error.code == "QUEUE_ID_MISMATCH"
+    assert missing.error.details["saved_queue_id"] is None and missing.data is None
+    blank = await server.execute("lua.results", {"queue_id": " "})
+    assert not blank.success and blank.error.code == "VALIDATION_ERROR"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("agent_mode", [True, False])
+@pytest.mark.parametrize("with_rows", [True, False])
+async def test_api_queue_acknowledgement_survives_empty_test_bench(
+    tmp_path, monkeypatch, agent_mode, with_rows
+):
+    rows = (
+        '["C_Test.Ping"] = { ["lastRun"] = 1, ["status"] = "pass" }'
+        if with_rows
+        else ""
+    )
+    db = (
+        'MechanicDB = { ["profiles"] = { ["Default"] = { ["apiTestQueueLastId"] = "api-123", ["apiTests"] = { '
+        + rows
+        + " } } } }"
+    )
+    _install_client(tmp_path, monkeypatch, db)
+    out = await get_server().execute("addon.output", {"agent_mode": agent_mode})
+    assert out.success and out.data.api_tests["queueId"] == "api-123"
+    assert out.data.api_test_count == int(with_rows)
+    assert "api-123" in out.data.output
 
 
 @pytest.mark.asyncio

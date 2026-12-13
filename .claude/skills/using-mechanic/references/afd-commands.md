@@ -616,6 +616,7 @@ Get results from the last Lua eval queue execution
 | Input | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `target` | `target` object | no | null |  |
+| `queue_id` | string | no | null | Only return results if the latest saved queue ID matches this lua.queue request. |
 
 Output fields: `target`, `queue_id`, `results`, `total`, `last_run`
 

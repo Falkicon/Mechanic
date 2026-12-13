@@ -20,7 +20,7 @@ For the architecture findings and validation limits, see the [September 2026 qua
 
 ### Prerequisites
 
-- Python 3.10 or higher (CI covers 3.10 to 3.13)
+- Python 3.11 or higher (CI covers 3.11 to 3.13)
 - World of Warcraft with both `!Mechanic` and `Mechanic` installed for the full diagnostic hub
 - Git for version-control and release commands
 - Lua 5.1 for the real bootstrap contract tests (optional for normal use)
@@ -36,7 +36,7 @@ python -m pip install -e .
 python -m pip install -c constraints-dev.txt -e ".[dev]"
 ~~~
 
-Installing pulls the runtime dependencies from PyPI, including the hosted [`afd`](https://pypi.org/project/afd/) command framework (`afd>=0.8.0,<0.9`); Mechanic no longer vendors a copy. For a non-editable installation from this directory, use `python -m pip install .`. To build a wheel, install the constrained `build`, `setuptools`, and `wheel` tools and run `python -m build --wheel --no-isolation`; see [.github/workflows/ci.yml](../.github/workflows/ci.yml) for the complete build and smoke-check procedure. The installed package includes the `mechanic.dashboard` assets (HTML, CSS and scripts) and `mechanic.resources` (tool checksums, Lua runner and test framework, deprecation seed); the server resolves them from the package rather than from the source checkout.
+Installing pulls the runtime dependencies from PyPI, including the hosted [`afd`](https://pypi.org/project/afd/) command framework (`afd>=0.14.0,<0.15`). For a non-editable installation from this directory, use `python -m pip install .`. To build a wheel, install the constrained `build`, `setuptools`, and `wheel` tools and run `python -m build --wheel --no-isolation`; see [.github/workflows/ci.yml](../.github/workflows/ci.yml) for the complete build and smoke-check procedure. The installed package includes the `mechanic.dashboard` assets (HTML, CSS and scripts) and `mechanic.resources` (tool checksums, Lua runner and test framework, deprecation seed); the server resolves them from the package rather than from the source checkout.
 
 The package exposes both mech and mechanic console scripts. The examples below use mech.
 
@@ -165,6 +165,10 @@ sv.parse           system.pick_file   tools.status        version.bump
 ## Targets, previews, and metrics
 
 Use `diagnostic.targets` first when more than one client, account, character, or profile may exist. Pass the same returned target object to `lua.queue`, `api.queue`, `lua.results`, `addon.output`, and `sv.parse`. Omitting a target is valid only when exactly one candidate matches; ambiguous or missing selections return candidates instead of choosing the newest file or first profile.
+
+Each client has one Lua slot and one API slot. Concurrent writes preserve the other slot. A new request of the same type replaces its predecessor, even when targeting another profile. Keep the `queue_id` returned by `lua.queue` or `api.queue`. WoW runs the request on load and writes its results to disk on the following reload or logout.
+
+Pass `queue_id` to `lua.results` to require a match with the latest saved run. A different or missing ID returns `QUEUE_ID_MISMATCH`. Omit it to read the latest run regardless of ID. For API tests, check `addon.output`'s `api_tests.queueId` for the last completed API request. This ID survives a cleared test bench, and individual rows can include manual tests.
 
 Use `dry_run: true` with `release.all`, `addon.sync`, or `libs.sync` to inspect a plan. Previews do not reserve filesystem or Git state, and a non-preview multi-step operation can leave completed changes when a later step fails.
 

@@ -3,7 +3,7 @@
 **In-game diagnostics and desktop commands for WoW addon development.**
 
 ![Interface](https://img.shields.io/badge/Interface-120100-green)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 [![GitHub](https://img.shields.io/badge/GitHub-Falkicon%2FMechanic-181717?logo=github)](https://github.com/Falkicon/Mechanic)
 [![Sponsor](https://img.shields.io/badge/Sponsor-pink?logo=githubsponsors)](https://github.com/sponsors/Falkicon)
 
@@ -26,7 +26,7 @@ Use `commands.list` for current input/output schemas and mutation metadata. See 
 
 ## Quick start
 
-You need Python 3.10+ for the desktop tool. A WoW installation is needed for in-game diagnostics; offline tests can run without one. Git and external Lua tools are required by the commands that use them.
+You need Python 3.11+ for the desktop tool. A WoW installation is needed for in-game diagnostics. Offline tests can run without one. Git and external Lua tools are required by the commands that use them.
 
 1. Install the repository's **two addon folders** as siblings under your client's `Interface/AddOns/`: `!Mechanic/` and `Mechanic/`. Copy or link each folder containing its matching TOC, not the repository root. The main addon depends on the bootstrap addon.
 2. From the repository root, install the desktop tool:
@@ -72,11 +72,14 @@ For a queue round trip, copy a matching identity from `diagnostic.targets`. This
 
 ```bash
 mech call lua.queue '{"target":{"client":"C:/Games/World of Warcraft/_retail_","account":"ACCOUNT","character":"Hero - Realm","profile":"Raid"},"code":["return GetMoney()/10000"],"labels":["gold"]}'
-# Reload WoW on the selected character and wait for completion.
-mech --json call lua.results '{"target":{"client":"C:/Games/World of Warcraft/_retail_","account":"ACCOUNT","character":"Hero - Realm","profile":"Raid"}}'
+# Replace the example ID below with the queue_id returned above.
+# Reload on the selected character to run the queue, then reload again to save results.
+mech --json call lua.results '{"queue_id":"lua-abc123def456","target":{"client":"C:/Games/World of Warcraft/_retail_","account":"ACCOUNT","character":"Hero - Realm","profile":"Raid"}}'
 ```
 
-Use the same target with `api.queue` and `addon.output`. An omitted target succeeds only when exactly one candidate matches. Queue files are shared within a client installation; character/profile guards prevent execution on a mismatched character or profile. See the [targeting limitations](docs/quality-improvements.md#select-a-diagnostic-target), including shared profiles and runtime account identity.
+Omit `queue_id` to read the latest saved Lua run. If supplied, a missing or different ID returns `QUEUE_ID_MISMATCH`. For API tests, compare the ID returned by `api.queue` with `addon.output`'s `api_tests.queueId` for the same target.
+
+Each client has one Lua slot and one API slot. A new request replaces only its own type. An omitted target succeeds only when exactly one candidate matches. Queue files are shared within a client installation. Character/profile guards prevent execution on a mismatched character or profile. See the [targeting limitations](docs/quality-improvements.md#select-a-diagnostic-target), including shared profiles and runtime account identity.
 
 ### MCP for agents
 
@@ -132,7 +135,7 @@ Mechanic/                       # Repository root
 └── PLAN/
 ```
 
-The bootstrap owns `MechanicDB` SavedVariables and early queue processing. The main addon aggregates registered addon data into that shared database. WoW writes it to `!Mechanic.lua` on reload/logout. The desktop watcher broadcasts changes, and the dashboard reads its selected target through `/api/execute`. SQLite stores desktop history separately (bounded, with oversized results stored as stubs); its default location is `~/.mechanic/data/mechanic.db`, configurable with `MECHANIC_DATA_DIR`. The structured-command framework is the hosted [`afd`](https://pypi.org/project/afd/) package (`afd>=0.8.0,<0.9`), declared in `desktop/pyproject.toml`.
+The bootstrap owns `MechanicDB` SavedVariables and early queue processing. The main addon aggregates registered addon data into that shared database. WoW writes it to `!Mechanic.lua` on reload/logout. The desktop watcher broadcasts changes, and the dashboard reads its selected target through `/api/execute`. SQLite stores desktop history separately (bounded, with oversized results stored as stubs). Its default location is `~/.mechanic/data/mechanic.db`, configurable with `MECHANIC_DATA_DIR`. The structured-command framework is the hosted [`afd`](https://pypi.org/project/afd/) package (`afd>=0.14.0,<0.15`), declared in `desktop/pyproject.toml`.
 
 The desktop server binds to `127.0.0.1` and checks local hosts and browser origins. It is a trusted local development tool: commands can write files and execute code with your user permissions. See [SECURITY.md](SECURITY.md).
 
@@ -153,7 +156,7 @@ for suite in tests/*_regressions.lua; do lua5.1 "$suite"; done
 for suite in tests/*_regressions.cjs; do node "$suite"; done
 ```
 
-Set `MECHANIC_LUA` to a Lua 5.1 executable to enable the Python-to-Lua queue contract tests and the sandbox tests. The MCP adapter tests run with the `dev` extra. The Python suite has about 700 tests. CI is configured for Python 3.10–3.13 on Windows and Linux, plus wheel smoke, MCP, dashboard, Lua, and lint jobs; it has not been run on GitHub for this tree. See [validation evidence and limits](docs/quality-improvements.md#verified-locally-on-2026-09-05) (a dated snapshot).
+Set `MECHANIC_LUA` to a Lua 5.1 executable to enable the Python-to-Lua queue contract tests and the sandbox tests. The MCP adapter tests run with the `dev` extra. CI is configured for Python 3.11–3.13 on Windows and Linux, plus wheel smoke, MCP, dashboard, Lua, and lint jobs. See [validation evidence and limits](docs/quality-improvements.md#verified-locally-on-2026-09-05) (a dated snapshot).
 
 ## Keybindings
 

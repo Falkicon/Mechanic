@@ -33,6 +33,7 @@ from ..pipeline_paths import get_apidefs_dir
 from ..queue import (
     find_addon_path as _shared_find_addon_path,
     generate_queue_id,
+    queue_write_error,
     write_queue_section,
 )
 from .apidefs import LuaParseError, _unescape_lua_string, parse_lua_table_literal
@@ -487,6 +488,8 @@ def register_commands(server):
             )
         except TargetError as exc:
             return exc.result()
+        except (OSError, UnicodeError) as exc:
+            return queue_write_error(exc)
         except ValueError as exc:
             return error(
                 code="INVALID_PARAMS",

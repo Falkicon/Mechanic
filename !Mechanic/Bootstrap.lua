@@ -93,9 +93,11 @@ local function isQueueProcessed(db, queueId)
     if type(queueId) ~= "string" or queueId == "" then
         return false
     end
-    return type(db) == "table"
-        and type(db.processedQueueIds) == "table"
-        and db.processedQueueIds[queueId] ~= nil
+    if type(db) ~= "table" then return false end
+    -- One section can stay on disk while the other cycles through the entire history.
+    return db.apiTestQueueLastId == queueId
+        or (type(db.luaEvalResults) == "table" and db.luaEvalResults.queueId == queueId)
+        or (type(db.processedQueueIds) == "table" and db.processedQueueIds[queueId] ~= nil)
 end
 
 local function markQueueProcessed(db, queueId, timestamp)

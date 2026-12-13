@@ -191,6 +191,13 @@ assert(noTargetNS.rawDB.luaEvalResults.queueId == "lua-id-1", "queueId recorded 
 local secondReloadNS = loadBootstrap(nil, "lua-id-1", MechanicDB)
 assert(TEST_SIDE_EFFECT == 1, "already-processed queueId must not re-run on reload")
 assert(secondReloadNS.rawDB.luaEvalResults.queueId == "lua-id-1")
+-- Keep the Lua section on disk while the API section turns over.
+for i = 1, 55 do
+    secondReloadNS.MarkQueueProcessed(secondReloadNS.rawDB, "api-" .. i, "2026-09-06 12:00:00")
+end
+assert(secondReloadNS.rawDB.processedQueueIds["lua-id-1"] == nil, "test must evict the Lua ID")
+loadBootstrap(nil, "lua-id-1", MechanicDB)
+assert(TEST_SIDE_EFFECT == 1, "the last Lua acknowledgement must survive API history churn")
 -- New queueId executes once more
 loadBootstrap(nil, "lua-id-2", MechanicDB)
 assert(TEST_SIDE_EFFECT == 2, "new queueId executes normally")

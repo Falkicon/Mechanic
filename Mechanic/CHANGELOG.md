@@ -20,6 +20,7 @@ TOC versions are not bumped yet (`!Mechanic` 1.4.6, `Mechanic` 1.3.7); these ent
 - `/mech` help no longer lists the unimplemented `copy` command.
 
 ### Fixed
+- The bootstrap and main addon check the last completed Lua and API IDs independently. A queued request left on disk stays suppressed after the other queue fills the 50-entry history.
 - A failing callback from a registered addon is recorded in the Health Log and leaves that section at its previous value instead of aborting the whole hub sync. The Health Log is now filled by these failures.
 - A malformed queue `target` fails closed in both the bootstrap and the main addon, so queued code is not run on a mismatched character or profile.
 - Late addon registrations appear in the settings panel, and the settings entry opens the right category.

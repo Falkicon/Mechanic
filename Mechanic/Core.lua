@@ -166,9 +166,11 @@ function Mechanic:IsQueueProcessed(queueId)
 		return false
 	end
 	local profile = self.db and self.db.profile
-	return type(profile) == "table"
-		and type(profile.processedQueueIds) == "table"
-		and profile.processedQueueIds[queueId] ~= nil
+	if type(profile) ~= "table" then return false end
+	-- Keep the last acknowledgement for each section independent of history eviction.
+	return profile.apiTestQueueLastId == queueId
+		or (type(profile.luaEvalResults) == "table" and profile.luaEvalResults.queueId == queueId)
+		or (type(profile.processedQueueIds) == "table" and profile.processedQueueIds[queueId] ~= nil)
 end
 
 function Mechanic:MarkQueueProcessed(queueId, timestamp)
@@ -353,7 +355,7 @@ function Mechanic:ExecuteLuaEvalQueue(queue, target, queueId)
 
 	local lastRun = date("%Y-%m-%d %H:%M:%S")
 	-- Initialize results storage
-	self.db.profile.luaEvalResults = {
+	local evaluation = {
 		results = {},
 		lastRun = lastRun,
 		queueId = queueId,
@@ -367,7 +369,7 @@ function Mechanic:ExecuteLuaEvalQueue(queue, target, queueId)
 
 		if type(code) ~= "string" or code == "" then
 			failed = failed + 1
-			table.insert(self.db.profile.luaEvalResults.results, {
+			table.insert(evaluation.results, {
 				label = label,
 				success = false,
 				error = "Empty code snippet",
@@ -383,7 +385,7 @@ function Mechanic:ExecuteLuaEvalQueue(queue, target, queueId)
 			if not func then
 				failed = failed + 1
 				self:Print(string.format("|cFFFF6666[Lua Eval] %s → COMPILE ERROR: %s|r", label, describeValue(compileErr)))
-				table.insert(self.db.profile.luaEvalResults.results, {
+				table.insert(evaluation.results, {
 					label = label,
 					success = false,
 					error = "Compile error: " .. describeValue(compileErr),
@@ -417,7 +419,7 @@ function Mechanic:ExecuteLuaEvalQueue(queue, target, queueId)
 					end
 
 					self:Print(string.format("|cFF00FF00[Lua Eval] %s → %s|r", label, resultStr))
-					table.insert(self.db.profile.luaEvalResults.results, {
+					table.insert(evaluation.results, {
 						label = label,
 						success = true,
 						result = resultStr,
@@ -428,7 +430,7 @@ function Mechanic:ExecuteLuaEvalQueue(queue, target, queueId)
 				else
 					failed = failed + 1
 					self:Print(string.format("|cFFFF6666[Lua Eval] %s → RUNTIME ERROR: %s|r", label, describeValue(result)))
-					table.insert(self.db.profile.luaEvalResults.results, {
+					table.insert(evaluation.results, {
 						label = label,
 						success = false,
 						error = "Runtime error: " .. describeValue(result),
@@ -440,6 +442,7 @@ function Mechanic:ExecuteLuaEvalQueue(queue, target, queueId)
 		end
 	end
 
+	self.db.profile.luaEvalResults = evaluation
 	self:MarkQueueProcessed(queueId, lastRun)
 	
 	-- Summary
