@@ -169,8 +169,12 @@ local function loadBootstrap(target, queueId, existingDB)
     assert(loadfile("!Mechanic/Bootstrap.lua"))("!Mechanic", ns)
     assert(#events == 2 and events[1] == "ADDON_LOADED" and events[2] == "PLAYER_LOGIN",
         "bootstrap must register ADDON_LOADED and PLAYER_LOGIN only")
+    local beforeEffect = TEST_SIDE_EFFECT
     bootFrame.scripts.OnEvent(bootFrame, "ADDON_LOADED", "!Mechanic")
-    assert(ns.rawDB.luaEvalResults.results == nil, "Lua queue must not execute before user addons load")
+    assert(TEST_SIDE_EFFECT == beforeEffect, "Lua queue must not execute before user addons load")
+    if existingDB == nil then
+        assert(ns.rawDB.luaEvalResults.results == nil, "fresh DB must not have Lua results before PLAYER_LOGIN")
+    end
     -- Simulate user addons loading between !Mechanic ADDON_LOADED and PLAYER_LOGIN
     USER_ADDON_LOADED = true
     bootFrame.scripts.OnEvent(bootFrame, "PLAYER_LOGIN")
