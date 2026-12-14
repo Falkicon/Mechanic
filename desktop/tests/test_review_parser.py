@@ -102,3 +102,99 @@ def test_invalid_api_key_escape_does_not_discard_other_entries():
     entries = parse_lua_table_simple(r"""APIDefs["\999"] = { name = "bad" }
 APIDefs["ok"] = { name = "ok" }""")
     assert list(entries) == ["ok"]
+
+
+# --- SavedVariables statement grammar (#11) ----------------------------------
+
+
+def test_assignment_text_inside_long_strings_and_block_comments_is_not_a_variable():
+    source = (
+        "A = {\n"
+        '  ["note"] = [[\n'
+        "B = 1\n"
+        "]],\n"
+        '  ["deep"] = [==[\n'
+        "C = [[ ]] still inside\n"
+        "]==],\n"
+        "}\n"
+        "--[[\n"
+        "D = 2\n"
+        "]]\n"
+        "--[=[ E = 3 ]] F = 4 ]=]\n"
+        "G = 5\n"
+    )
+    assert parse_savedvariables(source) == {
+        "A": {"note": "\nB = 1\n", "deep": "\nC = [[ ]] still inside\n"},
+        "G": 5,
+    }
+
+
+def test_assignment_text_inside_quoted_strings_and_line_comments_is_ignored():
+    source = (
+        'A = "x\\\nB = 1"\n'  # escaped newline keeps the string open
+        "-- C = 2\n"
+        "D = 'E = 3' -- F = 4\n"
+    )
+    assert parse_savedvariables(source) == {"A": "x\nB = 1", "D": "E = 3"}
+
+
+def test_nested_delimiters_and_escapes_round_trip():
+    source = (
+        "DB = {\n"
+        '\t["a]]b"] = "}{",\n'
+        '\t["q"] = "\\"\\\\\\065\\n",\n'
+        "\t[1] = { { {} } },\n"
+        '\t["x"] = -0x10;\n'
+        "}\n"
+        "Other = [=[]]]=]\n"
+    )
+    assert parse_savedvariables(source) == {
+        "DB": {"a]]b": "}{", "q": '"\\A\n', 1: [[{}]], "x": -16},
+        "Other": "]]",
+    }
+
+
+def test_statements_may_share_a_line_and_use_semicolons():
+    assert parse_savedvariables("\ufeffA = 1; B = true C = nil\n") == {
+        "A": 1,
+        "B": True,
+        "C": None,
+    }
+
+
+def test_damaged_variable_is_reported_and_following_variables_still_read():
+    source = "Bad = { 1, = 2 }\nGood = { ok = true }\n"
+    parsed = parse_savedvariables(source)
+    assert parsed["Bad"].startswith("<parse error:")
+    assert parsed["Good"] == {"ok": True}
+
+
+def test_recovery_does_not_resume_inside_strings_of_the_damaged_value():
+    source = 'Bad = { "x" "y", [[\nFake = 1\n]] }\nGood = 2\n'
+    parsed = parse_savedvariables(source)
+    assert set(parsed) == {"Bad", "Good"} and parsed["Good"] == 2
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "A = [[never closed\nB = 1\n",
+        "A = 1\n--[[ never closed\nB = 2\n",
+    ],
+)
+def test_unterminated_long_brackets_stop_reading_without_inventing_variables(source):
+    parsed = parse_savedvariables(source)
+    assert "B" not in parsed
+    if source.startswith("A = 1"):
+        assert parsed == {"A": 1}
+    else:
+        assert parsed["A"].startswith("<parse error:")
+
+
+def test_unsupported_statements_are_skipped_not_executed():
+    source = "print('x')\nlocal L = 1\nA.b = 2\nReal = 3\n"
+    assert parse_savedvariables(source) == {"Real": 3}
+
+
+def test_comparison_is_not_an_assignment():
+    assert parse_savedvariables("A == 1\nB = 2\n") == {"B": 2}
