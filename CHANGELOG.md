@@ -20,6 +20,7 @@ The desktop package is versioned separately from the addons (`mechanic-desktop`,
 ### Fixed
 - SavedVariables reading walks top-level statements with the Lua tokenizer. `Name = ...` text inside long strings, block comments or quoted strings no longer creates phantom variables, and after a damaged variable, reading resumes at the next real statement. The supported grammar is documented in `parsers.py`.
 - Concurrent Lua and API queue writers now lock the shared file during updates and replace it atomically. Failed reads and writes return `QUEUE_WRITE_ERROR`.
+- `perf.baseline` locks each addon's baseline for its whole read/append/replace, so concurrent recorders in other threads or processes no longer drop each other's measurements. A writer that cannot get the lock within 5 seconds returns retryable `BASELINE_BUSY`.
 - Match Windows build-tool architecture to bundled Lua and safely probe executable paths containing apostrophes.
 - `setup_dev_env.bat` finds Visual Studio through vswhere and any edition under both Program Files roots, including default VS 2022 installs. It stops with an error when `lua5.1.lib` does not match the bundled `lua.exe` architecture or when a LuaRocks step fails, and runs LuaRocks with `call` so `.bat` launchers return.
 - Preserve existing event subscriptions when the addon template's deferred AceEvent implementation upgrades an older library.

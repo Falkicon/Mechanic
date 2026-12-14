@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from afd import CommandResult, error, success
+from filelock import FileLock, Timeout
 from pydantic import BaseModel, Field
 
 from ..config import get_data_dir
@@ -126,6 +127,20 @@ def _invalid_addon_error(addon_name: str):
     )
 
 
+# Recording is a read/append/replace: hold this long enough for a slow disk, but
+# report contention instead of hanging a command behind a stuck writer.
+_LOCK_TIMEOUT = 5
+
+
+def _baseline_busy_error(addon_name: str):
+    return error(
+        code="BASELINE_BUSY",
+        message=f"Another process is recording a baseline for {addon_name}",
+        suggestion="Retry after the other perf.baseline call finishes",
+        retryable=True,
+    )
+
+
 def _baseline_error(exc: BaselineError):
     return error(
         code="BASELINE_CORRUPT",
@@ -178,7 +193,22 @@ def _save_baseline(addon_name: str, data: Dict[str, Any]):
 def _record_baseline_sync(
     addon: str, version: str, memory_kb: float, cpu_ms: float
 ) -> tuple[str, int]:
-    """Load, append, trim, and atomically save an addon baseline off the event loop."""
+    """Load, append, trim, and atomically save an addon baseline off the event loop.
+
+    Atomic replacement keeps readers from seeing a partial file, but two writers
+    could still both load the same history and the later save would drop the
+    other's measurement. The sibling lock serializes the whole read/modify/write
+    across threads and processes; readers need no lock.
+    """
+    path = _get_baseline_path(addon)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with FileLock(path.with_name(path.name + ".lock"), timeout=_LOCK_TIMEOUT):
+        return _append_measurement(addon, version, memory_kb, cpu_ms)
+
+
+def _append_measurement(
+    addon: str, version: str, memory_kb: float, cpu_ms: float
+) -> tuple[str, int]:
     baseline = _load_baseline(addon)
 
     measurement = {
@@ -235,6 +265,8 @@ async def _perf_baseline(
         )
     except BaselineError as exc:
         return _baseline_error(exc)
+    except Timeout:
+        return _baseline_busy_error(input.addon)
 
     return success(
         data=PerfBaselineOutput(

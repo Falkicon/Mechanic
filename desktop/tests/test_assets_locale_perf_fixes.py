@@ -377,6 +377,56 @@ async def test_baseline_write_is_atomic_and_leaves_no_temp_files(perf_dir):
     await record("1.0", 1, 1)
     await record("1.1", 2, 2)
 
-    assert sorted(p.name for p in perf_dir.iterdir()) == ["Demo_baseline.json"]
+    # The writer lock may persist (POSIX keeps it); no temporary file may.
+    files = sorted(p.name for p in perf_dir.iterdir() if p.suffix != ".lock")
+    assert files == ["Demo_baseline.json"]
     data = json.loads((perf_dir / "Demo_baseline.json").read_text(encoding="utf-8"))
     assert [m["version"] for m in data["history"]] == ["1.0", "1.1"]
+
+
+def test_concurrent_baseline_writers_do_not_lose_measurements(perf_dir, monkeypatch):
+    import threading
+    import time
+
+    from mechanic.commands import perf
+
+    real_load = perf._load_baseline
+
+    def slow_load(addon):
+        data = real_load(addon)
+        time.sleep(0.05)  # widen the read/modify/write window
+        return data
+
+    monkeypatch.setattr(perf, "_load_baseline", slow_load)
+    writers = [
+        threading.Thread(
+            target=perf._record_baseline_sync, args=("Demo", f"1.{i}", i, i)
+        )
+        for i in range(8)
+    ]
+    for thread in writers:
+        thread.start()
+    for thread in writers:
+        thread.join()
+
+    data = json.loads((perf_dir / "Demo_baseline.json").read_text(encoding="utf-8"))
+    assert sorted(m["version"] for m in data["history"]) == [f"1.{i}" for i in range(8)]
+
+
+@pytest.mark.asyncio
+async def test_baseline_reports_busy_when_another_writer_holds_the_lock(
+    perf_dir, monkeypatch
+):
+    from filelock import FileLock
+
+    from mechanic.commands import perf
+
+    monkeypatch.setattr(perf, "_LOCK_TIMEOUT", 0.05)
+    perf_dir.mkdir(parents=True)
+    with FileLock(perf_dir / "Demo_baseline.json.lock"):
+        busy = await record("1.0", 1, 1)
+    assert busy.error.code == "BASELINE_BUSY" and busy.error.retryable is True
+    assert not (perf_dir / "Demo_baseline.json").exists()
+
+    recorded = await record("1.0", 1, 1)
+    assert recorded.success and recorded.data.history_count == 1
