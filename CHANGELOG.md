@@ -20,6 +20,7 @@ The desktop package is versioned separately from the addons (`mechanic-desktop`,
 ### Fixed
 - Concurrent Lua and API queue writers now lock the shared file during updates and replace it atomically. Failed reads and writes return `QUEUE_WRITE_ERROR`.
 - Match Windows build-tool architecture to bundled Lua and safely probe executable paths containing apostrophes.
+- `setup_dev_env.bat` finds Visual Studio through vswhere and any edition under both Program Files roots, including default VS 2022 installs. It stops with an error when `lua5.1.lib` does not match the bundled `lua.exe` architecture or when a LuaRocks step fails, and runs LuaRocks with `call` so `.bat` launchers return.
 - Preserve existing event subscriptions when the addon template's deferred AceEvent implementation upgrades an older library.
 - The README and `config.json.example` listed the default flavors without `_classic_beta_`, which the code includes.
 
