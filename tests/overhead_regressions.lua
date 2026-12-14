@@ -15,6 +15,10 @@ LibStub = function(name)
     if name == "AceLocale-3.0" then return {GetLocale = function() return locale end} end
     if name == "MechanicLib-1.0" then return mechanicLib end
 end
+local function noop() end
+CreateFrame = function()
+    return { RegisterEvent = noop, UnregisterEvent = noop, SetScript = noop }
+end
 C_AddOns = {GetAddOnMetadata = function() return "test" end}
 local pending = {}
 local timers = 0
@@ -29,6 +33,8 @@ string.trim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 debugprofilestop = function() return 5 end
 UnitName = function() return "Player" end
 GetRealmName = function() return "Realm" end
+local bootstrapNS = {}
+assert(loadfile("!Mechanic/Bootstrap.lua"))("!Mechanic", bootstrapNS)
 local ns = {
     Utils = {FormatMemory = function(_, kb) return string.format("%.1f KB", kb) end},
     APIDefinitions = {KnownAPI = {}},
@@ -172,6 +178,144 @@ addon:ExecuteLuaEvalQueue({{label = "stmt", code = "CORE_STMT_COUNT = CORE_STMT_
 assert(CORE_STMT_COUNT == 1, "duplicate Lua queueId must not re-run")
 CORE_STMT_COUNT = nil
 issecretvalue = nil
+
+-- Shared offline queue round-trip contract through Mechanic/Queues.lua.
+do
+    local runRoundTrip = assert(loadfile("tests/fixtures/queue_roundtrip_contract.lua"))()
+    local prevUnitName, prevGetRealmName = UnitName, GetRealmName
+    runRoundTrip("Queues.lua", {
+        run = function(opts)
+            if opts.resetDB then
+                addon.db.profile = {}
+            end
+            profile = opts.profile or "Default"
+            UnitName = function() return opts.character end
+            GetRealmName = function() return opts.character and (opts.realm or "Realm") or nil end
+            MECHANIC_LUA_QUEUE = opts.queue
+            MECHANIC_LUA_QUEUE_ID = opts.queueId
+            if opts.useDiagnosticTarget then
+                MECHANIC_LUA_TARGET = nil
+                MECHANIC_DIAGNOSTIC_TARGET = opts.target
+            else
+                MECHANIC_LUA_TARGET = opts.target
+                MECHANIC_DIAGNOSTIC_TARGET = nil
+            end
+            pending = {}
+            addon:ProcessLuaEvalQueue()
+            for _, callback in ipairs(pending) do
+                callback()
+            end
+            return addon.db.profile
+        end,
+        markProcessed = function(_, queueId, timestamp)
+            addon:MarkQueueProcessed(queueId, timestamp)
+        end,
+    })
+    UnitName, GetRealmName = prevUnitName, prevGetRealmName
+    MECHANIC_DIAGNOSTIC_TARGET = nil
+    MECHANIC_LUA_TARGET = nil
+    MECHANIC_LUA_QUEUE = nil
+    MECHANIC_LUA_QUEUE_ID = nil
+    pending = {}
+end
+
+-- Delayed recheck must also skip a queue marked processed while the timer was pending.
+do
+    local delayedExec = 0
+    addon.API = {ExecuteAPITest = function() delayedExec = delayedExec + 1; return {success = true} end}
+    addon.db.profile = {}
+    profile = "Chosen"
+    UnitName = function() return "Player" end
+    GetRealmName = function() return "Realm" end
+    MECHANIC_DIAGNOSTIC_TARGET = {character = "Player - Realm", profile = "Chosen"}
+    MECHANIC_API_QUEUE = {{api = "KnownAPI"}}
+    MECHANIC_API_QUEUE_ID = "api-delayed-recheck"
+    MECHANIC_LUA_QUEUE = {{label = "delayed", code = "1 + 1"}}
+    MECHANIC_LUA_QUEUE_ID = "lua-delayed-recheck"
+    pending = {}
+    addon:ProcessAPITestQueue()
+    addon:ProcessLuaEvalQueue()
+    assert(#pending == 2, "both queues must schedule delayed execution")
+    addon:MarkQueueProcessed("api-delayed-recheck", date())
+    addon:MarkQueueProcessed("lua-delayed-recheck", date())
+    pending[1](); pending[2]()
+    assert(delayedExec == 0 and addon.db.profile.luaEvalResults == nil,
+        "delayed recheck must skip queues marked processed before timer fires")
+    MECHANIC_DIAGNOSTIC_TARGET = nil
+    pending = {}
+end
+
+-- Standalone fallback: OnInitialize runs ProcessLuaEvalQueue only when BootstrapMechanic is absent.
+do
+    local savedLibStub = LibStub
+    local savedBootstrapNS = _G.MechanicNS
+    local initDB
+    LibStub = function(name)
+        if name == "AceAddon-3.0" then return {NewAddon = function() return addon end} end
+        if name == "AceLocale-3.0" then return {GetLocale = function() return locale end} end
+        if name == "MechanicLib-1.0" then return mechanicLib end
+        if name == "AceDB-3.0" then
+            return {
+                New = function()
+                    initDB = {profile = {}, GetCurrentProfile = function() return "Default" end}
+                    return initDB
+                end,
+            }
+        end
+    end
+    local prevRegChat = addon.RegisterChatCommand
+    addon.RegisterChatCommand = noop
+
+    -- Standalone: _G.Mechanic is nil, shared helpers exist on _G.MechanicNS.
+    _G.Mechanic = nil
+    _G.MechanicNS = savedBootstrapNS
+    assert(loadfile("Mechanic/Core.lua"))("Mechanic", ns)
+    assert(loadfile("Mechanic/Queues.lua"))("Mechanic", ns)
+    addon.SetupDataBroker = noop
+    MECHANIC_LUA_QUEUE = {{label = "standalone", code = "6 * 7"}}
+    MECHANIC_LUA_QUEUE_ID = "lua-standalone-init"
+    MECHANIC_LUA_TARGET = {character = "Player - Realm", profile = "Default"}
+    pending = {}
+    addon:OnInitialize()
+    assert(#pending == 1 and MECHANIC_LUA_QUEUE == nil, "standalone OnInitialize must schedule fallback Lua queue")
+    pending[1]()
+    assert(initDB.profile.luaEvalResults and initDB.profile.luaEvalResults.results[1].result == "42",
+        "standalone fallback must evaluate through shared bootstrap executor")
+
+    -- Normal load: BootstrapMechanic present, so OnInitialize must NOT steal Bootstrap's Lua queue.
+    local bootNotified = false
+    _G.Mechanic = {isBootstrap = true, OnMainAddonLoaded = function() bootNotified = true end}
+    _G.MechanicNS = savedBootstrapNS
+    assert(loadfile("Mechanic/Core.lua"))("Mechanic", ns)
+    assert(loadfile("Mechanic/Queues.lua"))("Mechanic", ns)
+    addon.SetupDataBroker = noop
+    MECHANIC_LUA_QUEUE = {{label = "early", code = "1 + 1"}}
+    MECHANIC_LUA_QUEUE_ID = "lua-bootstrap-owned"
+    MECHANIC_LUA_TARGET = {character = "Player - Realm", profile = "Default"}
+    pending = {}
+    addon:OnInitialize()
+    assert(bootNotified, "OnInitialize must notify bootstrap")
+    assert(#pending == 0 and MECHANIC_LUA_QUEUE ~= nil,
+        "main addon OnInitialize must leave Lua queue for bootstrap PLAYER_LOGIN")
+    MECHANIC_LUA_QUEUE, MECHANIC_LUA_QUEUE_ID, MECHANIC_LUA_TARGET = nil, nil, nil
+
+    -- Missing bootstrap namespace: fail closed on targeted checks and exit cleanly without throwing.
+    _G.MechanicNS = nil
+    assert(not addon:DiagnosticTargetMatches({character = "Player - Realm"}),
+        "missing bootstrap namespace must fail closed for targeted requests")
+    assert(not addon:DiagnosticTargetMatches(false),
+        "missing bootstrap namespace must fail closed for malformed targets")
+    assert(addon:DiagnosticTargetMatches(nil),
+        "missing bootstrap namespace allows untargeted nil check")
+    initDB.profile.luaEvalResults = nil
+    addon:ExecuteLuaEvalQueue({{label = "no_boot", code = "1 + 1"}}, nil, "lua-no-boot")
+    assert(initDB.profile.luaEvalResults == nil,
+        "ExecuteLuaEvalQueue must exit cleanly when bootstrap helpers are absent")
+
+    addon.RegisterChatCommand = prevRegChat
+    _G.MechanicNS = savedBootstrapNS
+    LibStub = savedLibStub
+end
 
 -- The deferred API queue moves from the bootstrap namespace to the main addon exactly once.
 local deferred = {{api = "KnownAPI"}}
