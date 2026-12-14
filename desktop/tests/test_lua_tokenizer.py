@@ -52,7 +52,7 @@ class TestTokenizer:
 
     def test_line_and_column_tracking(self):
         tokens, _ = tokenize("local x\n  local y")
-        second = [t for t in tokens if t.value == "y"][0]
+        second = next(t for t in tokens if t.value == "y")
         assert (second.line, second.col) == (2, 9)
 
     def test_strip_comments_keeps_lines_and_strings(self):

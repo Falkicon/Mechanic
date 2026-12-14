@@ -7,4 +7,4 @@ __version__ = "0.5.0"
 
 from .config import get_config, find_addon_path, MechanicConfig
 
-__all__ = ["get_config", "find_addon_path", "MechanicConfig", "__version__"]
+__all__ = ["MechanicConfig", "__version__", "find_addon_path", "get_config"]
