@@ -15,7 +15,7 @@ import asyncio
 import re
 import threading
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -45,8 +45,8 @@ from ..targets import (
 
 class APISearchInput(BaseModel):
     query: str = Field(..., description="Search pattern (supports * wildcards)")
-    category: Optional[str] = Field(None, description="Filter by category")
-    namespace: Optional[str] = Field(None, description="Filter by namespace")
+    category: str | None = Field(None, description="Filter by category")
+    namespace: str | None = Field(None, description="Filter by namespace")
     limit: int = Field(20, ge=1, description="Max results to return")
 
 
@@ -66,10 +66,8 @@ class APIInfoResult(BaseModel):
 
 
 class APIListInput(BaseModel):
-    namespace: Optional[str] = Field(
-        None, description="Namespace to list (e.g., C_Spell)"
-    )
-    category: Optional[str] = Field(None, description="Category to list")
+    namespace: str | None = Field(None, description="Namespace to list (e.g., C_Spell)")
+    category: str | None = Field(None, description="Category to list")
     limit: int = Field(50, ge=1, description="Max results")
 
 
@@ -80,17 +78,17 @@ class APIListResult(BaseModel):
 
 
 class APIQueueInput(BaseModel):
-    target: Optional[DiagnosticTarget] = None
+    target: DiagnosticTarget | None = None
     apis: List[str] = Field(..., description="List of API names to queue for testing")
-    params: Optional[Dict[str, Dict[str, Any]]] = Field(
+    params: Dict[str, Dict[str, Any]] | None = Field(
         None,
         description="Optional parameters per API: {'C_Spell.GetSpellInfo': {'spellID': 8690}}",
     )
 
 
 class APIQueueResult(BaseModel):
-    target: Optional[SelectedTarget] = None
-    queue_id: Optional[str] = None
+    target: SelectedTarget | None = None
+    queue_id: str | None = None
     queued: List[str]
     queue_file: str
     message: str
@@ -109,7 +107,7 @@ class APIStatsResult(BaseModel):
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def get_apidefs_path() -> Optional[Path]:
+def get_apidefs_path() -> Path | None:
     """Find the repository's Mechanic/UI/APIDefs folder (the one the TOC loads)."""
     path = get_apidefs_dir()
     return path if path is not None and path.is_dir() else None
@@ -223,16 +221,16 @@ def format_signature(api: Dict[str, Any]) -> str:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def find_addon_path() -> Optional[Path]:
+def find_addon_path() -> Path | None:
     return _shared_find_addon_path()
 
 
 def write_queue_file(
     queue: List[str],
-    params: Optional[Dict[str, Dict[str, Any]]] = None,
-    target: Optional[SelectedTarget] = None,
-    queue_id: Optional[str] = None,
-) -> Optional[Path]:
+    params: Dict[str, Dict[str, Any]] | None = None,
+    target: SelectedTarget | None = None,
+    queue_id: str | None = None,
+) -> Path | None:
     """
     Write the API test queue to MechanicQueue.lua, preserving any pending Lua queue.
 
