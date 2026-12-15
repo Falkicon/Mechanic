@@ -56,7 +56,7 @@ APIDefs["C_Club.AssignMemberRole"] = {
     category = "social",
     subcategory = "c_club",
     funcPath = "C_Club.AssignMemberRole",
-    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "number", default = nil }, { name = "roleId", type = "ClubRoleIdentifier", default = nil } },
+    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "ClubMemberOpaqueId", default = nil }, { name = "roleId", type = "ClubRoleIdentifier", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -315,7 +315,7 @@ APIDefs["C_Club.GetAssignableRoles"] = {
     category = "social",
     subcategory = "c_club",
     funcPath = "C_Club.GetAssignableRoles",
-    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "number", default = nil } },
+    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "ClubMemberOpaqueId", default = nil } },
     returns = { { name = "assignableRoles", type = "table", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -347,13 +347,13 @@ APIDefs["C_Club.GetClubCapacity"] = {
 APIDefs["C_Club.GetClubInfo"] = {
     key = "C_Club.GetClubInfo",
     name = "GetClubInfo",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_club",
     funcPath = "C_Club.GetClubInfo",
     params = { { name = "clubId", type = "ClubId", default = nil } },
     returns = { { name = "info", type = "ClubInfo", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Club.GetClubLimits"] = {
@@ -371,13 +371,13 @@ APIDefs["C_Club.GetClubLimits"] = {
 APIDefs["C_Club.GetClubMembers"] = {
     key = "C_Club.GetClubMembers",
     name = "GetClubMembers",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_club",
     funcPath = "C_Club.GetClubMembers",
     params = { { name = "clubId", type = "ClubId", default = nil }, { name = "streamId", type = "ClubStreamId", default = nil } },
     returns = { { name = "members", type = "table", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Club.GetClubPrivileges"] = {
@@ -430,12 +430,13 @@ APIDefs["C_Club.GetGuildClubId"] = {
 APIDefs["C_Club.GetInfoFromLastCommunityChatLine"] = {
     key = "C_Club.GetInfoFromLastCommunityChatLine",
     name = "GetInfoFromLastCommunityChatLine",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_club",
     funcPath = "C_Club.GetInfoFromLastCommunityChatLine",
     params = {  },
     returns = { { name = "messageInfo", type = "ClubMessageInfo", canBeSecret = false }, { name = "clubId", type = "ClubId", canBeSecret = false }, { name = "streamId", type = "ClubStreamId", canBeSecret = false }, { name = "clubType", type = "ClubType", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown",
 }
 
 APIDefs["C_Club.GetInvitationCandidates"] = {
@@ -500,13 +501,13 @@ APIDefs["C_Club.GetLastTicketResponse"] = {
 APIDefs["C_Club.GetMemberInfo"] = {
     key = "C_Club.GetMemberInfo",
     name = "GetMemberInfo",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_club",
     funcPath = "C_Club.GetMemberInfo",
-    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "number", default = nil } },
+    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "ClubMemberOpaqueId", default = nil } },
     returns = { { name = "info", type = "ClubMemberInfo", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Club.GetMemberInfoForSelf"] = {
@@ -524,61 +525,61 @@ APIDefs["C_Club.GetMemberInfoForSelf"] = {
 APIDefs["C_Club.GetMessageInfo"] = {
     key = "C_Club.GetMessageInfo",
     name = "GetMessageInfo",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_club",
     funcPath = "C_Club.GetMessageInfo",
     params = { { name = "clubId", type = "ClubId", default = nil }, { name = "streamId", type = "ClubStreamId", default = nil }, { name = "messageId", type = "ClubMessageIdentifier", default = nil } },
     returns = { { name = "message", type = "ClubMessageInfo", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Club.GetMessageRanges"] = {
     key = "C_Club.GetMessageRanges",
     name = "GetMessageRanges",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_club",
     funcPath = "C_Club.GetMessageRanges",
     params = { { name = "clubId", type = "ClubId", default = nil }, { name = "streamId", type = "ClubStreamId", default = nil } },
     returns = { { name = "ranges", type = "table", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Club.GetMessagesBefore"] = {
     key = "C_Club.GetMessagesBefore",
     name = "GetMessagesBefore",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_club",
     funcPath = "C_Club.GetMessagesBefore",
     params = { { name = "clubId", type = "ClubId", default = nil }, { name = "streamId", type = "ClubStreamId", default = nil }, { name = "newest", type = "ClubMessageIdentifier", default = nil }, { name = "count", type = "number", default = nil } },
     returns = { { name = "messages", type = "table", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Club.GetMessagesInRange"] = {
     key = "C_Club.GetMessagesInRange",
     name = "GetMessagesInRange",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_club",
     funcPath = "C_Club.GetMessagesInRange",
     params = { { name = "clubId", type = "ClubId", default = nil }, { name = "streamId", type = "ClubStreamId", default = nil }, { name = "oldest", type = "ClubMessageIdentifier", default = nil }, { name = "newest", type = "ClubMessageIdentifier", default = nil } },
     returns = { { name = "messages", type = "table", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Club.GetStreamInfo"] = {
     key = "C_Club.GetStreamInfo",
     name = "GetStreamInfo",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_club",
     funcPath = "C_Club.GetStreamInfo",
     params = { { name = "clubId", type = "ClubId", default = nil }, { name = "streamId", type = "ClubStreamId", default = nil } },
     returns = { { name = "streamInfo", type = "ClubStreamInfo", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Club.GetStreamViewMarker"] = {
@@ -596,24 +597,25 @@ APIDefs["C_Club.GetStreamViewMarker"] = {
 APIDefs["C_Club.GetStreams"] = {
     key = "C_Club.GetStreams",
     name = "GetStreams",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_club",
     funcPath = "C_Club.GetStreams",
     params = { { name = "clubId", type = "ClubId", default = nil } },
     returns = { { name = "streams", type = "table", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Club.GetSubscribedClubs"] = {
     key = "C_Club.GetSubscribedClubs",
     name = "GetSubscribedClubs",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_club",
     funcPath = "C_Club.GetSubscribedClubs",
     params = {  },
     returns = { { name = "clubs", type = "table", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown",
 }
 
 APIDefs["C_Club.GetTickets"] = {
@@ -643,13 +645,13 @@ APIDefs["C_Club.IsAccountMuted"] = {
 APIDefs["C_Club.IsBeginningOfStream"] = {
     key = "C_Club.IsBeginningOfStream",
     name = "IsBeginningOfStream",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_club",
     funcPath = "C_Club.IsBeginningOfStream",
     params = { { name = "clubId", type = "ClubId", default = nil }, { name = "streamId", type = "ClubStreamId", default = nil }, { name = "messageId", type = "ClubMessageIdentifier", default = nil } },
     returns = { { name = "isBeginningOfStream", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Club.IsEnabled"] = {
@@ -692,7 +694,7 @@ APIDefs["C_Club.KickMember"] = {
     category = "social",
     subcategory = "c_club",
     funcPath = "C_Club.KickMember",
-    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "number", default = nil } },
+    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "ClubMemberOpaqueId", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -737,13 +739,13 @@ APIDefs["C_Club.RequestInvitationsForClub"] = {
 APIDefs["C_Club.RequestMoreMessagesBefore"] = {
     key = "C_Club.RequestMoreMessagesBefore",
     name = "RequestMoreMessagesBefore",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_club",
     funcPath = "C_Club.RequestMoreMessagesBefore",
     params = { { name = "clubId", type = "ClubId", default = nil }, { name = "streamId", type = "ClubStreamId", default = nil }, { name = "messageId", type = "ClubMessageIdentifier", default = nil }, { name = "count", type = "number", default = nil } },
     returns = { { name = "alreadyHasMessages", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Club.RequestTicket"] = {
@@ -776,7 +778,7 @@ APIDefs["C_Club.RevokeInvitation"] = {
     category = "social",
     subcategory = "c_club",
     funcPath = "C_Club.RevokeInvitation",
-    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "number", default = nil } },
+    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "ClubMemberOpaqueId", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -788,7 +790,7 @@ APIDefs["C_Club.SendBattleTagFriendRequest"] = {
     category = "social",
     subcategory = "c_club",
     funcPath = "C_Club.SendBattleTagFriendRequest",
-    params = { { name = "guildClubId", type = "ClubId", default = nil }, { name = "memberId", type = "number", default = nil } },
+    params = { { name = "guildClubId", type = "ClubId", default = nil }, { name = "memberId", type = "ClubMemberOpaqueId", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -812,7 +814,7 @@ APIDefs["C_Club.SendInvitation"] = {
     category = "social",
     subcategory = "c_club",
     funcPath = "C_Club.SendInvitation",
-    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "number", default = nil } },
+    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "ClubMemberOpaqueId", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -825,6 +827,18 @@ APIDefs["C_Club.SendMessage"] = {
     subcategory = "c_club",
     funcPath = "C_Club.SendMessage",
     params = { { name = "clubId", type = "ClubId", default = nil }, { name = "streamId", type = "ClubStreamId", default = nil }, { name = "message", type = "string", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_Club.SendTitleFriendRequest"] = {
+    key = "C_Club.SendTitleFriendRequest",
+    name = "SendTitleFriendRequest",
+    category = "social",
+    subcategory = "c_club",
+    funcPath = "C_Club.SendTitleFriendRequest",
+    params = { { name = "guildClubId", type = "ClubId", default = nil }, { name = "memberId", type = "ClubMemberOpaqueId", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -860,7 +874,7 @@ APIDefs["C_Club.SetClubMemberNote"] = {
     category = "social",
     subcategory = "c_club",
     funcPath = "C_Club.SetClubMemberNote",
-    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "number", default = nil }, { name = "note", type = "string", default = nil } },
+    params = { { name = "clubId", type = "ClubId", default = nil }, { name = "memberId", type = "ClubMemberOpaqueId", default = nil }, { name = "note", type = "string", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",

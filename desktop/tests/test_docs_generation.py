@@ -3,10 +3,14 @@
 import json
 import shlex
 
-from mechanic.cli import main
-from mechanic.commands.docs import build_command_example, generate_markdown
-from mechanic.commands.docs import get_param_fields
 from pydantic import BaseModel, Field
+
+from mechanic.cli import main
+from mechanic.commands.docs import (
+    build_command_example,
+    generate_markdown,
+    get_param_fields,
+)
 
 
 def test_schema_types_and_table_cells_preserve_nested_optional_inputs():

@@ -37,30 +37,6 @@ APIDefs["C_DyeColor.GetDyeColorCategoryInfo"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
-APIDefs["C_DyeColor.GetDyeColorForItem"] = {
-    key = "C_DyeColor.GetDyeColorForItem",
-    name = "GetDyeColorForItem",
-    category = "general",
-    subcategory = "c_dyecolor",
-    funcPath = "C_DyeColor.GetDyeColorForItem",
-    params = { { name = "itemLinkOrID", type = "ItemInfo", default = nil } },
-    returns = { { name = "dyeColorID", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
-}
-
-APIDefs["C_DyeColor.GetDyeColorForItemLocation"] = {
-    key = "C_DyeColor.GetDyeColorForItemLocation",
-    name = "GetDyeColorForItemLocation",
-    category = "general",
-    subcategory = "c_dyecolor",
-    funcPath = "C_DyeColor.GetDyeColorForItemLocation",
-    params = { { name = "itemLocation", type = "ItemLocation", default = nil } },
-    returns = { { name = "dyeColorID", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
-}
-
 APIDefs["C_DyeColor.GetDyeColorInfo"] = {
     key = "C_DyeColor.GetDyeColorInfo",
     name = "GetDyeColorInfo",
@@ -69,6 +45,30 @@ APIDefs["C_DyeColor.GetDyeColorInfo"] = {
     funcPath = "C_DyeColor.GetDyeColorInfo",
     params = { { name = "dyeColorID", type = "number", default = nil } },
     returns = { { name = "dyeColorInfo", type = "DyeColorDisplayInfo", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_DyeColor.GetDyeColorsForItem"] = {
+    key = "C_DyeColor.GetDyeColorsForItem",
+    name = "GetDyeColorsForItem",
+    category = "general",
+    subcategory = "c_dyecolor",
+    funcPath = "C_DyeColor.GetDyeColorsForItem",
+    params = { { name = "itemLinkOrID", type = "ItemInfo", default = nil } },
+    returns = { { name = "dyeColorIDs", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_DyeColor.GetDyeColorsForItemLocation"] = {
+    key = "C_DyeColor.GetDyeColorsForItemLocation",
+    name = "GetDyeColorsForItemLocation",
+    category = "general",
+    subcategory = "c_dyecolor",
+    funcPath = "C_DyeColor.GetDyeColorsForItemLocation",
+    params = { { name = "itemLocation", type = "ItemLocation", default = nil } },
+    returns = { { name = "dyeColorIDs", type = "table", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

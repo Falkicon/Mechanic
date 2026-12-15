@@ -292,6 +292,54 @@ APIDefs["C_ClassTalents.SetUsesSharedActionBars"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_ClassTalents.SwitchToLoadoutByIndex"] = {
+    key = "C_ClassTalents.SwitchToLoadoutByIndex",
+    name = "SwitchToLoadoutByIndex",
+    category = "spell",
+    subcategory = "c_classtalents",
+    funcPath = "C_ClassTalents.SwitchToLoadoutByIndex",
+    params = { { name = "loadoutIndex", type = "number", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_ClassTalents.SwitchToLoadoutByName"] = {
+    key = "C_ClassTalents.SwitchToLoadoutByName",
+    name = "SwitchToLoadoutByName",
+    category = "spell",
+    subcategory = "c_classtalents",
+    funcPath = "C_ClassTalents.SwitchToLoadoutByName",
+    params = { { name = "loadoutName", type = "cstring", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_ClassTalents.SwitchToSpecializationByIndex"] = {
+    key = "C_ClassTalents.SwitchToSpecializationByIndex",
+    name = "SwitchToSpecializationByIndex",
+    category = "spell",
+    subcategory = "c_classtalents",
+    funcPath = "C_ClassTalents.SwitchToSpecializationByIndex",
+    params = { { name = "specIndex", type = "number", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_ClassTalents.SwitchToSpecializationByName"] = {
+    key = "C_ClassTalents.SwitchToSpecializationByName",
+    name = "SwitchToSpecializationByName",
+    category = "spell",
+    subcategory = "c_classtalents",
+    funcPath = "C_ClassTalents.SwitchToSpecializationByName",
+    params = { { name = "specName", type = "cstring", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_ClassTalents.UpdateLastSelectedSavedConfigID"] = {
     key = "C_ClassTalents.UpdateLastSelectedSavedConfigID",
     name = "UpdateLastSelectedSavedConfigID",

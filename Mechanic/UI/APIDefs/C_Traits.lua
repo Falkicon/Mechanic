@@ -217,6 +217,30 @@ APIDefs["C_Traits.GetEntryInfo"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_Traits.GetGroupCurrencyInfo"] = {
+    key = "C_Traits.GetGroupCurrencyInfo",
+    name = "GetGroupCurrencyInfo",
+    category = "general",
+    subcategory = "c_traits",
+    funcPath = "C_Traits.GetGroupCurrencyInfo",
+    params = { { name = "configID", type = "number", default = nil }, { name = "groupIDs", type = "table", default = nil } },
+    returns = { { name = "groupCurrencyInfos", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_Traits.GetGroupDisplayInfoByTreeID"] = {
+    key = "C_Traits.GetGroupDisplayInfoByTreeID",
+    name = "GetGroupDisplayInfoByTreeID",
+    category = "general",
+    subcategory = "c_traits",
+    funcPath = "C_Traits.GetGroupDisplayInfoByTreeID",
+    params = { { name = "treeID", type = "number", default = nil } },
+    returns = { { name = "displayInfos", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_Traits.GetIncreasedTraitData"] = {
     key = "C_Traits.GetIncreasedTraitData",
     name = "GetIncreasedTraitData",
@@ -238,6 +262,18 @@ APIDefs["C_Traits.GetLoadoutSerializationVersion"] = {
     params = {  },
     returns = { { name = "serializationVersion", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
+}
+
+APIDefs["C_Traits.GetMaxAvailableTraitCurrency"] = {
+    key = "C_Traits.GetMaxAvailableTraitCurrency",
+    name = "GetMaxAvailableTraitCurrency",
+    category = "general",
+    subcategory = "c_traits",
+    funcPath = "C_Traits.GetMaxAvailableTraitCurrency",
+    params = { { name = "traitCurrencyID", type = "number", default = nil }, { name = "limitBySourcedMax", type = "bool", default = nil } },
+    returns = { { name = "maxAvailable", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Traits.GetNodeCost"] = {
@@ -308,6 +344,18 @@ APIDefs["C_Traits.GetSystemIDByTreeID"] = {
     funcPath = "C_Traits.GetSystemIDByTreeID",
     params = { { name = "treeID", type = "number", default = nil } },
     returns = { { name = "systemID", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_Traits.GetTraitCurrencyForAchievement"] = {
+    key = "C_Traits.GetTraitCurrencyForAchievement",
+    name = "GetTraitCurrencyForAchievement",
+    category = "general",
+    subcategory = "c_traits",
+    funcPath = "C_Traits.GetTraitCurrencyForAchievement",
+    params = { { name = "traitCurrencyID", type = "number", default = nil }, { name = "achievementID", type = "number", default = nil } },
+    returns = { { name = "amount", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

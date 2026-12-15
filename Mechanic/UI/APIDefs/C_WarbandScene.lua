@@ -72,3 +72,14 @@ APIDefs["C_WarbandScene.SetFavorite"] = {
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
+
+APIDefs["C_WarbandScene.WarbandScenesAvailable"] = {
+    key = "C_WarbandScene.WarbandScenesAvailable",
+    name = "WarbandScenesAvailable",
+    category = "general",
+    subcategory = "c_warbandscene",
+    funcPath = "C_WarbandScene.WarbandScenesAvailable",
+    params = {  },
+    returns = { { name = "areWarbandScenesAvailable", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}

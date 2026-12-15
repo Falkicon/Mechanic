@@ -11,7 +11,7 @@ TOC versions are not bumped yet (`!Mechanic` 1.4.6, `Mechanic` 1.3.7); these ent
 ### Added
 - API tab "Run Namespace" asks for confirmation first, then runs only the namespace's read-only APIs (`Get*`, `Is*`, `Has*`, `Unit*` and similar), in time-sliced steps so the client does not freeze.
 - Performance tab column headers sort when clicked.
-- API definitions were regenerated from Blizzard's 12.0.1.64914 documentation: 4,521 APIs (previously 5,133). Entries that were widget methods mis-keyed as global APIs and events mis-read as APIs are gone. Only APIs marked `SecretArguments=NotAllowed` are classed as restricted; `AllowedWhenUntainted` APIs are normal.
+- API definitions were regenerated from Blizzard's Retail 12.1.7.71423 documentation (`Gethe/wow-ui-source` `live` @ `ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32`): 5,140 APIs across 260 namespaces (+660 added, -41 removed, 292 modified vs. the 12.0.1.64914 baseline of 4,521 APIs across 225 namespaces; previously 5,133 before the pipeline cleanup). Entries that were widget methods mis-keyed as global APIs and events mis-read as APIs remain excluded; only APIs marked `SecretArguments=NotAllowed` are classed as restricted (`AllowedWhenUntainted` APIs are normal).
 
 ### Changed
 - Queue handling and API test reports now load from separate modules.

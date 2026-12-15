@@ -2,6 +2,17 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_SocialRestrictions.AcknowledgeAgeVerificationRestriction"] = {
+    key = "C_SocialRestrictions.AcknowledgeAgeVerificationRestriction",
+    name = "AcknowledgeAgeVerificationRestriction",
+    category = "general",
+    subcategory = "c_socialrestrictions",
+    funcPath = "C_SocialRestrictions.AcknowledgeAgeVerificationRestriction",
+    params = {  },
+    returns = {  },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_SocialRestrictions.AcknowledgeRegionalChatDisabled"] = {
     key = "C_SocialRestrictions.AcknowledgeRegionalChatDisabled",
     name = "AcknowledgeRegionalChatDisabled",
@@ -35,12 +46,45 @@ APIDefs["C_SocialRestrictions.CanSendChat"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_SocialRestrictions.IsAgeVerificationRestricted"] = {
+    key = "C_SocialRestrictions.IsAgeVerificationRestricted",
+    name = "IsAgeVerificationRestricted",
+    category = "general",
+    subcategory = "c_socialrestrictions",
+    funcPath = "C_SocialRestrictions.IsAgeVerificationRestricted",
+    params = {  },
+    returns = { { name = "restricted", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_SocialRestrictions.IsAgeVerificationRestrictedMinor"] = {
+    key = "C_SocialRestrictions.IsAgeVerificationRestrictedMinor",
+    name = "IsAgeVerificationRestrictedMinor",
+    category = "general",
+    subcategory = "c_socialrestrictions",
+    funcPath = "C_SocialRestrictions.IsAgeVerificationRestrictedMinor",
+    params = {  },
+    returns = { { name = "isMinor", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_SocialRestrictions.IsChatDisabled"] = {
     key = "C_SocialRestrictions.IsChatDisabled",
     name = "IsChatDisabled",
     category = "general",
     subcategory = "c_socialrestrictions",
     funcPath = "C_SocialRestrictions.IsChatDisabled",
+    params = {  },
+    returns = { { name = "disabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_SocialRestrictions.IsFriendsDisabled"] = {
+    key = "C_SocialRestrictions.IsFriendsDisabled",
+    name = "IsFriendsDisabled",
+    category = "general",
+    subcategory = "c_socialrestrictions",
+    funcPath = "C_SocialRestrictions.IsFriendsDisabled",
     params = {  },
     returns = { { name = "disabled", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",

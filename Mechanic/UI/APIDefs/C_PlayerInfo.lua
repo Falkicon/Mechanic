@@ -290,6 +290,18 @@ APIDefs["C_PlayerInfo.IsDisplayRaceNative"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_PlayerInfo.IsExpansionLandingPageUnlockedForPlayer"] = {
+    key = "C_PlayerInfo.IsExpansionLandingPageUnlockedForPlayer",
+    name = "IsExpansionLandingPageUnlockedForPlayer",
+    category = "unit",
+    subcategory = "c_playerinfo",
+    funcPath = "C_PlayerInfo.IsExpansionLandingPageUnlockedForPlayer",
+    params = { { name = "expansionID", type = "number", default = nil } },
+    returns = { { name = "isUnlocked", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_PlayerInfo.IsMirrorImage"] = {
     key = "C_PlayerInfo.IsMirrorImage",
     name = "IsMirrorImage",
@@ -419,6 +431,17 @@ APIDefs["C_PlayerInfo.IsTutorialsTabAvailable"] = {
     funcPath = "C_PlayerInfo.IsTutorialsTabAvailable",
     params = {  },
     returns = { { name = "isAvailable", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_PlayerInfo.ShouldDisplaySurname"] = {
+    key = "C_PlayerInfo.ShouldDisplaySurname",
+    name = "ShouldDisplaySurname",
+    category = "unit",
+    subcategory = "c_playerinfo",
+    funcPath = "C_PlayerInfo.ShouldDisplaySurname",
+    params = {  },
+    returns = { { name = "display", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 

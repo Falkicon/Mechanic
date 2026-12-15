@@ -219,7 +219,7 @@ APIDefs["C_TransmogCollection.GetCategoryAppearances"] = {
     category = "general",
     subcategory = "c_transmogcollection",
     funcPath = "C_TransmogCollection.GetCategoryAppearances",
-    params = { { name = "category", type = "TransmogCollectionType", default = nil }, { name = "transmogLocation", type = "TransmogLocation", default = nil } },
+    params = { { name = "category", type = "TransmogCollectionType", default = nil }, { name = "transmogLocation", type = "TransmogLocation", default = nil }, { name = "option", type = "TransmogOutfitSlotOption", default = nil } },
     returns = { { name = "appearances", type = "table", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -407,9 +407,10 @@ APIDefs["C_TransmogCollection.GetIllusions"] = {
     category = "general",
     subcategory = "c_transmogcollection",
     funcPath = "C_TransmogCollection.GetIllusions",
-    params = {  },
+    params = { { name = "category", type = "TransmogCollectionType", default = nil } },
     returns = { { name = "illusions", type = "table", canBeSecret = false } },
     midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_TransmogCollection.GetInspectItemTransmogInfoList"] = {
@@ -575,6 +576,17 @@ APIDefs["C_TransmogCollection.GetValidAppearanceSourcesForClass"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_TransmogCollection.HasAnyAppearance"] = {
+    key = "C_TransmogCollection.HasAnyAppearance",
+    name = "HasAnyAppearance",
+    category = "general",
+    subcategory = "c_transmogcollection",
+    funcPath = "C_TransmogCollection.HasAnyAppearance",
+    params = {  },
+    returns = { { name = "hasAnyAppearance", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_TransmogCollection.HasFavorites"] = {
     key = "C_TransmogCollection.HasFavorites",
     name = "HasFavorites",
@@ -653,6 +665,18 @@ APIDefs["C_TransmogCollection.IsSourceTypeFilterChecked"] = {
     funcPath = "C_TransmogCollection.IsSourceTypeFilterChecked",
     params = { { name = "index", type = "luaIndex", default = nil } },
     returns = { { name = "checked", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_TransmogCollection.IsSpellItemEnchantmentHiddenVisual"] = {
+    key = "C_TransmogCollection.IsSpellItemEnchantmentHiddenVisual",
+    name = "IsSpellItemEnchantmentHiddenVisual",
+    category = "general",
+    subcategory = "c_transmogcollection",
+    funcPath = "C_TransmogCollection.IsSpellItemEnchantmentHiddenVisual",
+    params = { { name = "spellItemEnchantmentID", type = "number", default = nil } },
+    returns = { { name = "isHiddenVisual", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

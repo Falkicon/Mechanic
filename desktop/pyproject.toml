@@ -89,12 +89,12 @@ packages = ["mechanic", "mechanic.commands", "mechanic.dashboard", "mechanic.res
 "mechanic.dashboard" = ["*.html", "*.js", "*.css"]
 "mechanic.resources" = ["*.lua", "*.json"]
 
-# CI gates the correctness baseline, Bugbear, flake8-pie, and Ruff-specific rules
-# while the remaining modernization/style groups (UP, SIM, I) are remediated
-# separately under #14.  The 2026-09-05 review baseline is recorded in
-# docs/quality-review-2026-09-05.md rather than silently discarded.
+# CI gates the correctness baseline, Bugbear, flake8-pie, Ruff-specific rules,
+# import sorting, and flake8-simplify while the remaining modernization group
+# (UP) is remediated separately under #14.  The 2026-09-05 review baseline is
+# recorded in docs/quality-review-2026-09-05.md rather than silently discarded.
 [tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "B", "PIE", "RUF"]
+select = ["E4", "E7", "E9", "F", "B", "PIE", "RUF", "I", "SIM"]
 
 [tool.pytest.ini_options]
 asyncio_default_fixture_loop_scope = "function"

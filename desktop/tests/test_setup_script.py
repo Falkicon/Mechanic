@@ -3,11 +3,11 @@
 import hashlib
 import io
 import os
-from pathlib import Path
 import shutil
 import struct
 import subprocess
 import zipfile
+from pathlib import Path
 
 import pytest
 

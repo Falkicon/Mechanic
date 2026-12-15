@@ -50,18 +50,6 @@ APIDefs["C_Transmog.GetItemIDForSource"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
-APIDefs["C_Transmog.GetSlotEffectiveCategory"] = {
-    key = "C_Transmog.GetSlotEffectiveCategory",
-    name = "GetSlotEffectiveCategory",
-    category = "general",
-    subcategory = "c_transmog",
-    funcPath = "C_Transmog.GetSlotEffectiveCategory",
-    params = { { name = "transmogLocation", type = "TransmogLocation", default = nil } },
-    returns = { { name = "categoryID", type = "TransmogCollectionType", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
-}
-
 APIDefs["C_Transmog.GetSlotForInventoryType"] = {
     key = "C_Transmog.GetSlotForInventoryType",
     name = "GetSlotForInventoryType",

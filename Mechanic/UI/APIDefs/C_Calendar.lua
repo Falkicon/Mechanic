@@ -363,25 +363,25 @@ APIDefs["C_Calendar.EventGetClubId"] = {
 APIDefs["C_Calendar.EventGetInvite"] = {
     key = "C_Calendar.EventGetInvite",
     name = "EventGetInvite",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "c_calendar",
     funcPath = "C_Calendar.EventGetInvite",
     params = { { name = "eventIndex", type = "luaIndex", default = nil } },
     returns = { { name = "info", type = "CalendarEventInviteInfo", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Calendar.EventGetInviteResponseTime"] = {
     key = "C_Calendar.EventGetInviteResponseTime",
     name = "EventGetInviteResponseTime",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "c_calendar",
     funcPath = "C_Calendar.EventGetInviteResponseTime",
     params = { { name = "eventIndex", type = "luaIndex", default = nil } },
     returns = { { name = "time", type = "CalendarTime", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Calendar.EventGetInviteSortCriterion"] = {
@@ -689,25 +689,25 @@ APIDefs["C_Calendar.EventTentative"] = {
 APIDefs["C_Calendar.GetClubCalendarEvents"] = {
     key = "C_Calendar.GetClubCalendarEvents",
     name = "GetClubCalendarEvents",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "c_calendar",
     funcPath = "C_Calendar.GetClubCalendarEvents",
     params = { { name = "clubId", type = "ClubId", default = nil }, { name = "startTime", type = "CalendarTime", default = nil }, { name = "endTime", type = "CalendarTime", default = nil } },
     returns = { { name = "events", type = "table", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Calendar.GetDayEvent"] = {
     key = "C_Calendar.GetDayEvent",
     name = "GetDayEvent",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "c_calendar",
     funcPath = "C_Calendar.GetDayEvent",
     params = { { name = "monthOffset", type = "number", default = nil }, { name = "monthDay", type = "luaIndex", default = nil }, { name = "index", type = "luaIndex", default = nil } },
     returns = { { name = "event", type = "CalendarDayEvent", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Calendar.GetDefaultGuildFilter"] = {

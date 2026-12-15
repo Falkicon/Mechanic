@@ -35,6 +35,18 @@ APIDefs["C_Navigation.GetNearestPartyMemberToken"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_Navigation.GetNextWaypointForMap"] = {
+    key = "C_Navigation.GetNextWaypointForMap",
+    name = "GetNextWaypointForMap",
+    category = "map",
+    subcategory = "c_navigation",
+    funcPath = "C_Navigation.GetNextWaypointForMap",
+    params = { { name = "uiMapID", type = "number", default = nil } },
+    returns = { { name = "x", type = "number", canBeSecret = false }, { name = "y", type = "number", canBeSecret = false }, { name = "waypointDescription", type = "string", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_Navigation.GetTargetState"] = {
     key = "C_Navigation.GetTargetState",
     name = "GetTargetState",

@@ -47,6 +47,17 @@ APIDefs["C_SpecializationInfo.GetActiveSpecGroup"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_SpecializationInfo.GetAllClassIDs"] = {
+    key = "C_SpecializationInfo.GetAllClassIDs",
+    name = "GetAllClassIDs",
+    category = "general",
+    subcategory = "c_specializationinfo",
+    funcPath = "C_SpecializationInfo.GetAllClassIDs",
+    params = {  },
+    returns = { { name = "allClassIDs", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_SpecializationInfo.GetAllSelectedPvpTalentIDs"] = {
     key = "C_SpecializationInfo.GetAllSelectedPvpTalentIDs",
     name = "GetAllSelectedPvpTalentIDs",
@@ -70,6 +81,18 @@ APIDefs["C_SpecializationInfo.GetClassIDFromSpecID"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_SpecializationInfo.GetCombatConfigIDForSpecGroup"] = {
+    key = "C_SpecializationInfo.GetCombatConfigIDForSpecGroup",
+    name = "GetCombatConfigIDForSpecGroup",
+    category = "general",
+    subcategory = "c_specializationinfo",
+    funcPath = "C_SpecializationInfo.GetCombatConfigIDForSpecGroup",
+    params = { { name = "groupIndex", type = "luaIndex", default = nil } },
+    returns = { { name = "configID", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_SpecializationInfo.GetInspectSelectedPvpTalent"] = {
     key = "C_SpecializationInfo.GetInspectSelectedPvpTalent",
     name = "GetInspectSelectedPvpTalent",
@@ -80,6 +103,18 @@ APIDefs["C_SpecializationInfo.GetInspectSelectedPvpTalent"] = {
     returns = { { name = "selectedTalentID", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_SpecializationInfo.GetInspectSpecialization"] = {
+    key = "C_SpecializationInfo.GetInspectSpecialization",
+    name = "GetInspectSpecialization",
+    category = "combat_midnight",
+    subcategory = "c_specializationinfo",
+    funcPath = "C_SpecializationInfo.GetInspectSpecialization",
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    returns = { { name = "specializationID", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_SpecializationInfo.GetNumSpecializationsForClassID"] = {
@@ -225,6 +260,17 @@ APIDefs["C_SpecializationInfo.GetTalentInfo"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_SpecializationInfo.HasPlayerEarnedATalentPoint"] = {
+    key = "C_SpecializationInfo.HasPlayerEarnedATalentPoint",
+    name = "HasPlayerEarnedATalentPoint",
+    category = "general",
+    subcategory = "c_specializationinfo",
+    funcPath = "C_SpecializationInfo.HasPlayerEarnedATalentPoint",
+    params = {  },
+    returns = { { name = "hasEarned", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_SpecializationInfo.IsInitialized"] = {
     key = "C_SpecializationInfo.IsInitialized",
     name = "IsInitialized",
@@ -248,6 +294,18 @@ APIDefs["C_SpecializationInfo.IsPvpTalentLocked"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_SpecializationInfo.IsSpecSelectionEnabled"] = {
+    key = "C_SpecializationInfo.IsSpecSelectionEnabled",
+    name = "IsSpecSelectionEnabled",
+    category = "general",
+    subcategory = "c_specializationinfo",
+    funcPath = "C_SpecializationInfo.IsSpecSelectionEnabled",
+    params = { { name = "classID", type = "number", default = nil } },
+    returns = { { name = "enabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_SpecializationInfo.MatchesCurrentSpecSet"] = {
     key = "C_SpecializationInfo.MatchesCurrentSpecSet",
     name = "MatchesCurrentSpecSet",
@@ -256,6 +314,18 @@ APIDefs["C_SpecializationInfo.MatchesCurrentSpecSet"] = {
     funcPath = "C_SpecializationInfo.MatchesCurrentSpecSet",
     params = { { name = "specSetID", type = "number", default = nil } },
     returns = { { name = "matches", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_SpecializationInfo.SetActiveSpecGroup"] = {
+    key = "C_SpecializationInfo.SetActiveSpecGroup",
+    name = "SetActiveSpecGroup",
+    category = "general",
+    subcategory = "c_specializationinfo",
+    funcPath = "C_SpecializationInfo.SetActiveSpecGroup",
+    params = { { name = "groupIndex", type = "luaIndex", default = nil } },
+    returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

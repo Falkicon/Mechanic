@@ -20,7 +20,6 @@ from pydantic import BaseModel, Field
 from ..config import get_data_dir
 from ._common import is_safe_component
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # SCHEMAS
 # ═══════════════════════════════════════════════════════════════════════════════

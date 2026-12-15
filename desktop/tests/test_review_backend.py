@@ -66,6 +66,7 @@ def test_bridge_rejects_malformed_requests(bridge, body):
 
 def test_bridge_requires_session_token_for_execute(bridge, monkeypatch):
     from afd import success
+
     from mechanic import server
     from mechanic.commands import core
 
@@ -129,6 +130,7 @@ def test_bridge_requires_session_token_for_history_clear(bridge):
 
 def test_dashboard_injects_session_token_and_authorizes_mutations(bridge, monkeypatch):
     from afd import success
+
     from mechanic import server
     from mechanic.commands import core
 
@@ -179,16 +181,19 @@ def test_bridge_bounds_history(bridge):
 def test_websocket_rejects_foreign_origin(bridge):
     from starlette.websockets import WebSocketDisconnect
 
-    with pytest.raises(WebSocketDisconnect) as exc:
-        with bridge.websocket_connect(
+    with (
+        pytest.raises(WebSocketDisconnect) as exc,
+        bridge.websocket_connect(
             "ws://localhost/ws", headers={"Origin": "https://example.com"}
-        ):
-            pytest.fail("Cross-origin socket accepted")
+        ),
+    ):
+        pytest.fail("Cross-origin socket accepted")
     assert exc.value.code == 1008
 
 
 def test_history_failure_does_not_hide_executed_result(bridge, monkeypatch):
     from afd import success
+
     from mechanic import server
     from mechanic.commands import core
 
@@ -312,6 +317,7 @@ async def test_mcp_hyphenated_name_and_required_after_default(monkeypatch):
     pytest.importorskip("mcp.server.fastmcp")
     from afd import success
     from afd.server import create_server
+
     from mechanic.mcp_server import create_mcp_server
 
     server = create_server("regression")
@@ -340,10 +346,9 @@ async def test_mcp_factory_defaults_are_evaluated_per_request():
     pytest.importorskip("mcp.server.fastmcp")
     from itertools import count
 
-    from pydantic import Field
-
     from afd import success
     from afd.server import create_server
+    from pydantic import Field
 
     sequence = count(1)
 
@@ -371,8 +376,9 @@ async def test_mcp_factory_defaults_are_evaluated_per_request():
 
 
 def test_nonlocal_peer_cannot_read_token_or_use_bridge():
-    from mechanic import server
     from starlette.websockets import WebSocketDisconnect
+
+    from mechanic import server
 
     headers = {
         "X-Forwarded-For": "127.0.0.1",
@@ -391,7 +397,9 @@ def test_nonlocal_peer_cannot_read_token_or_use_bridge():
             remote.post("/api/execute", json={"command": "commands.list"}).status_code
             == 403
         )
-        with pytest.raises(WebSocketDisconnect) as exc:
-            with remote.websocket_connect("ws://localhost/ws"):
-                pytest.fail("Nonlocal socket accepted")
+        with (
+            pytest.raises(WebSocketDisconnect) as exc,
+            remote.websocket_connect("ws://localhost/ws"),
+        ):
+            pytest.fail("Nonlocal socket accepted")
         assert exc.value.code == 1008

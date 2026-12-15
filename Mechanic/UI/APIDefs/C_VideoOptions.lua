@@ -2,6 +2,17 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_VideoOptions.AreHighResTexturesAvailable"] = {
+    key = "C_VideoOptions.AreHighResTexturesAvailable",
+    name = "AreHighResTexturesAvailable",
+    category = "general",
+    subcategory = "c_videooptions",
+    funcPath = "C_VideoOptions.AreHighResTexturesAvailable",
+    params = {  },
+    returns = { { name = "areAvailable", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_VideoOptions.GetCurrentGameWindowSize"] = {
     key = "C_VideoOptions.GetCurrentGameWindowSize",
     name = "GetCurrentGameWindowSize",
@@ -45,6 +56,50 @@ APIDefs["C_VideoOptions.GetGxAdapterInfo"] = {
     funcPath = "C_VideoOptions.GetGxAdapterInfo",
     params = {  },
     returns = { { name = "adapters", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_VideoOptions.IsLinearEnabledOnStart"] = {
+    key = "C_VideoOptions.IsLinearEnabledOnStart",
+    name = "IsLinearEnabledOnStart",
+    category = "general",
+    subcategory = "c_videooptions",
+    funcPath = "C_VideoOptions.IsLinearEnabledOnStart",
+    params = {  },
+    returns = { { name = "isEnabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_VideoOptions.IsOutlineModeSupported"] = {
+    key = "C_VideoOptions.IsOutlineModeSupported",
+    name = "IsOutlineModeSupported",
+    category = "general",
+    subcategory = "c_videooptions",
+    funcPath = "C_VideoOptions.IsOutlineModeSupported",
+    params = {  },
+    returns = { { name = "isSupported", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_VideoOptions.IsPBRWaterSupported"] = {
+    key = "C_VideoOptions.IsPBRWaterSupported",
+    name = "IsPBRWaterSupported",
+    category = "general",
+    subcategory = "c_videooptions",
+    funcPath = "C_VideoOptions.IsPBRWaterSupported",
+    params = {  },
+    returns = { { name = "isSupported", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_VideoOptions.IsSecondaryLightingSupported"] = {
+    key = "C_VideoOptions.IsSecondaryLightingSupported",
+    name = "IsSecondaryLightingSupported",
+    category = "general",
+    subcategory = "c_videooptions",
+    funcPath = "C_VideoOptions.IsSecondaryLightingSupported",
+    params = {  },
+    returns = { { name = "isSupported", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 

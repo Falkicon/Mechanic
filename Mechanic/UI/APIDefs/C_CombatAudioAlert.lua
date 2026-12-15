@@ -2,6 +2,42 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_CombatAudioAlert.AddToKnownTargetingList"] = {
+    key = "C_CombatAudioAlert.AddToKnownTargetingList",
+    name = "AddToKnownTargetingList",
+    category = "general",
+    subcategory = "c_combataudioalert",
+    funcPath = "C_CombatAudioAlert.AddToKnownTargetingList",
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    returns = { { name = "added", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_CombatAudioAlert.GetCategoryVoice"] = {
+    key = "C_CombatAudioAlert.GetCategoryVoice",
+    name = "GetCategoryVoice",
+    category = "general",
+    subcategory = "c_combataudioalert",
+    funcPath = "C_CombatAudioAlert.GetCategoryVoice",
+    params = { { name = "category", type = "CombatAudioAlertCategory", default = nil } },
+    returns = { { name = "voice", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_CombatAudioAlert.GetCategoryVolume"] = {
+    key = "C_CombatAudioAlert.GetCategoryVolume",
+    name = "GetCategoryVolume",
+    category = "general",
+    subcategory = "c_combataudioalert",
+    funcPath = "C_CombatAudioAlert.GetCategoryVolume",
+    params = { { name = "category", type = "CombatAudioAlertCategory", default = nil } },
+    returns = { { name = "volume", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_CombatAudioAlert.GetFormatSetting"] = {
     key = "C_CombatAudioAlert.GetFormatSetting",
     name = "GetFormatSetting",
@@ -22,17 +58,6 @@ APIDefs["C_CombatAudioAlert.GetSpeakerSpeed"] = {
     funcPath = "C_CombatAudioAlert.GetSpeakerSpeed",
     params = {  },
     returns = { { name = "speed", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-}
-
-APIDefs["C_CombatAudioAlert.GetSpeakerVolume"] = {
-    key = "C_CombatAudioAlert.GetSpeakerVolume",
-    name = "GetSpeakerVolume",
-    category = "general",
-    subcategory = "c_combataudioalert",
-    funcPath = "C_CombatAudioAlert.GetSpeakerVolume",
-    params = {  },
-    returns = { { name = "volume", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
@@ -71,6 +96,42 @@ APIDefs["C_CombatAudioAlert.IsEnabled"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_CombatAudioAlert.RemoveFromKnownTargetingList"] = {
+    key = "C_CombatAudioAlert.RemoveFromKnownTargetingList",
+    name = "RemoveFromKnownTargetingList",
+    category = "general",
+    subcategory = "c_combataudioalert",
+    funcPath = "C_CombatAudioAlert.RemoveFromKnownTargetingList",
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    returns = { { name = "removed", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_CombatAudioAlert.SetCategoryVoice"] = {
+    key = "C_CombatAudioAlert.SetCategoryVoice",
+    name = "SetCategoryVoice",
+    category = "general",
+    subcategory = "c_combataudioalert",
+    funcPath = "C_CombatAudioAlert.SetCategoryVoice",
+    params = { { name = "category", type = "CombatAudioAlertCategory", default = nil }, { name = "newVal", type = "number", default = nil } },
+    returns = { { name = "success", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_CombatAudioAlert.SetCategoryVolume"] = {
+    key = "C_CombatAudioAlert.SetCategoryVolume",
+    name = "SetCategoryVolume",
+    category = "general",
+    subcategory = "c_combataudioalert",
+    funcPath = "C_CombatAudioAlert.SetCategoryVolume",
+    params = { { name = "category", type = "CombatAudioAlertCategory", default = nil }, { name = "newVal", type = "number", default = nil } },
+    returns = { { name = "success", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_CombatAudioAlert.SetFormatSetting"] = {
     key = "C_CombatAudioAlert.SetFormatSetting",
     name = "SetFormatSetting",
@@ -89,18 +150,6 @@ APIDefs["C_CombatAudioAlert.SetSpeakerSpeed"] = {
     category = "general",
     subcategory = "c_combataudioalert",
     funcPath = "C_CombatAudioAlert.SetSpeakerSpeed",
-    params = { { name = "newVal", type = "number", default = nil } },
-    returns = { { name = "success", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
-}
-
-APIDefs["C_CombatAudioAlert.SetSpeakerVolume"] = {
-    key = "C_CombatAudioAlert.SetSpeakerVolume",
-    name = "SetSpeakerVolume",
-    category = "general",
-    subcategory = "c_combataudioalert",
-    funcPath = "C_CombatAudioAlert.SetSpeakerVolume",
     params = { { name = "newVal", type = "number", default = nil } },
     returns = { { name = "success", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
@@ -137,8 +186,8 @@ APIDefs["C_CombatAudioAlert.SpeakText"] = {
     category = "general",
     subcategory = "c_combataudioalert",
     funcPath = "C_CombatAudioAlert.SpeakText",
-    params = { { name = "text", type = "string", default = nil }, { name = "allowOverlap", type = "bool", default = true } },
-    returns = {  },
+    params = { { name = "text", type = "string", default = nil }, { name = "category", type = "CombatAudioAlertCategory", default = nil }, { name = "allowOverlap", type = "bool", default = true } },
+    returns = { { name = "utteranceID", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

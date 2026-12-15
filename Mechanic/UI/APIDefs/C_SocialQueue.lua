@@ -73,6 +73,28 @@ APIDefs["C_SocialQueue.GetGroupQueues"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_SocialQueue.IsSystemEnabled"] = {
+    key = "C_SocialQueue.IsSystemEnabled",
+    name = "IsSystemEnabled",
+    category = "general",
+    subcategory = "c_socialqueue",
+    funcPath = "C_SocialQueue.IsSystemEnabled",
+    params = {  },
+    returns = { { name = "isSystemEnabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_SocialQueue.IsSystemSupported"] = {
+    key = "C_SocialQueue.IsSystemSupported",
+    name = "IsSystemSupported",
+    category = "general",
+    subcategory = "c_socialqueue",
+    funcPath = "C_SocialQueue.IsSystemSupported",
+    params = {  },
+    returns = { { name = "isSystemSupported", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_SocialQueue.RequestToJoin"] = {
     key = "C_SocialQueue.RequestToJoin",
     name = "RequestToJoin",

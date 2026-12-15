@@ -432,9 +432,12 @@ def find_secret_leaks(
                 scope_end = len(tokens) - 1
                 best = None
                 for decl in parsed.locals:
-                    if decl.name == var and decl.tok < secret_idx <= decl.scope_end:
-                        if best is None or decl.tok > best.tok:
-                            best = decl
+                    if (
+                        decl.name == var
+                        and decl.tok < secret_idx <= decl.scope_end
+                        and (best is None or decl.tok > best.tok)
+                    ):
+                        best = decl
                 if best is not None:
                     scope_end = best.scope_end
                 else:

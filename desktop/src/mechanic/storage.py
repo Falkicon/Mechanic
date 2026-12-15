@@ -1,10 +1,9 @@
-import sqlite3
-from contextlib import closing
 import json
-from pathlib import Path
+import sqlite3
+from contextlib import closing, suppress
 from datetime import datetime
-from typing import Optional, List, Dict, Any
-
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 # Retention caps keep the history database bounded for long-running dashboards.
 MAX_COMMAND_ROWS = 1000
@@ -173,10 +172,8 @@ class Storage:
             if row:
                 result = dict(row)
                 if result.get("addons_data"):
-                    try:
+                    with suppress(ValueError, TypeError):
                         result["addons_data"] = json.loads(result["addons_data"])
-                    except (ValueError, TypeError):
-                        pass
                 return result
         return None
 

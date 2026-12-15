@@ -73,6 +73,18 @@ APIDefs["C_Texture.GetAtlasInfo"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_Texture.GetBestTitleIconVersion"] = {
+    key = "C_Texture.GetBestTitleIconVersion",
+    name = "GetBestTitleIconVersion",
+    category = "general",
+    subcategory = "c_texture",
+    funcPath = "C_Texture.GetBestTitleIconVersion",
+    params = { { name = "texture", type = "SimpleTexture", default = nil } },
+    returns = { { name = "version", type = "TitleIconVersion", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_Texture.GetFilenameFromFileDataID"] = {
     key = "C_Texture.GetFilenameFromFileDataID",
     name = "GetFilenameFromFileDataID",
@@ -91,7 +103,7 @@ APIDefs["C_Texture.GetTitleIconTexture"] = {
     category = "general",
     subcategory = "c_texture",
     funcPath = "C_Texture.GetTitleIconTexture",
-    params = { { name = "titleID", type = "string", default = nil }, { name = "version", type = "TitleIconVersion", default = nil }, { name = "callback", type = "GetTitleIconTextureCallback", default = nil } },
+    params = { { name = "titleID", type = "string", default = nil }, { name = "version", type = "TitleIconVersion", default = nil }, { name = "callback", type = "GetTitleIconTextureCallback", default = nil }, { name = "subIcon", type = "string", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -103,7 +115,7 @@ APIDefs["C_Texture.IsTitleIconTextureReady"] = {
     category = "general",
     subcategory = "c_texture",
     funcPath = "C_Texture.IsTitleIconTextureReady",
-    params = { { name = "titleID", type = "string", default = nil }, { name = "version", type = "TitleIconVersion", default = nil } },
+    params = { { name = "titleID", type = "string", default = nil }, { name = "version", type = "TitleIconVersion", default = nil }, { name = "subIcon", type = "string", default = nil } },
     returns = { { name = "ready", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -115,7 +127,7 @@ APIDefs["C_Texture.SetTitleIconTexture"] = {
     category = "general",
     subcategory = "c_texture",
     funcPath = "C_Texture.SetTitleIconTexture",
-    params = { { name = "texture", type = "SimpleTexture", default = nil }, { name = "titleID", type = "string", default = nil }, { name = "version", type = "TitleIconVersion", default = nil } },
+    params = { { name = "texture", type = "SimpleTexture", default = nil }, { name = "titleID", type = "string", default = nil }, { name = "version", type = "TitleIconVersion", default = nil }, { name = "subIcon", type = "string", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",

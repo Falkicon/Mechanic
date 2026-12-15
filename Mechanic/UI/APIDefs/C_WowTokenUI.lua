@@ -2,6 +2,17 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_WowTokenUI.ShouldDisplayInAuctionHouse"] = {
+    key = "C_WowTokenUI.ShouldDisplayInAuctionHouse",
+    name = "ShouldDisplayInAuctionHouse",
+    category = "general",
+    subcategory = "c_wowtokenui",
+    funcPath = "C_WowTokenUI.ShouldDisplayInAuctionHouse",
+    params = {  },
+    returns = { { name = "displayInAH", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_WowTokenUI.StartTokenSell"] = {
     key = "C_WowTokenUI.StartTokenSell",
     name = "StartTokenSell",

@@ -2,6 +2,17 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_StableInfo.BuyStableSlot"] = {
+    key = "C_StableInfo.BuyStableSlot",
+    name = "BuyStableSlot",
+    category = "general",
+    subcategory = "c_stableinfo",
+    funcPath = "C_StableInfo.BuyStableSlot",
+    params = {  },
+    returns = {  },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_StableInfo.ClosePetStables"] = {
     key = "C_StableInfo.ClosePetStables",
     name = "ClosePetStables",
@@ -35,6 +46,17 @@ APIDefs["C_StableInfo.GetAvailablePetSpecInfos"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_StableInfo.GetNextStableSlotCost"] = {
+    key = "C_StableInfo.GetNextStableSlotCost",
+    name = "GetNextStableSlotCost",
+    category = "general",
+    subcategory = "c_stableinfo",
+    funcPath = "C_StableInfo.GetNextStableSlotCost",
+    params = {  },
+    returns = { { name = "cost", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_StableInfo.GetNumActivePets"] = {
     key = "C_StableInfo.GetNumActivePets",
     name = "GetNumActivePets",
@@ -54,6 +76,17 @@ APIDefs["C_StableInfo.GetNumStablePets"] = {
     funcPath = "C_StableInfo.GetNumStablePets",
     params = {  },
     returns = { { name = "numStablePets", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_StableInfo.GetNumStableSlots"] = {
+    key = "C_StableInfo.GetNumStableSlots",
+    name = "GetNumStableSlots",
+    category = "general",
+    subcategory = "c_stableinfo",
+    funcPath = "C_StableInfo.GetNumStableSlots",
+    params = {  },
+    returns = { { name = "numSlots", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 

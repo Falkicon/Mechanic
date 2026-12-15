@@ -46,18 +46,6 @@ APIDefs["C_SuperTrack.GetHighestPrioritySuperTrackingType"] = {
     midnightImpact = "NORMAL",
 }
 
-APIDefs["C_SuperTrack.GetNextWaypointForMap"] = {
-    key = "C_SuperTrack.GetNextWaypointForMap",
-    name = "GetNextWaypointForMap",
-    category = "general",
-    subcategory = "c_supertrack",
-    funcPath = "C_SuperTrack.GetNextWaypointForMap",
-    params = { { name = "uiMapID", type = "number", default = nil } },
-    returns = { { name = "x", type = "number", canBeSecret = false }, { name = "y", type = "number", canBeSecret = false }, { name = "waypointDescription", type = "string", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
-}
-
 APIDefs["C_SuperTrack.GetSuperTrackedContent"] = {
     key = "C_SuperTrack.GetSuperTrackedContent",
     name = "GetSuperTrackedContent",

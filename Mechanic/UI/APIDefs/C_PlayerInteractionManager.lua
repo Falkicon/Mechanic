@@ -83,3 +83,14 @@ APIDefs["C_PlayerInteractionManager.ReopenInteraction"] = {
     returns = {  },
     midnightImpact = "NORMAL",
 }
+
+APIDefs["C_PlayerInteractionManager.ShardTransferConfirm"] = {
+    key = "C_PlayerInteractionManager.ShardTransferConfirm",
+    name = "ShardTransferConfirm",
+    category = "unit",
+    subcategory = "c_playerinteractionmanager",
+    funcPath = "C_PlayerInteractionManager.ShardTransferConfirm",
+    params = {  },
+    returns = {  },
+    midnightImpact = "NORMAL",
+}

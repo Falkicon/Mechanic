@@ -11,12 +11,11 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from afd import CommandResult, success, error
+from afd import CommandResult, error, success
 from afd.core.metadata import create_source
 from pydantic import BaseModel, Field
 
 from ..config import get_config, get_data_dir
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SCHEMAS
@@ -186,12 +185,8 @@ def _search_atlas_index(query: str, limit: int, include_files: bool) -> Tuple[st
     except Exception as exc:
         return "read_error", exc
 
-    # Handle both old format (dict of names) and new format (with meta)
-    if "atlases" in data:
-        atlases = data["atlases"]
-    else:
-        # Legacy format: direct dict
-        atlases = data
+    # Handle both old format (legacy direct dict) and new format (with meta)
+    atlases = data.get("atlases", data)
 
     # Build search pattern
     if "*" in query:

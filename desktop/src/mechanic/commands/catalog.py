@@ -5,26 +5,79 @@ Preview-capable commands remain potentially mutating.
 """
 
 from typing import Any
-from pydantic import BaseModel, Field
+
 from afd import CommandResult, success
 from afd.server.decorators import get_command_metadata
+from pydantic import BaseModel, Field
 
 READ_ONLY = frozenset(
-    """
-sv.parse sv.discover dashboard.metrics addon.validate addon.lint addon.deprecations
-addon.deadcode addon.complexity addon.security docs.stale locale.validate locale.extract
-atlas.search libs.check env.status tools.status addon.output api.search api.info api.list
-api.stats lua.results sandbox.status assets.list fencore-catalog fencore-search fencore-info
-commands.list diagnostic.targets diagnostic.metrics perf.compare perf.report perf.list
-""".split()
+    [
+        "sv.parse",
+        "sv.discover",
+        "dashboard.metrics",
+        "addon.validate",
+        "addon.lint",
+        "addon.deprecations",
+        "addon.deadcode",
+        "addon.complexity",
+        "addon.security",
+        "docs.stale",
+        "locale.validate",
+        "locale.extract",
+        "atlas.search",
+        "libs.check",
+        "env.status",
+        "tools.status",
+        "addon.output",
+        "api.search",
+        "api.info",
+        "api.list",
+        "api.stats",
+        "lua.results",
+        "sandbox.status",
+        "assets.list",
+        "fencore-catalog",
+        "fencore-search",
+        "fencore-info",
+        "commands.list",
+        "diagnostic.targets",
+        "diagnostic.metrics",
+        "perf.compare",
+        "perf.report",
+        "perf.list",
+    ]
 )
 MUTATING = frozenset(
-    """
-server.shutdown addon.interface addon.format addon.test version.bump changelog.add git.commit git.tag
-release.all addon.create addon.sync libs.init libs.sync system.pick_file atlas.scan
-docs.generate api.queue lua.queue sandbox.generate sandbox.exec sandbox.test research.query
-assets.sync perf.baseline api.populate api.generate api.refresh api.download
-""".split()
+    [
+        "server.shutdown",
+        "addon.interface",
+        "addon.format",
+        "addon.test",
+        "version.bump",
+        "changelog.add",
+        "git.commit",
+        "git.tag",
+        "release.all",
+        "addon.create",
+        "addon.sync",
+        "libs.init",
+        "libs.sync",
+        "system.pick_file",
+        "atlas.scan",
+        "docs.generate",
+        "api.queue",
+        "lua.queue",
+        "sandbox.generate",
+        "sandbox.exec",
+        "sandbox.test",
+        "research.query",
+        "assets.sync",
+        "perf.baseline",
+        "api.populate",
+        "api.generate",
+        "api.refresh",
+        "api.download",
+    ]
 )
 # Code execution (sandbox.exec/test) may write arbitrary files, so it is advertised as
 # potentially mutating even though the runner restricts os/io.

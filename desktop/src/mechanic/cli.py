@@ -8,16 +8,18 @@ Follows structured command patterns:
 - `mechanic shell` for interactive mode
 """
 
-import click
-import uvicorn
-import webbrowser
 import asyncio
+import contextlib
 import ipaddress
 import json
-from pathlib import Path
 import os
 import sys
+import webbrowser
+from pathlib import Path
 from typing import Any, Optional
+
+import click
+import uvicorn
 
 from . import server as http_server
 from .server import app
@@ -60,10 +62,8 @@ def ensure_utf8_output() -> None:
     for stream in (sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)
         if reconfigure is not None:
-            try:
+            with contextlib.suppress(OSError, ValueError):
                 reconfigure(encoding="utf-8", errors="replace")
-            except (OSError, ValueError):
-                pass
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -87,50 +87,47 @@ def print_result(result: Any, json_output: bool = False, quiet: bool = False) ->
             data = result.data.model_dump()
         else:
             data = result.data
-        if data and not quiet:
-            # Show condensed data view
-            if isinstance(data, dict):
-                for key, value in data.items():
-                    if isinstance(value, list):
-                        if len(value) == 0:
-                            click.echo(f"   {key}: []")
-                        elif len(value) <= 3:
-                            # For short lists, show inline if items are simple
-                            if all(isinstance(v, (str, int, bool)) for v in value):
-                                click.echo(f"   {key}: {value}")
+        # Show condensed data view
+        if data and not quiet and isinstance(data, dict):
+            for key, value in data.items():
+                if isinstance(value, list):
+                    if len(value) == 0:
+                        click.echo(f"   {key}: []")
+                    elif len(value) <= 3:
+                        # For short lists, show inline if items are simple
+                        if all(isinstance(v, (str, int, bool)) for v in value):
+                            click.echo(f"   {key}: {value}")
+                        else:
+                            click.echo(f"   {key}: [{len(value)} items]")
+                    else:
+                        # Show preview of first items
+                        remaining = len(value) - 2
+                        if all(isinstance(v, str) for v in value[:2]):
+                            preview = ", ".join(
+                                f'"{v[:30]}..."' if len(v) > 30 else f'"{v}"'
+                                for v in value[:2]
+                            )
+                            click.echo(f"   {key}: [{preview}, ...+{remaining} more]")
+                        elif all(isinstance(v, dict) for v in value[:2]):
+                            # Objects - try to find a good identifier field
+                            id_field = None
+                            for field in ["name", "library", "id", "addon", "path"]:
+                                if all(field in v for v in value[:2]):
+                                    id_field = field
+                                    break
+                            if id_field:
+                                ids = [str(v[id_field])[:30] for v in value[:2]]
+                                click.echo(
+                                    f"   {key}: [{', '.join(ids)}, ...+{remaining} more]"
+                                )
                             else:
                                 click.echo(f"   {key}: [{len(value)} items]")
                         else:
-                            # Show preview of first items
-                            remaining = len(value) - 2
-                            if all(isinstance(v, str) for v in value[:2]):
-                                preview = ", ".join(
-                                    f'"{v[:30]}..."' if len(v) > 30 else f'"{v}"'
-                                    for v in value[:2]
-                                )
-                                click.echo(
-                                    f"   {key}: [{preview}, ...+{remaining} more]"
-                                )
-                            elif all(isinstance(v, dict) for v in value[:2]):
-                                # Objects - try to find a good identifier field
-                                id_field = None
-                                for field in ["name", "library", "id", "addon", "path"]:
-                                    if all(field in v for v in value[:2]):
-                                        id_field = field
-                                        break
-                                if id_field:
-                                    ids = [str(v[id_field])[:30] for v in value[:2]]
-                                    click.echo(
-                                        f"   {key}: [{', '.join(ids)}, ...+{remaining} more]"
-                                    )
-                                else:
-                                    click.echo(f"   {key}: [{len(value)} items]")
-                            else:
-                                click.echo(f"   {key}: [{len(value)} items]")
-                    elif isinstance(value, str) and len(value) > 80:
-                        click.echo(f"   {key}: {value[:77]}...")
-                    else:
-                        click.echo(f"   {key}: {value}")
+                            click.echo(f"   {key}: [{len(value)} items]")
+                elif isinstance(value, str) and len(value) > 80:
+                    click.echo(f"   {key}: {value[:77]}...")
+                else:
+                    click.echo(f"   {key}: {value}")
     else:
         click.secho("[X] Failed", fg="red", bold=True)
         if result.error:
@@ -276,10 +273,8 @@ async def start_services(
         http_server.set_shutdown_handler(None)
         http_server.set_http_port(None)
         if token_path is not None:
-            try:
+            with contextlib.suppress(OSError):
                 token_path.unlink(missing_ok=True)
-            except OSError:
-                pass
         stop_event.set()
         watcher.stop()
         server.should_exit = True
@@ -558,10 +553,8 @@ Commands:
             result = await server.execute(cmd_name, cmd_args)
             print_result(result, json_output=json_output)
 
-    try:
+    with contextlib.suppress(KeyboardInterrupt):
         asyncio.run(run_shell())
-    except KeyboardInterrupt:
-        pass
 
     click.echo("\nGoodbye!")
 
@@ -877,8 +870,8 @@ def release(ctx, addon, version, message, dry_run, category, skip_tag):
 @click.pass_context
 def setup(ctx, verify, force, skip_config):
     """Setup Mechanic: configure paths and install development tools."""
-    from .config import get_config, MechanicConfig
-    from .setup import setup_tools, get_setup_summary, get_platform
+    from .config import MechanicConfig, get_config
+    from .setup import get_platform, get_setup_summary, setup_tools
 
     json_output = ctx.obj.get("json_output", False)
     quiet = ctx.obj.get("quiet", False)
@@ -1013,7 +1006,7 @@ def setup(ctx, verify, force, skip_config):
 @main.command("setup-busted")
 def setup_busted_cmd():
     """Regenerate busted.bat for your LuaRocks installation."""
-    from .setup import setup_busted, get_platform
+    from .setup import get_platform, setup_busted
 
     if get_platform() != "windows":
         click.secho("busted.bat is Windows-only", fg="yellow")

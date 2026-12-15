@@ -80,7 +80,7 @@ APIDefs["Ambiguate"] = {
     params = { { name = "fullName", type = "cstring", default = nil }, { name = "context", type = "cstring", default = nil } },
     returns = { { name = "result", type = "string", canBeSecret = false } },
     midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
 }
 
 APIDefs["AreClassRolesSoftSuggestions"] = {
@@ -254,6 +254,17 @@ APIDefs["CanMapChangeDifficulty"] = {
     returns = { { name = "canChange", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["CanPortGraveyard"] = {
+    key = "CanPortGraveyard",
+    name = "CanPortGraveyard",
+    category = "general",
+    subcategory = "global",
+    funcPath = "CanPortGraveyard",
+    params = {  },
+    returns = { { name = "canPortGraveyard", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["CanShowResetInstances"] = {
@@ -694,6 +705,18 @@ APIDefs["CreateFontFamily"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["CreateFrameWithOptions"] = {
+    key = "CreateFrameWithOptions",
+    name = "CreateFrameWithOptions",
+    category = "general",
+    subcategory = "global",
+    funcPath = "CreateFrameWithOptions",
+    params = { { name = "options", type = "CreateFrameOptions", default = nil } },
+    returns = { { name = "frame", type = "SimpleFrame", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["CreateFromMixins"] = {
     key = "CreateFromMixins",
     name = "CreateFromMixins",
@@ -712,7 +735,7 @@ APIDefs["CreateSecureDelegate"] = {
     category = "general",
     subcategory = "global",
     funcPath = "CreateSecureDelegate",
-    params = { { name = "luaFunction", type = "LuaValueReference", default = nil } },
+    params = { { name = "luaFunction", type = "LuaValueReference", default = nil }, { name = "options", type = "SecureDelegateOptions", default = nil } },
     returns = { { name = "secureDelegateFunction", type = "LuaValueReference", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -802,7 +825,7 @@ APIDefs["DeclineName"] = {
     category = "general",
     subcategory = "global",
     funcPath = "DeclineName",
-    params = { { name = "name", type = "cstring", default = nil }, { name = "gender", type = "UnitSex", default = nil }, { name = "declensionSet", type = "luaIndex", default = nil } },
+    params = { { name = "name", type = "cstring", default = nil }, { name = "gender", type = "UnitSex", default = nil }, { name = "declensionSet", type = "luaIndex", default = nil }, { name = "namePartType", type = "NamePartType", default = nil } },
     returns = { { name = "declinedNames", type = "string", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -1048,16 +1071,28 @@ APIDefs["GetAreaText"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["GetArmorPenetration"] = {
+    key = "GetArmorPenetration",
+    name = "GetArmorPenetration",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetArmorPenetration",
+    params = {  },
+    returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
+}
+
 APIDefs["GetAttackPowerForStat"] = {
     key = "GetAttackPowerForStat",
     name = "GetAttackPowerForStat",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetAttackPowerForStat",
     params = { { name = "stat", type = "luaIndex", default = nil }, { name = "value", type = "number", default = nil } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetAutoDeclineGuildInvites"] = {
@@ -1120,12 +1155,13 @@ APIDefs["GetAvailableLocales"] = {
 APIDefs["GetAvoidance"] = {
     key = "GetAvoidance",
     name = "GetAvoidance",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetAvoidance",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetBackgroundLoadingStatus"] = {
@@ -1137,6 +1173,18 @@ APIDefs["GetBackgroundLoadingStatus"] = {
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
+}
+
+APIDefs["GetBaseDifficultyID"] = {
+    key = "GetBaseDifficultyID",
+    name = "GetBaseDifficultyID",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetBaseDifficultyID",
+    params = { { name = "difficultyID", type = "number", default = nil } },
+    returns = { { name = "baseDifficultyID", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetBillingTimeRested"] = {
@@ -1164,12 +1212,13 @@ APIDefs["GetBindLocation"] = {
 APIDefs["GetBlockChance"] = {
     key = "GetBlockChance",
     name = "GetBlockChance",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetBlockChance",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetBuildInfo"] = {
@@ -1181,6 +1230,18 @@ APIDefs["GetBuildInfo"] = {
     params = {  },
     returns = { { name = "buildVersion", type = "cstring", canBeSecret = false }, { name = "buildNumber", type = "cstring", canBeSecret = false }, { name = "buildDate", type = "cstring", canBeSecret = false }, { name = "interfaceVersion", type = "number", canBeSecret = false }, { name = "localizedVersion", type = "cstring", canBeSecret = false }, { name = "buildInfo", type = "string", canBeSecret = false } },
     midnightImpact = "NORMAL",
+}
+
+APIDefs["GetBuildOption"] = {
+    key = "GetBuildOption",
+    name = "GetBuildOption",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetBuildOption",
+    params = { { name = "name", type = "cstring", default = nil } },
+    returns = { { name = "isSet", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetCallstackHeight"] = {
@@ -1252,25 +1313,25 @@ APIDefs["GetCollapsingStarCost"] = {
 APIDefs["GetCombatRating"] = {
     key = "GetCombatRating",
     name = "GetCombatRating",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetCombatRating",
     params = { { name = "ratingIndex", type = "luaIndex", default = nil } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetCombatRatingBonus"] = {
     key = "GetCombatRatingBonus",
     name = "GetCombatRatingBonus",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetCombatRatingBonus",
     params = { { name = "ratingIndex", type = "luaIndex", default = nil } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetCombatRatingBonusForCombatRatingValue"] = {
@@ -1291,10 +1352,10 @@ APIDefs["GetComboPoints"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetComboPoints",
-    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "target", type = "UnitToken", default = "player" } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "target", type = "UnitTokenPvPRestrictedForAddOns", default = nil } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenUnitComboPointsRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenUnitPowerRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetCorpseRecoveryDelay"] = {
@@ -1330,15 +1391,39 @@ APIDefs["GetCorruptionResistance"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["GetCreditsDisplayInfo"] = {
+    key = "GetCreditsDisplayInfo",
+    name = "GetCreditsDisplayInfo",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetCreditsDisplayInfo",
+    params = {  },
+    returns = { { name = "info", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["GetCritChance"] = {
     key = "GetCritChance",
     name = "GetCritChance",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetCritChance",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
+}
+
+APIDefs["GetCritChanceFromStat"] = {
+    key = "GetCritChanceFromStat",
+    name = "GetCritChanceFromStat",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetCritChanceFromStat",
+    params = { { name = "stat", type = "luaIndex", default = nil }, { name = "value", type = "number", default = nil } },
+    returns = { { name = "critChance", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetCritChanceProvidesParryEffect"] = {
@@ -1349,6 +1434,17 @@ APIDefs["GetCritChanceProvidesParryEffect"] = {
     funcPath = "GetCritChanceProvidesParryEffect",
     params = {  },
     returns = { { name = "result", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["GetCurrentCinematicSummary"] = {
+    key = "GetCurrentCinematicSummary",
+    name = "GetCurrentCinematicSummary",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetCurrentCinematicSummary",
+    params = {  },
+    returns = { { name = "summary", type = "cstring", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
@@ -1396,6 +1492,17 @@ APIDefs["GetCurrentTitle"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["GetCursorCenterPosition"] = {
+    key = "GetCursorCenterPosition",
+    name = "GetCursorCenterPosition",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetCursorCenterPosition",
+    params = {  },
+    returns = { { name = "posX", type = "number", canBeSecret = false }, { name = "posY", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["GetCursorDelta"] = {
     key = "GetCursorDelta",
     name = "GetCursorDelta",
@@ -1440,6 +1547,18 @@ APIDefs["GetCursorPosition"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["GetDefaultAbbreviationBreakpoints"] = {
+    key = "GetDefaultAbbreviationBreakpoints",
+    name = "GetDefaultAbbreviationBreakpoints",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetDefaultAbbreviationBreakpoints",
+    params = { { name = "locale", type = "WowLocale", default = nil } },
+    returns = { { name = "breakpoints", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["GetDefaultScale"] = {
     key = "GetDefaultScale",
     name = "GetDefaultScale",
@@ -1466,23 +1585,25 @@ APIDefs["GetDifficultyInfo"] = {
 APIDefs["GetDodgeChance"] = {
     key = "GetDodgeChance",
     name = "GetDodgeChance",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetDodgeChance",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetDodgeChanceFromAttribute"] = {
     key = "GetDodgeChanceFromAttribute",
     name = "GetDodgeChanceFromAttribute",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetDodgeChanceFromAttribute",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetDownloadedPercentage"] = {
@@ -1518,6 +1639,17 @@ APIDefs["GetErrorCallstackHeight"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["GetEventCPUUsage"] = {
+    key = "GetEventCPUUsage",
+    name = "GetEventCPUUsage",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetEventCPUUsage",
+    params = {  },
+    returns = { { name = "call_time", type = "number", canBeSecret = false }, { name = "call_count", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["GetEventTime"] = {
     key = "GetEventTime",
     name = "GetEventTime",
@@ -1528,6 +1660,17 @@ APIDefs["GetEventTime"] = {
     returns = { { name = "totalElapsedTime", type = "number", canBeSecret = false }, { name = "numExecutedHandlers", type = "number", canBeSecret = false }, { name = "slowestHandlerName", type = "cstring", canBeSecret = false }, { name = "slowestHandlerTime", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["GetEvictionTimeRemaining"] = {
+    key = "GetEvictionTimeRemaining",
+    name = "GetEvictionTimeRemaining",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetEvictionTimeRemaining",
+    params = {  },
+    returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["GetExpansionDisplayInfo"] = {
@@ -1579,23 +1722,25 @@ APIDefs["GetExpansionTrialInfo"] = {
 APIDefs["GetExpertise"] = {
     key = "GetExpertise",
     name = "GetExpertise",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetExpertise",
     params = {  },
     returns = { { name = "mainhandExpertise", type = "number", canBeSecret = false }, { name = "offhandExpertise", type = "number", canBeSecret = false }, { name = "rangedExpertise", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetExpertisePercent"] = {
     key = "GetExpertisePercent",
     name = "GetExpertisePercent",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetExpertisePercent",
     params = {  },
     returns = { { name = "mainhandExpertisePercent", type = "number", canBeSecret = false }, { name = "offhandExpertisePercent", type = "number", canBeSecret = false }, { name = "rangedExpertisePercent", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetFileIDFromPath"] = {
@@ -1644,6 +1789,18 @@ APIDefs["GetFonts"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["GetForbiddenObjectTable"] = {
+    key = "GetForbiddenObjectTable",
+    name = "GetForbiddenObjectTable",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetForbiddenObjectTable",
+    params = { { name = "object", type = "FrameScriptObject", default = nil } },
+    returns = { { name = "forbiddenTable", type = "FrameScriptObject", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["GetFrameCPUUsage"] = {
     key = "GetFrameCPUUsage",
     name = "GetFrameCPUUsage",
@@ -1664,6 +1821,28 @@ APIDefs["GetFramerate"] = {
     funcPath = "GetFramerate",
     params = {  },
     returns = { { name = "framerate", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["GetFunctionCPUUsage"] = {
+    key = "GetFunctionCPUUsage",
+    name = "GetFunctionCPUUsage",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetFunctionCPUUsage",
+    params = {  },
+    returns = { { name = "call_time", type = "number", canBeSecret = false }, { name = "call_count", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["GetGameFamily"] = {
+    key = "GetGameFamily",
+    name = "GetGameFamily",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetGameFamily",
+    params = {  },
+    returns = { { name = "gameFamily", type = "cstring", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
@@ -1690,26 +1869,85 @@ APIDefs["GetGameTime"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["GetGameType"] = {
+    key = "GetGameType",
+    name = "GetGameType",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetGameType",
+    params = {  },
+    returns = { { name = "gameType", type = "cstring", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["GetGlancingBlowChance"] = {
+    key = "GetGlancingBlowChance",
+    name = "GetGlancingBlowChance",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetGlancingBlowChance",
+    params = { { name = "playerWeaponSkill", type = "number", default = nil }, { name = "targetDefenseSkill", type = "number", default = nil } },
+    returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["GetGlancingBlowPenalty"] = {
+    key = "GetGlancingBlowPenalty",
+    name = "GetGlancingBlowPenalty",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetGlancingBlowPenalty",
+    params = { { name = "playerWeaponSkill", type = "number", default = nil }, { name = "targetDefenseSkill", type = "number", default = nil } },
+    returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["GetHaste"] = {
     key = "GetHaste",
     name = "GetHaste",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetHaste",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
+}
+
+APIDefs["GetHealthRegen"] = {
+    key = "GetHealthRegen",
+    name = "GetHealthRegen",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetHealthRegen",
+    params = {  },
+    returns = { { name = "healthRegen", type = "number", canBeSecret = false }, { name = "combatHealthRegen", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["GetHealthRegenFromSpirit"] = {
+    key = "GetHealthRegenFromSpirit",
+    name = "GetHealthRegenFromSpirit",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetHealthRegenFromSpirit",
+    params = {  },
+    returns = { { name = "healthRegen", type = "number", canBeSecret = false }, { name = "combatHealthRegen", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
 APIDefs["GetHitModifier"] = {
     key = "GetHitModifier",
     name = "GetHitModifier",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetHitModifier",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetInstanceBootTimeRemaining"] = {
@@ -1730,7 +1968,7 @@ APIDefs["GetInstanceInfo"] = {
     subcategory = "global",
     funcPath = "GetInstanceInfo",
     params = {  },
-    returns = { { name = "name", type = "cstring", canBeSecret = false }, { name = "instanceType", type = "cstring", canBeSecret = false }, { name = "difficultyID", type = "number", canBeSecret = false }, { name = "difficultyName", type = "cstring", canBeSecret = false }, { name = "maxPlayers", type = "number", canBeSecret = false }, { name = "dynamicDifficulty", type = "number", canBeSecret = false }, { name = "isDynamic", type = "bool", canBeSecret = false }, { name = "instanceID", type = "number", canBeSecret = false }, { name = "instanceGroupSize", type = "number", canBeSecret = false }, { name = "lfgDungeonID", type = "number", canBeSecret = false } },
+    returns = { { name = "name", type = "cstring", canBeSecret = false }, { name = "instanceType", type = "cstring", canBeSecret = false }, { name = "difficultyID", type = "number", canBeSecret = false }, { name = "difficultyName", type = "cstring", canBeSecret = false }, { name = "maxPlayers", type = "number", canBeSecret = false }, { name = "dynamicDifficulty", type = "number", canBeSecret = false }, { name = "isDynamic", type = "bool", canBeSecret = false }, { name = "instanceID", type = "number", canBeSecret = false }, { name = "instanceGroupSize", type = "number", canBeSecret = false }, { name = "lfgDungeonID", type = "number", canBeSecret = false }, { name = "hasWorldTier", type = "bool", canBeSecret = false }, { name = "instanceServerID", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
@@ -1782,12 +2020,13 @@ APIDefs["GetLegacyRaidDifficultyID"] = {
 APIDefs["GetLifesteal"] = {
     key = "GetLifesteal",
     name = "GetLifesteal",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetLifesteal",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetLocalGameTime"] = {
@@ -1826,46 +2065,48 @@ APIDefs["GetLootSpecialization"] = {
 APIDefs["GetManaRegen"] = {
     key = "GetManaRegen",
     name = "GetManaRegen",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetManaRegen",
     params = {  },
     returns = { { name = "baseManaRegen", type = "number", canBeSecret = false }, { name = "castingManaRegen", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
+}
+
+APIDefs["GetManaRegenFromSpirit"] = {
+    key = "GetManaRegenFromSpirit",
+    name = "GetManaRegenFromSpirit",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetManaRegenFromSpirit",
+    params = {  },
+    returns = { { name = "powerRegen", type = "number", canBeSecret = false }, { name = "combatPowerRegen", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
 APIDefs["GetMastery"] = {
     key = "GetMastery",
     name = "GetMastery",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetMastery",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetMasteryEffect"] = {
     key = "GetMasteryEffect",
     name = "GetMasteryEffect",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetMasteryEffect",
     params = {  },
     returns = { { name = "masteryEffect", type = "number", canBeSecret = false }, { name = "bonusCoefficient", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-}
-
-APIDefs["GetMaxCombatRatingBonus"] = {
-    key = "GetMaxCombatRatingBonus",
-    name = "GetMaxCombatRatingBonus",
-    category = "general",
-    subcategory = "global",
-    funcPath = "GetMaxCombatRatingBonus",
-    params = { { name = "ratingIndex", type = "luaIndex", default = nil } },
-    returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetMaxLevelForExpansionLevel"] = {
@@ -1927,12 +2168,25 @@ APIDefs["GetMaximumExpansionLevel"] = {
 APIDefs["GetMeleeHaste"] = {
     key = "GetMeleeHaste",
     name = "GetMeleeHaste",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetMeleeHaste",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
+}
+
+APIDefs["GetMeleeHitChanceTakenModifier"] = {
+    key = "GetMeleeHitChanceTakenModifier",
+    name = "GetMeleeHitChanceTakenModifier",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetMeleeHitChanceTakenModifier",
+    params = {  },
+    returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetMinimapZoneText"] = {
@@ -1984,12 +2238,13 @@ APIDefs["GetMirrorTimerProgress"] = {
 APIDefs["GetModResilienceDamageReduction"] = {
     key = "GetModResilienceDamageReduction",
     name = "GetModResilienceDamageReduction",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetModResilienceDamageReduction",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetMoney"] = {
@@ -2093,6 +2348,18 @@ APIDefs["GetNetStats"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["GetNextAvailableRaidTargetMarkerIndex"] = {
+    key = "GetNextAvailableRaidTargetMarkerIndex",
+    name = "GetNextAvailableRaidTargetMarkerIndex",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetNextAvailableRaidTargetMarkerIndex",
+    params = { { name = "startIndex", type = "luaIndex", default = nil }, { name = "reverseSearch", type = "bool", default = false }, { name = "wrapSearch", type = "bool", default = false }, { name = "treatDeadNonFriendlyAsAvailable", type = "bool", default = false } },
+    returns = { { name = "nextAvailableRaidTargetMarkerIndex", type = "luaIndex", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["GetNormalizedRealmName"] = {
     key = "GetNormalizedRealmName",
     name = "GetNormalizedRealmName",
@@ -2110,7 +2377,7 @@ APIDefs["GetNumDeclensionSets"] = {
     category = "general",
     subcategory = "global",
     funcPath = "GetNumDeclensionSets",
-    params = { { name = "name", type = "cstring", default = nil }, { name = "gender", type = "UnitSex", default = nil } },
+    params = { { name = "name", type = "cstring", default = nil }, { name = "gender", type = "UnitSex", default = nil }, { name = "namePartType", type = "NamePartType", default = nil } },
     returns = { { name = "numDeclensionSets", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -2138,6 +2405,17 @@ APIDefs["GetNumTitles"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["GetNumTotemSlots"] = {
+    key = "GetNumTotemSlots",
+    name = "GetNumTotemSlots",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetNumTotemSlots",
+    params = {  },
+    returns = { { name = "numSlots", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["GetOSLocale"] = {
     key = "GetOSLocale",
     name = "GetOSLocale",
@@ -2149,26 +2427,40 @@ APIDefs["GetOSLocale"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["GetOffhandHitModifier"] = {
+    key = "GetOffhandHitModifier",
+    name = "GetOffhandHitModifier",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetOffhandHitModifier",
+    params = {  },
+    returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
+}
+
 APIDefs["GetOverrideAPBySpellPower"] = {
     key = "GetOverrideAPBySpellPower",
     name = "GetOverrideAPBySpellPower",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetOverrideAPBySpellPower",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetOverrideSpellPowerByAP"] = {
     key = "GetOverrideSpellPowerByAP",
     name = "GetOverrideSpellPowerByAP",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetOverrideSpellPowerByAP",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetPVPDesired"] = {
@@ -2240,45 +2532,97 @@ APIDefs["GetPVPYesterdayStats"] = {
 APIDefs["GetParryChance"] = {
     key = "GetParryChance",
     name = "GetParryChance",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetParryChance",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetParryChanceFromAttribute"] = {
     key = "GetParryChanceFromAttribute",
     name = "GetParryChanceFromAttribute",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetParryChanceFromAttribute",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
+}
+
+APIDefs["GetPetCritChance"] = {
+    key = "GetPetCritChance",
+    name = "GetPetCritChance",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetPetCritChance",
+    params = {  },
+    returns = { { name = "meleeCrit", type = "number", canBeSecret = false }, { name = "spellCrit", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
+}
+
+APIDefs["GetPetDodgeChance"] = {
+    key = "GetPetDodgeChance",
+    name = "GetPetDodgeChance",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetPetDodgeChance",
+    params = {  },
+    returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
+}
+
+APIDefs["GetPetHitChanceModifier"] = {
+    key = "GetPetHitChanceModifier",
+    name = "GetPetHitChanceModifier",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetPetHitChanceModifier",
+    params = {  },
+    returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetPetMeleeHaste"] = {
     key = "GetPetMeleeHaste",
     name = "GetPetMeleeHaste",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetPetMeleeHaste",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetPetSpellBonusDamage"] = {
     key = "GetPetSpellBonusDamage",
     name = "GetPetSpellBonusDamage",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetPetSpellBonusDamage",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
+}
+
+APIDefs["GetPetSpellHitChanceModifier"] = {
+    key = "GetPetSpellHitChanceModifier",
+    name = "GetPetSpellHitChanceModifier",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetPetSpellHitChanceModifier",
+    params = {  },
+    returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetPhysicalScreenSize"] = {
@@ -2310,7 +2654,7 @@ APIDefs["GetPlayerInfoByGUID"] = {
     subcategory = "global",
     funcPath = "GetPlayerInfoByGUID",
     params = { { name = "guid", type = "WOWGUID", default = nil } },
-    returns = { { name = "localizedClass", type = "cstring", canBeSecret = false }, { name = "englishClass", type = "cstring", canBeSecret = false }, { name = "localizedRace", type = "cstring", canBeSecret = false }, { name = "englishRace", type = "cstring", canBeSecret = false }, { name = "sex", type = "number", canBeSecret = false }, { name = "name", type = "cstring", canBeSecret = false }, { name = "realmName", type = "cstring", canBeSecret = false } },
+    returns = { { name = "localizedClass", type = "cstring", canBeSecret = false }, { name = "englishClass", type = "cstring", canBeSecret = false }, { name = "localizedRace", type = "cstring", canBeSecret = false }, { name = "englishRace", type = "cstring", canBeSecret = false }, { name = "sex", type = "number", canBeSecret = false }, { name = "name", type = "string", canBeSecret = false }, { name = "realmName", type = "cstring", canBeSecret = false }, { name = "level", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
 }
@@ -2318,46 +2662,60 @@ APIDefs["GetPlayerInfoByGUID"] = {
 APIDefs["GetPowerRegen"] = {
     key = "GetPowerRegen",
     name = "GetPowerRegen",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetPowerRegen",
     params = {  },
     returns = { { name = "basePowerRegen", type = "number", canBeSecret = false }, { name = "castingPowerRegen", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetPowerRegenForPowerType"] = {
     key = "GetPowerRegenForPowerType",
     name = "GetPowerRegenForPowerType",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetPowerRegenForPowerType",
     params = { { name = "powerType", type = "number", default = nil } },
     returns = { { name = "basePowerRegen", type = "number", canBeSecret = false }, { name = "castingPowerRegen", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["GetProtocolTypes"] = {
+    key = "GetProtocolTypes",
+    name = "GetProtocolTypes",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetProtocolTypes",
+    params = {  },
+    returns = { { name = "protocolTypes", type = "ConnectionProtocol", canBeSecret = false } },
     midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetPvpPowerDamage"] = {
     key = "GetPvpPowerDamage",
     name = "GetPvpPowerDamage",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetPvpPowerDamage",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetPvpPowerHealing"] = {
     key = "GetPvpPowerHealing",
     name = "GetPvpPowerHealing",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetPvpPowerHealing",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetRaidDifficultyID"] = {
@@ -2383,26 +2741,52 @@ APIDefs["GetRaidTargetIndex"] = {
     midnightNote = "Secret behavior: SecretReturns, SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["GetRangedAttackPowerForStat"] = {
+    key = "GetRangedAttackPowerForStat",
+    name = "GetRangedAttackPowerForStat",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetRangedAttackPowerForStat",
+    params = { { name = "stat", type = "luaIndex", default = nil }, { name = "value", type = "number", default = nil } },
+    returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["GetRangedCritChance"] = {
     key = "GetRangedCritChance",
     name = "GetRangedCritChance",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetRangedCritChance",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetRangedHaste"] = {
     key = "GetRangedHaste",
     name = "GetRangedHaste",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetRangedHaste",
     params = {  },
+    returns = { { name = "result", type = "number", canBeSecret = false }, { name = "quiverHaste", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
+}
+
+APIDefs["GetRangedHitModifier"] = {
+    key = "GetRangedHitModifier",
+    name = "GetRangedHitModifier",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetRangedHitModifier",
+    params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetRealZoneText"] = {
@@ -2540,6 +2924,28 @@ APIDefs["GetScreenWidth"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["GetScriptBucketThrottleLimits"] = {
+    key = "GetScriptBucketThrottleLimits",
+    name = "GetScriptBucketThrottleLimits",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetScriptBucketThrottleLimits",
+    params = {  },
+    returns = { { name = "limits", type = "ScriptBucketThrottleLimits", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["GetScriptCPUUsage"] = {
+    key = "GetScriptCPUUsage",
+    name = "GetScriptCPUUsage",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetScriptCPUUsage",
+    params = {  },
+    returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["GetSecondsUntilParentalControlsKick"] = {
     key = "GetSecondsUntilParentalControlsKick",
     name = "GetSecondsUntilParentalControlsKick",
@@ -2598,12 +3004,13 @@ APIDefs["GetSheathState"] = {
 APIDefs["GetShieldBlock"] = {
     key = "GetShieldBlock",
     name = "GetShieldBlock",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetShieldBlock",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetSourceLocation"] = {
@@ -2653,82 +3060,123 @@ APIDefs["GetSpecializationNameForSpecID"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["GetSpecializationSystem"] = {
+    key = "GetSpecializationSystem",
+    name = "GetSpecializationSystem",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetSpecializationSystem",
+    params = {  },
+    returns = { { name = "system", type = "SpecializationSystem", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["GetSpeed"] = {
     key = "GetSpeed",
     name = "GetSpeed",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetSpeed",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetSpellBonusDamage"] = {
     key = "GetSpellBonusDamage",
     name = "GetSpellBonusDamage",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetSpellBonusDamage",
     params = { { name = "school", type = "luaIndex", default = nil } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetSpellBonusHealing"] = {
     key = "GetSpellBonusHealing",
     name = "GetSpellBonusHealing",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetSpellBonusHealing",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetSpellCritChance"] = {
     key = "GetSpellCritChance",
     name = "GetSpellCritChance",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetSpellCritChance",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
+}
+
+APIDefs["GetSpellCritChanceFromStat"] = {
+    key = "GetSpellCritChanceFromStat",
+    name = "GetSpellCritChanceFromStat",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "GetSpellCritChanceFromStat",
+    params = { { name = "stat", type = "luaIndex", default = nil }, { name = "value", type = "number", default = nil } },
+    returns = { { name = "spellCritChance", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetSpellHitModifier"] = {
     key = "GetSpellHitModifier",
     name = "GetSpellHitModifier",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetSpellHitModifier",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetSpellPenetration"] = {
     key = "GetSpellPenetration",
     name = "GetSpellPenetration",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetSpellPenetration",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
+}
+
+APIDefs["GetStringFromModifiers"] = {
+    key = "GetStringFromModifiers",
+    name = "GetStringFromModifiers",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetStringFromModifiers",
+    params = { { name = "modifiers", type = "number", default = nil } },
+    returns = { { name = "modifierString", type = "string", canBeSecret = false } },
     midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetSturdiness"] = {
     key = "GetSturdiness",
     name = "GetSturdiness",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetSturdiness",
     params = {  },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["GetSubZoneText"] = {
@@ -2822,28 +3270,40 @@ APIDefs["GetTotemCannotDismiss"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["GetTotemDuration"] = {
+    key = "GetTotemDuration",
+    name = "GetTotemDuration",
+    category = "general",
+    subcategory = "global",
+    funcPath = "GetTotemDuration",
+    params = { { name = "slot", type = "luaIndex", default = nil } },
+    returns = { { name = "duration", type = "LuaDurationObject", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["GetTotemInfo"] = {
     key = "GetTotemInfo",
     name = "GetTotemInfo",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetTotemInfo",
     params = { { name = "slot", type = "luaIndex", default = nil } },
     returns = { { name = "haveTotem", type = "bool", canBeSecret = false }, { name = "totemName", type = "cstring", canBeSecret = false }, { name = "startTime", type = "number", canBeSecret = false }, { name = "duration", type = "number", canBeSecret = false }, { name = "icon", type = "fileID", canBeSecret = false }, { name = "modRate", type = "number", canBeSecret = false }, { name = "spellID", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenTotemSlotSecret, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetTotemTimeLeft"] = {
     key = "GetTotemTimeLeft",
     name = "GetTotemTimeLeft",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetTotemTimeLeft",
     params = { { name = "slot", type = "luaIndex", default = nil } },
     returns = { { name = "timeLeft", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenTotemSlotSecret, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetUICameraInfo"] = {
@@ -2867,7 +3327,7 @@ APIDefs["GetUnitChargedPowerPoints"] = {
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "pointIndices", type = "table", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenUnitChargedPowerPointsRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenUnitPowerRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetUnitEmpowerHoldAtMaxTime"] = {
@@ -2879,7 +3339,7 @@ APIDefs["GetUnitEmpowerHoldAtMaxTime"] = {
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "holdAtMaxTime", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenUnitSpellCastingRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenUnitSpellCastRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetUnitEmpowerMinHoldTime"] = {
@@ -2891,7 +3351,7 @@ APIDefs["GetUnitEmpowerMinHoldTime"] = {
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "minHoldTime", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenUnitSpellCastingRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenUnitSpellCastRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetUnitEmpowerStageDuration"] = {
@@ -2903,7 +3363,7 @@ APIDefs["GetUnitEmpowerStageDuration"] = {
     params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "index", type = "number", default = nil } },
     returns = { { name = "duration", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenUnitSpellCastingRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenUnitSpellCastRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetUnitHealthModifier"] = {
@@ -3017,13 +3477,13 @@ APIDefs["GetUnitPowerModifier"] = {
 APIDefs["GetUnitSpeed"] = {
     key = "GetUnitSpeed",
     name = "GetUnitSpeed",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetUnitSpeed",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "currentSpeed", type = "number", canBeSecret = false }, { name = "runSpeed", type = "number", canBeSecret = false }, { name = "flightSpeed", type = "number", canBeSecret = false }, { name = "swimSpeed", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetUnitTotalModifiedMaxHealthPercent"] = {
@@ -3076,13 +3536,13 @@ APIDefs["GetVehicleUIIndicatorSeat"] = {
 APIDefs["GetVersatilityBonus"] = {
     key = "GetVersatilityBonus",
     name = "GetVersatilityBonus",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "GetVersatilityBonus",
     params = { { name = "combatRating", type = "luaIndex", default = nil } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["GetXPExhaustion"] = {
@@ -3306,6 +3766,17 @@ APIDefs["IsCharacterNewlyBoosted"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["IsCollisionEnabled"] = {
+    key = "IsCollisionEnabled",
+    name = "IsCollisionEnabled",
+    category = "general",
+    subcategory = "global",
+    funcPath = "IsCollisionEnabled",
+    params = {  },
+    returns = { { name = "result", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["IsControlKeyDown"] = {
     key = "IsControlKeyDown",
     name = "IsControlKeyDown",
@@ -3325,6 +3796,17 @@ APIDefs["IsCpuBound"] = {
     funcPath = "IsCpuBound",
     params = {  },
     returns = { { name = "isCpuBound", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["IsCursorVisible"] = {
+    key = "IsCursorVisible",
+    name = "IsCursorVisible",
+    category = "general",
+    subcategory = "global",
+    funcPath = "IsCursorVisible",
+    params = {  },
+    returns = { { name = "visible", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
@@ -3815,13 +4297,13 @@ APIDefs["IsPublicTestClient"] = {
 APIDefs["IsRaidMarkerActive"] = {
     key = "IsRaidMarkerActive",
     name = "IsRaidMarkerActive",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "IsRaidMarkerActive",
     params = { { name = "index", type = "luaIndex", default = nil } },
     returns = { { name = "result", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["IsRaidMarkerSystemEnabled"] = {
@@ -4139,6 +4621,17 @@ APIDefs["Logout"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["MakeModifiers"] = {
+    key = "MakeModifiers",
+    name = "MakeModifiers",
+    category = "general",
+    subcategory = "global",
+    funcPath = "MakeModifiers",
+    params = {  },
+    returns = { { name = "modifiers", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["Mixin"] = {
     key = "Mixin",
     name = "Mixin",
@@ -4254,6 +4747,17 @@ APIDefs["PlaceRaidMarker"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["PlatformIsHandheld"] = {
+    key = "PlatformIsHandheld",
+    name = "PlatformIsHandheld",
+    category = "general",
+    subcategory = "global",
+    funcPath = "PlatformIsHandheld",
+    params = {  },
+    returns = { { name = "isHandheld", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["PlayerCanTeleport"] = {
     key = "PlayerCanTeleport",
     name = "PlayerCanTeleport",
@@ -4268,12 +4772,13 @@ APIDefs["PlayerCanTeleport"] = {
 APIDefs["PlayerEffectiveAttackPower"] = {
     key = "PlayerEffectiveAttackPower",
     name = "PlayerEffectiveAttackPower",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "PlayerEffectiveAttackPower",
     params = {  },
     returns = { { name = "mainHandAttackPower", type = "number", canBeSecret = false }, { name = "offHandAttackPower", type = "number", canBeSecret = false }, { name = "rangedAttackPower", type = "number", canBeSecret = false }, { name = "baseAttackPower", type = "number", canBeSecret = false }, { name = "baseRangedAttackPower", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted",
 }
 
 APIDefs["PlayerGetTimerunningSeasonID"] = {
@@ -4308,6 +4813,18 @@ APIDefs["PlayerIsPVPInactive"] = {
     returns = { { name = "result", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["PlayerIsSpellTarget"] = {
+    key = "PlayerIsSpellTarget",
+    name = "PlayerIsSpellTarget",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "PlayerIsSpellTarget",
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    returns = { { name = "result", type = "bool", canBeSecret = true } },
+    midnightImpact = "HIGH",
+    midnightNote = "Secret behavior: SecretReturns, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["PlayerIsTimerunning"] = {
@@ -4376,6 +4893,28 @@ APIDefs["RandomRoll"] = {
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["ReagentsFromBankAllowed"] = {
+    key = "ReagentsFromBankAllowed",
+    name = "ReagentsFromBankAllowed",
+    category = "general",
+    subcategory = "global",
+    funcPath = "ReagentsFromBankAllowed",
+    params = {  },
+    returns = { { name = "allowed", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["RegionalUniqueNamesEnabled"] = {
+    key = "RegionalUniqueNamesEnabled",
+    name = "RegionalUniqueNamesEnabled",
+    category = "general",
+    subcategory = "global",
+    funcPath = "RegionalUniqueNamesEnabled",
+    params = {  },
+    returns = { { name = "result", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["RegisterEventCallback"] = {
@@ -4904,6 +5443,18 @@ APIDefs["SetPortraitTextureFromCreatureDisplayID"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["SetPreferredGamepadInteractTarget"] = {
+    key = "SetPreferredGamepadInteractTarget",
+    name = "SetPreferredGamepadInteractTarget",
+    category = "general",
+    subcategory = "global",
+    funcPath = "SetPreferredGamepadInteractTarget",
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["SetRaidDifficultyID"] = {
     key = "SetRaidDifficultyID",
     name = "SetRaidDifficultyID",
@@ -4923,18 +5474,6 @@ APIDefs["SetRaidTarget"] = {
     subcategory = "global",
     funcPath = "SetRaidTarget",
     params = { { name = "target", type = "UnitToken", default = "player" }, { name = "userIndex", type = "luaIndex", default = nil } },
-    returns = {  },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
-}
-
-APIDefs["SetTableSecurityOption"] = {
-    key = "SetTableSecurityOption",
-    name = "SetTableSecurityOption",
-    category = "general",
-    subcategory = "global",
-    funcPath = "SetTableSecurityOption",
-    params = { { name = "table", type = "LuaValueVariant", default = nil }, { name = "option", type = "TableSecurityOption", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -4970,10 +5509,32 @@ APIDefs["SetUnitCursorTexture"] = {
     category = "general",
     subcategory = "global",
     funcPath = "SetUnitCursorTexture",
-    params = { { name = "textureObject", type = "SimpleTexture", default = nil }, { name = "unit", type = "UnitToken", default = "player" }, { name = "style", type = "CursorStyle", default = nil }, { name = "includeLowPriority", type = "bool", default = nil } },
+    params = { { name = "textureObject", type = "SimpleTexture", default = nil }, { name = "unit", type = "UnitToken", default = "player" }, { name = "style", type = "CursorStyle", default = nil }, { name = "includeLowPriority", type = "bool", default = nil }, { name = "preferGamepadIcon", type = "bool", default = nil } },
     returns = { { name = "hasCursor", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["ShouldDisplayRaidRolesInSocialFrame"] = {
+    key = "ShouldDisplayRaidRolesInSocialFrame",
+    name = "ShouldDisplayRaidRolesInSocialFrame",
+    category = "general",
+    subcategory = "global",
+    funcPath = "ShouldDisplayRaidRolesInSocialFrame",
+    params = {  },
+    returns = { { name = "result", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["ShouldDisplayStoryModeTooltipInSocialFrame"] = {
+    key = "ShouldDisplayStoryModeTooltipInSocialFrame",
+    name = "ShouldDisplayStoryModeTooltipInSocialFrame",
+    category = "general",
+    subcategory = "global",
+    funcPath = "ShouldDisplayStoryModeTooltipInSocialFrame",
+    params = {  },
+    returns = { { name = "result", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["ShouldShowExpansionUpgradeBanner"] = {
@@ -5501,12 +6062,45 @@ APIDefs["ToggleSheath"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["ToggleSit"] = {
+    key = "ToggleSit",
+    name = "ToggleSit",
+    category = "general",
+    subcategory = "global",
+    funcPath = "ToggleSit",
+    params = {  },
+    returns = {  },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["ToggleTris"] = {
     key = "ToggleTris",
     name = "ToggleTris",
     category = "general",
     subcategory = "global",
     funcPath = "ToggleTris",
+    params = {  },
+    returns = {  },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["TurnOrActionToggle"] = {
+    key = "TurnOrActionToggle",
+    name = "TurnOrActionToggle",
+    category = "general",
+    subcategory = "global",
+    funcPath = "TurnOrActionToggle",
+    params = {  },
+    returns = {  },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["UIReload"] = {
+    key = "UIReload",
+    name = "UIReload",
+    category = "general",
+    subcategory = "global",
+    funcPath = "UIReload",
     params = {  },
     returns = {  },
     midnightImpact = "NORMAL",
@@ -5539,37 +6133,37 @@ APIDefs["UnitAlliedRaceInfo"] = {
 APIDefs["UnitArmor"] = {
     key = "UnitArmor",
     name = "UnitArmor",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitArmor",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "base", type = "number", canBeSecret = false }, { name = "effective", type = "number", canBeSecret = false }, { name = "real", type = "number", canBeSecret = false }, { name = "bonus", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitAttackPower"] = {
     key = "UnitAttackPower",
     name = "UnitAttackPower",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitAttackPower",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "attackPower", type = "number", canBeSecret = false }, { name = "posBuff", type = "number", canBeSecret = false }, { name = "negBuff", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitAttackSpeed"] = {
     key = "UnitAttackSpeed",
     name = "UnitAttackSpeed",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitAttackSpeed",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
-    returns = { { name = "attackSpeed", type = "number", canBeSecret = false }, { name = "offhandAttackSpeed", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    returns = { { name = "attackSpeed", type = "number", canBeSecret = false }, { name = "offhandAttackSpeed", type = "number", canBeSecret = false }, { name = "rangedAttackSpeed", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitBattlePetLevel"] = {
@@ -5614,7 +6208,7 @@ APIDefs["UnitCanAssist"] = {
     category = "general",
     subcategory = "global",
     funcPath = "UnitCanAssist",
-    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "target", type = "UnitToken", default = "player" } },
+    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "target", type = "UnitToken", default = "player" }, { name = "canAssistImmunePC", type = "bool", default = false }, { name = "canAssistUninteractable", type = "bool", default = false } },
     returns = { { name = "result", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -5662,7 +6256,7 @@ APIDefs["UnitCastingDuration"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitCastingDuration",
-    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil } },
     returns = { { name = "duration", type = "LuaDurationObject", canBeSecret = true } },
     midnightImpact = "HIGH",
     midnightNote = "Secret behavior: SecretReturns, SecretArguments=AllowedWhenUntainted",
@@ -5674,10 +6268,10 @@ APIDefs["UnitCastingInfo"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitCastingInfo",
-    params = { { name = "unit", type = "UnitToken", default = "player" } },
-    returns = { { name = "name", type = "cstring", canBeSecret = false }, { name = "displayName", type = "string", canBeSecret = false }, { name = "textureID", type = "fileID", canBeSecret = false }, { name = "startTimeMs", type = "number", canBeSecret = false }, { name = "endTimeMs", type = "number", canBeSecret = false }, { name = "isTradeskill", type = "bool", canBeSecret = false }, { name = "castID", type = "WOWGUID", canBeSecret = false }, { name = "notInterruptible", type = "bool", canBeSecret = false }, { name = "castingSpellID", type = "number", canBeSecret = false } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil } },
+    returns = { { name = "name", type = "cstring", canBeSecret = false }, { name = "displayName", type = "string", canBeSecret = false }, { name = "textureID", type = "fileID", canBeSecret = false }, { name = "startTimeMs", type = "number", canBeSecret = false }, { name = "endTimeMs", type = "number", canBeSecret = false }, { name = "isTradeskill", type = "bool", canBeSecret = false }, { name = "castID", type = "WOWGUID", canBeSecret = false }, { name = "notInterruptible", type = "bool", canBeSecret = false }, { name = "castingSpellID", type = "number", canBeSecret = false }, { name = "castBarID", type = "UnitCastBarID", canBeSecret = false }, { name = "delayTimeMs", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenUnitCastingInfoRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenUnitSpellCastRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitChannelDuration"] = {
@@ -5686,7 +6280,7 @@ APIDefs["UnitChannelDuration"] = {
     category = "general",
     subcategory = "global",
     funcPath = "UnitChannelDuration",
-    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil } },
     returns = { { name = "duration", type = "LuaDurationObject", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -5698,10 +6292,10 @@ APIDefs["UnitChannelInfo"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitChannelInfo",
-    params = { { name = "unit", type = "UnitToken", default = "player" } },
-    returns = { { name = "name", type = "cstring", canBeSecret = false }, { name = "displayName", type = "cstring", canBeSecret = false }, { name = "textureID", type = "fileID", canBeSecret = false }, { name = "startTimeMs", type = "number", canBeSecret = false }, { name = "endTimeMs", type = "number", canBeSecret = false }, { name = "isTradeskill", type = "bool", canBeSecret = false }, { name = "notInterruptible", type = "bool", canBeSecret = false }, { name = "spellID", type = "number", canBeSecret = false }, { name = "isEmpowered", type = "bool", canBeSecret = false }, { name = "numEmpowerStages", type = "number", canBeSecret = false } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil } },
+    returns = { { name = "name", type = "cstring", canBeSecret = false }, { name = "displayName", type = "cstring", canBeSecret = false }, { name = "textureID", type = "fileID", canBeSecret = false }, { name = "startTimeMs", type = "number", canBeSecret = false }, { name = "endTimeMs", type = "number", canBeSecret = false }, { name = "isTradeskill", type = "bool", canBeSecret = false }, { name = "notInterruptible", type = "bool", canBeSecret = false }, { name = "spellID", type = "number", canBeSecret = false }, { name = "isEmpowered", type = "bool", canBeSecret = false }, { name = "numEmpowerStages", type = "number", canBeSecret = false }, { name = "castBarID", type = "UnitCastBarID", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenUnitChannelInfoRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenUnitSpellCastRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitChromieTimeID"] = {
@@ -5719,25 +6313,25 @@ APIDefs["UnitChromieTimeID"] = {
 APIDefs["UnitClass"] = {
     key = "UnitClass",
     name = "UnitClass",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitClass",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "className", type = "cstring", canBeSecret = false }, { name = "classFilename", type = "cstring", canBeSecret = false }, { name = "classID", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitClassBase"] = {
     key = "UnitClassBase",
     name = "UnitClassBase",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitClassBase",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "classFilename", type = "cstring", canBeSecret = false }, { name = "classID", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitClassFromGUID"] = {
@@ -5749,7 +6343,7 @@ APIDefs["UnitClassFromGUID"] = {
     params = { { name = "unitGUID", type = "WOWGUID", default = nil } },
     returns = { { name = "className", type = "cstring", canBeSecret = false }, { name = "classFilename", type = "cstring", canBeSecret = false }, { name = "classID", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
 }
 
 APIDefs["UnitClassification"] = {
@@ -5815,25 +6409,37 @@ APIDefs["UnitCreatureType"] = {
 APIDefs["UnitDamage"] = {
     key = "UnitDamage",
     name = "UnitDamage",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitDamage",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "minDamage", type = "number", canBeSecret = false }, { name = "maxDamage", type = "number", canBeSecret = false }, { name = "offhandMinDamage", type = "number", canBeSecret = false }, { name = "offhandMaxDamage", type = "number", canBeSecret = false }, { name = "posBuff", type = "number", canBeSecret = false }, { name = "negBuff", type = "number", canBeSecret = false }, { name = "percent", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["UnitDefenseSkill"] = {
+    key = "UnitDefenseSkill",
+    name = "UnitDefenseSkill",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "UnitDefenseSkill",
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    returns = { { name = "base", type = "number", canBeSecret = false }, { name = "modifier", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitDetailedThreatSituation"] = {
     key = "UnitDetailedThreatSituation",
     name = "UnitDetailedThreatSituation",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitDetailedThreatSituation",
     params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "mobGUID", type = "UnitToken", default = "player" } },
     returns = { { name = "isTanking", type = "bool", canBeSecret = false }, { name = "status", type = "number", canBeSecret = false }, { name = "scaledPercentage", type = "number", canBeSecret = false }, { name = "rawPercentage", type = "number", canBeSecret = false }, { name = "rawThreat", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitThreatValuesRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitDistanceSquared"] = {
@@ -5856,6 +6462,42 @@ APIDefs["UnitEffectiveLevel"] = {
     funcPath = "UnitEffectiveLevel",
     params = { { name = "name", type = "cstring", default = nil } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["UnitEmpoweredChannelDuration"] = {
+    key = "UnitEmpoweredChannelDuration",
+    name = "UnitEmpoweredChannelDuration",
+    category = "general",
+    subcategory = "global",
+    funcPath = "UnitEmpoweredChannelDuration",
+    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "includeHoldAtMaxTime", type = "bool", default = true } },
+    returns = { { name = "duration", type = "LuaDurationObject", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["UnitEmpoweredStageDurations"] = {
+    key = "UnitEmpoweredStageDurations",
+    name = "UnitEmpoweredStageDurations",
+    category = "general",
+    subcategory = "global",
+    funcPath = "UnitEmpoweredStageDurations",
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    returns = { { name = "duration", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["UnitEmpoweredStagePercentages"] = {
+    key = "UnitEmpoweredStagePercentages",
+    name = "UnitEmpoweredStagePercentages",
+    category = "general",
+    subcategory = "global",
+    funcPath = "UnitEmpoweredStagePercentages",
+    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "includeHoldAtMaxTime", type = "bool", default = true } },
+    returns = { { name = "percentages", type = "table", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -5902,7 +6544,7 @@ APIDefs["UnitGUID"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitGUID",
-    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil } },
     returns = { { name = "result", type = "WOWGUID", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
     midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
@@ -5911,13 +6553,13 @@ APIDefs["UnitGUID"] = {
 APIDefs["UnitGetAvailableRoles"] = {
     key = "UnitGetAvailableRoles",
     name = "UnitGetAvailableRoles",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitGetAvailableRoles",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "tank", type = "bool", canBeSecret = false }, { name = "healer", type = "bool", canBeSecret = false }, { name = "dps", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitGetDetailedHealPrediction"] = {
@@ -5926,7 +6568,7 @@ APIDefs["UnitGetDetailedHealPrediction"] = {
     category = "general",
     subcategory = "global",
     funcPath = "UnitGetDetailedHealPrediction",
-    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "healerUnit", type = "UnitToken", default = "player" }, { name = "healPredictionCalculator", type = "UnitHealPredictionCalculator", default = nil } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "healerUnit", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "healPredictionCalculator", type = "UnitHealPredictionCalculator", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -5938,7 +6580,7 @@ APIDefs["UnitGetIncomingHeals"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitGetIncomingHeals",
-    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "healerGUID", type = "UnitToken", default = "player" } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "healerGUID", type = "UnitTokenPvPRestrictedForAddOns", default = nil } },
     returns = { { name = "result", type = "number", canBeSecret = true } },
     midnightImpact = "HIGH",
     midnightNote = "Secret behavior: SecretReturns, SecretArguments=AllowedWhenUntainted",
@@ -5950,7 +6592,7 @@ APIDefs["UnitGetTotalAbsorbs"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitGetTotalAbsorbs",
-    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil } },
     returns = { { name = "result", type = "number", canBeSecret = true } },
     midnightImpact = "HIGH",
     midnightNote = "Secret behavior: SecretReturns, SecretArguments=AllowedWhenUntainted",
@@ -5962,7 +6604,7 @@ APIDefs["UnitGetTotalHealAbsorbs"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitGetTotalHealAbsorbs",
-    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil } },
     returns = { { name = "result", type = "number", canBeSecret = true } },
     midnightImpact = "HIGH",
     midnightNote = "Secret behavior: SecretReturns, SecretArguments=AllowedWhenUntainted",
@@ -5971,25 +6613,25 @@ APIDefs["UnitGetTotalHealAbsorbs"] = {
 APIDefs["UnitGroupRolesAssigned"] = {
     key = "UnitGroupRolesAssigned",
     name = "UnitGroupRolesAssigned",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitGroupRolesAssigned",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "cstring", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitGroupRolesAssignedEnum"] = {
     key = "UnitGroupRolesAssignedEnum",
     name = "UnitGroupRolesAssignedEnum",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitGroupRolesAssignedEnum",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitHPPerStamina"] = {
@@ -6000,6 +6642,54 @@ APIDefs["UnitHPPerStamina"] = {
     funcPath = "UnitHPPerStamina",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["UnitHasEffectivelyTankAura"] = {
+    key = "UnitHasEffectivelyTankAura",
+    name = "UnitHasEffectivelyTankAura",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "UnitHasEffectivelyTankAura",
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    returns = { { name = "result", type = "bool", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["UnitHasLootInteraction"] = {
+    key = "UnitHasLootInteraction",
+    name = "UnitHasLootInteraction",
+    category = "general",
+    subcategory = "global",
+    funcPath = "UnitHasLootInteraction",
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    returns = { { name = "result", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["UnitHasMouseoverHighlight"] = {
+    key = "UnitHasMouseoverHighlight",
+    name = "UnitHasMouseoverHighlight",
+    category = "general",
+    subcategory = "global",
+    funcPath = "UnitHasMouseoverHighlight",
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    returns = { { name = "result", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["UnitHasPowerType"] = {
+    key = "UnitHasPowerType",
+    name = "UnitHasPowerType",
+    category = "general",
+    subcategory = "global",
+    funcPath = "UnitHasPowerType",
+    params = { { name = "unitToken", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "powerType", type = "PowerType", default = nil } },
+    returns = { { name = "hasPower", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -6046,7 +6736,7 @@ APIDefs["UnitHealth"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitHealth",
-    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "usePredicted", type = "bool", default = true } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "usePredicted", type = "bool", default = true } },
     returns = { { name = "result", type = "number", canBeSecret = true } },
     midnightImpact = "HIGH",
     midnightNote = "Secret behavior: SecretReturns, SecretArguments=AllowedWhenUntainted",
@@ -6058,7 +6748,7 @@ APIDefs["UnitHealthMax"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitHealthMax",
-    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
     midnightNote = "Secret behavior: SecretWhenUnitHealthMaxRestricted, SecretArguments=AllowedWhenUntainted",
@@ -6070,7 +6760,7 @@ APIDefs["UnitHealthMissing"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitHealthMissing",
-    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "usePredicted", type = "bool", default = true } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "usePredicted", type = "bool", default = true } },
     returns = { { name = "result", type = "number", canBeSecret = true } },
     midnightImpact = "HIGH",
     midnightNote = "Secret behavior: SecretReturns, SecretArguments=AllowedWhenUntainted",
@@ -6082,7 +6772,7 @@ APIDefs["UnitHealthPercent"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitHealthPercent",
-    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "usePredicted", type = "bool", default = true }, { name = "curve", type = "LuaCurveObjectBase", default = nil } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "usePredicted", type = "bool", default = true }, { name = "curve", type = "LuaCurveObjectBase", default = nil } },
     returns = { { name = "result", type = "LuaCurveEvaluatedResult", canBeSecret = true } },
     midnightImpact = "HIGH",
     midnightNote = "Secret behavior: SecretWhenCurveSecret, SecretReturns, SecretArguments=AllowedWhenUntainted",
@@ -6103,13 +6793,13 @@ APIDefs["UnitHonor"] = {
 APIDefs["UnitHonorLevel"] = {
     key = "UnitHonorLevel",
     name = "UnitHonorLevel",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitHonorLevel",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitHonorMax"] = {
@@ -6199,13 +6889,13 @@ APIDefs["UnitInPartyShard"] = {
 APIDefs["UnitInRaid"] = {
     key = "UnitInRaid",
     name = "UnitInRaid",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitInRaid",
     params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "partyIndex", type = "luaIndex", default = nil } },
     returns = { { name = "result", type = "luaIndex", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitInRange"] = {
@@ -6271,13 +6961,13 @@ APIDefs["UnitInVehicleHidesPetFrame"] = {
 APIDefs["UnitIsAFK"] = {
     key = "UnitIsAFK",
     name = "UnitIsAFK",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitIsAFK",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitIsBattlePet"] = {
@@ -6319,13 +7009,13 @@ APIDefs["UnitIsBossMob"] = {
 APIDefs["UnitIsCharmed"] = {
     key = "UnitIsCharmed",
     name = "UnitIsCharmed",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitIsCharmed",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitPossessionRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitIsConnected"] = {
@@ -6367,13 +7057,13 @@ APIDefs["UnitIsCorpse"] = {
 APIDefs["UnitIsDND"] = {
     key = "UnitIsDND",
     name = "UnitIsDND",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitIsDND",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitIsDead"] = {
@@ -6463,25 +7153,25 @@ APIDefs["UnitIsGhost"] = {
 APIDefs["UnitIsGroupAssistant"] = {
     key = "UnitIsGroupAssistant",
     name = "UnitIsGroupAssistant",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitIsGroupAssistant",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "isAssistant", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitIsGroupLeader"] = {
     key = "UnitIsGroupLeader",
     name = "UnitIsGroupLeader",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitIsGroupLeader",
     params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "partyCategory", type = "luaIndex", default = nil } },
     returns = { { name = "isLeader", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitIsHumanPlayer"] = {
@@ -6491,6 +7181,18 @@ APIDefs["UnitIsHumanPlayer"] = {
     subcategory = "global",
     funcPath = "UnitIsHumanPlayer",
     params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "partyIndex", type = "luaIndex", default = nil } },
+    returns = { { name = "result", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["UnitIsInInteractRange"] = {
+    key = "UnitIsInInteractRange",
+    name = "UnitIsInInteractRange",
+    category = "general",
+    subcategory = "global",
+    funcPath = "UnitIsInInteractRange",
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -6595,25 +7297,25 @@ APIDefs["UnitIsOtherPlayersPet"] = {
 APIDefs["UnitIsOwnerOrControllerOfUnit"] = {
     key = "UnitIsOwnerOrControllerOfUnit",
     name = "UnitIsOwnerOrControllerOfUnit",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitIsOwnerOrControllerOfUnit",
     params = { { name = "controllingUnit", type = "UnitToken", default = "player" }, { name = "controlledUnit", type = "UnitToken", default = "player" } },
     returns = { { name = "unitIsOwnerOrControllerOfUnit", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitIsPVP"] = {
     key = "UnitIsPVP",
     name = "UnitIsPVP",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitIsPVP",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitIsPVPFreeForAll"] = {
@@ -6652,16 +7354,28 @@ APIDefs["UnitIsPlayer"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
-APIDefs["UnitIsPossessed"] = {
-    key = "UnitIsPossessed",
-    name = "UnitIsPossessed",
+APIDefs["UnitIsPlayerControlledOrGroupMember"] = {
+    key = "UnitIsPlayerControlledOrGroupMember",
+    name = "UnitIsPlayerControlledOrGroupMember",
     category = "general",
     subcategory = "global",
-    funcPath = "UnitIsPossessed",
+    funcPath = "UnitIsPlayerControlledOrGroupMember",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["UnitIsPossessed"] = {
+    key = "UnitIsPossessed",
+    name = "UnitIsPossessed",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "UnitIsPossessed",
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    returns = { { name = "result", type = "bool", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitPossessionRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitIsQuestBoss"] = {
@@ -6679,13 +7393,13 @@ APIDefs["UnitIsQuestBoss"] = {
 APIDefs["UnitIsRaidOfficer"] = {
     key = "UnitIsRaidOfficer",
     name = "UnitIsRaidOfficer",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitIsRaidOfficer",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitIsSameServer"] = {
@@ -6698,18 +7412,6 @@ APIDefs["UnitIsSameServer"] = {
     returns = { { name = "result", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
-}
-
-APIDefs["UnitIsSpellTarget"] = {
-    key = "UnitIsSpellTarget",
-    name = "UnitIsSpellTarget",
-    category = "combat_midnight",
-    subcategory = "global",
-    funcPath = "UnitIsSpellTarget",
-    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "target", type = "UnitToken", default = "player" } },
-    returns = { { name = "result", type = "bool", canBeSecret = true } },
-    midnightImpact = "HIGH",
-    midnightNote = "Secret behavior: SecretReturns, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitIsTapDenied"] = {
@@ -6787,13 +7489,13 @@ APIDefs["UnitIsWildBattlePet"] = {
 APIDefs["UnitLeadsAnyGroup"] = {
     key = "UnitLeadsAnyGroup",
     name = "UnitLeadsAnyGroup",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitLeadsAnyGroup",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "isLeader", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitLevel"] = {
@@ -6817,7 +7519,7 @@ APIDefs["UnitName"] = {
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "unitName", type = "cstring", canBeSecret = false }, { name = "unitServer", type = "cstring", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenTainted",
+    midnightNote = "Secret behavior: SecretWhenUnitNameIdentityRestricted, SecretArguments=AllowedWhenTainted",
 }
 
 APIDefs["UnitNameFromGUID"] = {
@@ -6886,7 +7588,7 @@ APIDefs["UnitOwnerGUID"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitOwnerGUID",
-    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil } },
     returns = { { name = "ownerGUID", type = "WOWGUID", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
     midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
@@ -6910,7 +7612,7 @@ APIDefs["UnitPartialPower"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitPartialPower",
-    params = { { name = "unitToken", type = "UnitToken", default = "player" }, { name = "powerType", type = "PowerType", default = nil }, { name = "unmodified", type = "bool", default = false } },
+    params = { { name = "unitToken", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "powerType", type = "PowerType", default = nil }, { name = "unmodified", type = "bool", default = false } },
     returns = { { name = "partialPower", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
     midnightNote = "Secret behavior: SecretWhenUnitPowerRestricted, SecretArguments=AllowedWhenUntainted",
@@ -6931,13 +7633,13 @@ APIDefs["UnitPercentHealthFromGUID"] = {
 APIDefs["UnitPhaseReason"] = {
     key = "UnitPhaseReason",
     name = "UnitPhaseReason",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitPhaseReason",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "reason", type = "PhaseReason", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitPlayerControlled"] = {
@@ -6994,7 +7696,7 @@ APIDefs["UnitPower"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitPower",
-    params = { { name = "unitToken", type = "UnitToken", default = "player" }, { name = "powerType", type = "PowerType", default = nil }, { name = "unmodified", type = "bool", default = false } },
+    params = { { name = "unitToken", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "powerType", type = "PowerType", default = nil }, { name = "unmodified", type = "bool", default = false } },
     returns = { { name = "power", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
     midnightNote = "Secret behavior: SecretWhenUnitPowerRestricted, SecretArguments=AllowedWhenUntainted",
@@ -7042,7 +7744,7 @@ APIDefs["UnitPowerMax"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitPowerMax",
-    params = { { name = "unitToken", type = "UnitToken", default = "player" }, { name = "powerType", type = "PowerType", default = nil }, { name = "unmodified", type = "bool", default = false } },
+    params = { { name = "unitToken", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "powerType", type = "PowerType", default = nil }, { name = "unmodified", type = "bool", default = false } },
     returns = { { name = "maxPower", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
     midnightNote = "Secret behavior: SecretWhenUnitPowerMaxRestricted, SecretArguments=AllowedWhenUntainted",
@@ -7054,7 +7756,7 @@ APIDefs["UnitPowerMissing"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitPowerMissing",
-    params = { { name = "unitToken", type = "UnitToken", default = "player" }, { name = "powerType", type = "PowerType", default = nil }, { name = "unmodified", type = "bool", default = false } },
+    params = { { name = "unitToken", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "powerType", type = "PowerType", default = nil }, { name = "unmodified", type = "bool", default = false } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
     midnightNote = "Secret behavior: SecretWhenUnitPowerRestricted, SecretArguments=AllowedWhenUntainted",
@@ -7066,7 +7768,7 @@ APIDefs["UnitPowerPercent"] = {
     category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitPowerPercent",
-    params = { { name = "unitToken", type = "UnitToken", default = "player" }, { name = "powerType", type = "PowerType", default = nil }, { name = "unmodified", type = "bool", default = false }, { name = "curve", type = "LuaCurveObjectBase", default = nil } },
+    params = { { name = "unitToken", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "powerType", type = "PowerType", default = nil }, { name = "unmodified", type = "bool", default = false }, { name = "curve", type = "LuaCurveObjectBase", default = nil } },
     returns = { { name = "result", type = "LuaCurveEvaluatedResult", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
     midnightNote = "Secret behavior: SecretWhenUnitPowerRestricted, SecretWhenCurveSecret, SecretArguments=AllowedWhenUntainted",
@@ -7078,7 +7780,7 @@ APIDefs["UnitPowerType"] = {
     category = "general",
     subcategory = "global",
     funcPath = "UnitPowerType",
-    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "index", type = "number", default = 0 } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "index", type = "number", default = 0 } },
     returns = { { name = "powerType", type = "PowerType", canBeSecret = false }, { name = "powerTypeToken", type = "string", canBeSecret = false }, { name = "rgbX", type = "number", canBeSecret = false }, { name = "rgbY", type = "number", canBeSecret = false }, { name = "rgbZ", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -7090,7 +7792,7 @@ APIDefs["UnitPvpClassification"] = {
     category = "general",
     subcategory = "global",
     funcPath = "UnitPvpClassification",
-    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil } },
     returns = { { name = "classification", type = "PvPUnitClassification", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -7123,37 +7825,37 @@ APIDefs["UnitQuestTrivialLevelRangeScaling"] = {
 APIDefs["UnitRace"] = {
     key = "UnitRace",
     name = "UnitRace",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitRace",
-    params = { { name = "name", type = "cstring", default = nil } },
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "localizedRaceName", type = "cstring", canBeSecret = false }, { name = "englishRaceName", type = "cstring", canBeSecret = false }, { name = "raceID", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitRangedAttackPower"] = {
     key = "UnitRangedAttackPower",
     name = "UnitRangedAttackPower",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitRangedAttackPower",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "attackPower", type = "number", canBeSecret = false }, { name = "posBuff", type = "number", canBeSecret = false }, { name = "negBuff", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitRangedDamage"] = {
     key = "UnitRangedDamage",
     name = "UnitRangedDamage",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitRangedDamage",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "speed", type = "number", canBeSecret = false }, { name = "minDamage", type = "number", canBeSecret = false }, { name = "maxDamage", type = "number", canBeSecret = false }, { name = "posBuff", type = "number", canBeSecret = false }, { name = "negBuff", type = "number", canBeSecret = false }, { name = "percent", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitReaction"] = {
@@ -7178,6 +7880,18 @@ APIDefs["UnitRealmRelationship"] = {
     returns = { { name = "realmRelationship", type = "luaIndex", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["UnitResistance"] = {
+    key = "UnitResistance",
+    name = "UnitResistance",
+    category = "combat_midnight",
+    subcategory = "global",
+    funcPath = "UnitResistance",
+    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "damageClass", type = "Damageclass", default = nil } },
+    returns = { { name = "baseResistance", type = "number", canBeSecret = false }, { name = "realResistance", type = "number", canBeSecret = false }, { name = "effectiveResistance", type = "number", canBeSecret = false }, { name = "bonusResistance", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitSelectionColor"] = {
@@ -7231,25 +7945,25 @@ APIDefs["UnitSetRoleEnum"] = {
 APIDefs["UnitSex"] = {
     key = "UnitSex",
     name = "UnitSex",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitSex",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "sex", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitSexBase"] = {
     key = "UnitSexBase",
     name = "UnitSexBase",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitSexBase",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "sex", type = "UnitSex", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitShouldDisplayName"] = {
@@ -7279,13 +7993,13 @@ APIDefs["UnitShouldDisplaySpellTargetName"] = {
 APIDefs["UnitSpellHaste"] = {
     key = "UnitSpellHaste",
     name = "UnitSpellHaste",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitSpellHaste",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitSpellTargetClass"] = {
@@ -7307,7 +8021,7 @@ APIDefs["UnitSpellTargetName"] = {
     subcategory = "global",
     funcPath = "UnitSpellTargetName",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
-    returns = { { name = "targetName", type = "cstring", canBeSecret = true } },
+    returns = { { name = "targetName", type = "string", canBeSecret = true } },
     midnightImpact = "HIGH",
     midnightNote = "Secret behavior: SecretReturns, SecretArguments=AllowedWhenUntainted",
 }
@@ -7318,7 +8032,7 @@ APIDefs["UnitStagger"] = {
     category = "general",
     subcategory = "global",
     funcPath = "UnitStagger",
-    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -7327,13 +8041,13 @@ APIDefs["UnitStagger"] = {
 APIDefs["UnitStat"] = {
     key = "UnitStat",
     name = "UnitStat",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitStat",
     params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "index", type = "luaIndex", default = nil } },
     returns = { { name = "currentStat", type = "number", canBeSecret = false }, { name = "effectiveStat", type = "number", canBeSecret = false }, { name = "statPositiveBuff", type = "number", canBeSecret = false }, { name = "statNegativeBuff", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitSwitchToVehicleSeat"] = {
@@ -7363,37 +8077,37 @@ APIDefs["UnitTargetsVehicleInRaidUI"] = {
 APIDefs["UnitThreatLeadSituation"] = {
     key = "UnitThreatLeadSituation",
     name = "UnitThreatLeadSituation",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitThreatLeadSituation",
     params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "mobGUID", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitThreatStateRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitThreatPercentageOfLead"] = {
     key = "UnitThreatPercentageOfLead",
     name = "UnitThreatPercentageOfLead",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitThreatPercentageOfLead",
     params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "mobGUID", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitThreatValuesRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitThreatSituation"] = {
     key = "UnitThreatSituation",
     name = "UnitThreatSituation",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitThreatSituation",
     params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "mobGUID", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitThreatStateRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitTokenFromGUID"] = {
@@ -7440,6 +8154,18 @@ APIDefs["UnitTrialXP"] = {
     funcPath = "UnitTrialXP",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "result", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["UnitUsesAmmo"] = {
+    key = "UnitUsesAmmo",
+    name = "UnitUsesAmmo",
+    category = "general",
+    subcategory = "global",
+    funcPath = "UnitUsesAmmo",
+    params = { { name = "unit", type = "UnitToken", default = "player" } },
+    returns = { { name = "result", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -7495,13 +8221,13 @@ APIDefs["UnitVehicleSkin"] = {
 APIDefs["UnitWeaponAttackPower"] = {
     key = "UnitWeaponAttackPower",
     name = "UnitWeaponAttackPower",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "global",
     funcPath = "UnitWeaponAttackPower",
     params = { { name = "unit", type = "UnitToken", default = "player" } },
     returns = { { name = "mainHandWeaponAttackPower", type = "number", canBeSecret = false }, { name = "offHandWeaponAttackPower", type = "number", canBeSecret = false }, { name = "rangedWeaponAttackPower", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitStatsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["UnitWidgetSet"] = {
@@ -7689,6 +8415,18 @@ APIDefs["dropsecretaccess"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["dumpobject"] = {
+    key = "dumpobject",
+    name = "dumpobject",
+    category = "general",
+    subcategory = "global",
+    funcPath = "dumpobject",
+    params = { { name = "value", type = "LuaValueReference", default = nil } },
+    returns = { { name = "result", type = "LuaValueReference", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["hasanysecretvalues"] = {
     key = "hasanysecretvalues",
     name = "hasanysecretvalues",
@@ -7781,6 +8519,42 @@ APIDefs["secretwrap"] = {
     funcPath = "secretwrap",
     params = { { name = "values", type = "LuaValueReference", default = nil } },
     returns = { { name = "wrapped", type = "LuaValueReference", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["securecallmethod"] = {
+    key = "securecallmethod",
+    name = "securecallmethod",
+    category = "general",
+    subcategory = "global",
+    funcPath = "securecallmethod",
+    params = { { name = "object", type = "LuaValueReference", default = nil }, { name = "method", type = "cstring", default = nil }, { name = "arguments", type = "LuaValueReference", default = nil } },
+    returns = { { name = "results", type = "LuaValueReference", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["securecopy"] = {
+    key = "securecopy",
+    name = "securecopy",
+    category = "general",
+    subcategory = "global",
+    funcPath = "securecopy",
+    params = { { name = "value", type = "LuaValueReference", default = nil }, { name = "options", type = "SecureCopyOptions", default = nil } },
+    returns = { { name = "copy", type = "LuaValueReference", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["settablesecurity"] = {
+    key = "settablesecurity",
+    name = "settablesecurity",
+    category = "general",
+    subcategory = "global",
+    funcPath = "settablesecurity",
+    params = { { name = "table", type = "LuaValueVariant", default = nil }, { name = "option", type = "TableSecurityOption", default = nil } },
+    returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

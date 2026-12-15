@@ -188,6 +188,17 @@ APIDefs["C_FriendList.GetWhoInfo"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_FriendList.GetWhoRaceFilters"] = {
+    key = "C_FriendList.GetWhoRaceFilters",
+    name = "GetWhoRaceFilters",
+    category = "social",
+    subcategory = "c_friendlist",
+    funcPath = "C_FriendList.GetWhoRaceFilters",
+    params = {  },
+    returns = { { name = "filters", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_FriendList.IsFriend"] = {
     key = "C_FriendList.IsFriend",
     name = "IsFriend",
@@ -222,6 +233,17 @@ APIDefs["C_FriendList.IsIgnoredByGuid"] = {
     returns = { { name = "isIgnored", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_FriendList.IsLegacyFriendSystemEnabled"] = {
+    key = "C_FriendList.IsLegacyFriendSystemEnabled",
+    name = "IsLegacyFriendSystemEnabled",
+    category = "social",
+    subcategory = "c_friendlist",
+    funcPath = "C_FriendList.IsLegacyFriendSystemEnabled",
+    params = {  },
+    returns = { { name = "isLegacyFriendSystemEnabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["C_FriendList.IsOnIgnoredList"] = {
@@ -266,7 +288,7 @@ APIDefs["C_FriendList.SendWho"] = {
     category = "social",
     subcategory = "c_friendlist",
     funcPath = "C_FriendList.SendWho",
-    params = { { name = "filter", type = "cstring", default = nil }, { name = "origin", type = "number", default = nil } },
+    params = { { name = "filter", type = "cstring", default = nil }, { name = "origin", type = "number", default = nil }, { name = "filters", type = "SendWhoFilters", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -349,7 +371,7 @@ APIDefs["C_FriendList.SortWho"] = {
     category = "social",
     subcategory = "c_friendlist",
     funcPath = "C_FriendList.SortWho",
-    params = { { name = "sorting", type = "cstring", default = nil } },
+    params = { { name = "sorting", type = "cstring", default = nil }, { name = "ascending", type = "bool", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",

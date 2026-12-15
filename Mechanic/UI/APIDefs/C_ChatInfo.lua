@@ -2,6 +2,17 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_ChatInfo.AreOutgoingAddonChatMessagesRestricted"] = {
+    key = "C_ChatInfo.AreOutgoingAddonChatMessagesRestricted",
+    name = "AreOutgoingAddonChatMessagesRestricted",
+    category = "social",
+    subcategory = "c_chatinfo",
+    funcPath = "C_ChatInfo.AreOutgoingAddonChatMessagesRestricted",
+    params = {  },
+    returns = { { name = "isRestricted", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_ChatInfo.CanPlayerSpeakLanguage"] = {
     key = "C_ChatInfo.CanPlayerSpeakLanguage",
     name = "CanPlayerSpeakLanguage",
@@ -254,7 +265,7 @@ APIDefs["C_ChatInfo.InChatMessagingLockdown"] = {
     subcategory = "c_chatinfo",
     funcPath = "C_ChatInfo.InChatMessagingLockdown",
     params = {  },
-    returns = { { name = "isRestricted", type = "bool", canBeSecret = false }, { name = "lockdownReason", type = "ChatMessagingLockdownReason", canBeSecret = false } },
+    returns = { { name = "isRestricted", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 

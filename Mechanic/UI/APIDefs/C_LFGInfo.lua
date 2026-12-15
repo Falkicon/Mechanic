@@ -115,6 +115,17 @@ APIDefs["C_LFGInfo.DoesCrossFactionQueueRequireFullPremade"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_LFGInfo.GetActiveLFGDungeonName"] = {
+    key = "C_LFGInfo.GetActiveLFGDungeonName",
+    name = "GetActiveLFGDungeonName",
+    category = "general",
+    subcategory = "c_lfginfo",
+    funcPath = "C_LFGInfo.GetActiveLFGDungeonName",
+    params = {  },
+    returns = { { name = "name", type = "string", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_LFGInfo.GetAllEntriesForCategory"] = {
     key = "C_LFGInfo.GetAllEntriesForCategory",
     name = "GetAllEntriesForCategory",
@@ -207,6 +218,17 @@ APIDefs["C_LFGInfo.IsInLFGFollowerDungeon"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_LFGInfo.IsInMatchmadeRaidWithoutRoleRequirements"] = {
+    key = "C_LFGInfo.IsInMatchmadeRaidWithoutRoleRequirements",
+    name = "IsInMatchmadeRaidWithoutRoleRequirements",
+    category = "general",
+    subcategory = "c_lfginfo",
+    funcPath = "C_LFGInfo.IsInMatchmadeRaidWithoutRoleRequirements",
+    params = {  },
+    returns = { { name = "result", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_LFGInfo.IsLFDEnabled"] = {
     key = "C_LFGInfo.IsLFDEnabled",
     name = "IsLFDEnabled",
@@ -238,5 +260,16 @@ APIDefs["C_LFGInfo.IsLFREnabled"] = {
     funcPath = "C_LFGInfo.IsLFREnabled",
     params = {  },
     returns = { { name = "enabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_LFGInfo.LeaveInstanceBySpell"] = {
+    key = "C_LFGInfo.LeaveInstanceBySpell",
+    name = "LeaveInstanceBySpell",
+    category = "general",
+    subcategory = "c_lfginfo",
+    funcPath = "C_LFGInfo.LeaveInstanceBySpell",
+    params = {  },
+    returns = {  },
     midnightImpact = "NORMAL",
 }

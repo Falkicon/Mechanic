@@ -26,6 +26,18 @@ APIDefs["C_DeathRecap.GetRecapLink"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_DeathRecap.GetRecapMaxHealth"] = {
+    key = "C_DeathRecap.GetRecapMaxHealth",
+    name = "GetRecapMaxHealth",
+    category = "general",
+    subcategory = "c_deathrecap",
+    funcPath = "C_DeathRecap.GetRecapMaxHealth",
+    params = { { name = "recapID", type = "number", default = nil } },
+    returns = { { name = "maxHealth", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_DeathRecap.HasRecapEvents"] = {
     key = "C_DeathRecap.HasRecapEvents",
     name = "HasRecapEvents",

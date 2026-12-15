@@ -12,8 +12,8 @@ This module creates a showcase MCP server with:
 import json
 import re
 from typing import Any, Dict, List, Optional, Type
-from pydantic import BaseModel
 
+from pydantic import BaseModel
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # TOOL METADATA - Categorization and Examples

@@ -83,6 +83,18 @@ APIDefs["C_Item.ConfirmBindOnUse"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_Item.ConfirmDeleteItem"] = {
+    key = "C_Item.ConfirmDeleteItem",
+    name = "ConfirmDeleteItem",
+    category = "item",
+    subcategory = "c_item",
+    funcPath = "C_Item.ConfirmDeleteItem",
+    params = { { name = "itemGUID", type = "WOWGUID", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_Item.ConfirmNoRefundOnUse"] = {
     key = "C_Item.ConfirmNoRefundOnUse",
     name = "ConfirmNoRefundOnUse",
@@ -103,6 +115,18 @@ APIDefs["C_Item.ConfirmOnUse"] = {
     params = {  },
     returns = {  },
     midnightImpact = "NORMAL",
+}
+
+APIDefs["C_Item.DeleteItem"] = {
+    key = "C_Item.DeleteItem",
+    name = "DeleteItem",
+    category = "item",
+    subcategory = "c_item",
+    funcPath = "C_Item.DeleteItem",
+    params = { { name = "itemGUID", type = "WOWGUID", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Item.DoesItemContainSpec"] = {
@@ -149,6 +173,18 @@ APIDefs["C_Item.DoesItemMatchBonusTreeReplacement"] = {
     funcPath = "C_Item.DoesItemMatchBonusTreeReplacement",
     params = { { name = "itemLoc", type = "ItemLocation", default = nil } },
     returns = { { name = "matchesBonusTree", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_Item.DoesItemMatchSpellItemCondition"] = {
+    key = "C_Item.DoesItemMatchSpellItemCondition",
+    name = "DoesItemMatchSpellItemCondition",
+    category = "item",
+    subcategory = "c_item",
+    funcPath = "C_Item.DoesItemMatchSpellItemCondition",
+    params = { { name = "itemLoc", type = "ItemLocation", default = nil } },
+    returns = { { name = "matches", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -869,6 +905,18 @@ APIDefs["C_Item.GetStackCount"] = {
     funcPath = "C_Item.GetStackCount",
     params = { { name = "itemLocation", type = "ItemLocation", default = nil } },
     returns = { { name = "stackCount", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_Item.GetWeaponEnchantInfo"] = {
+    key = "C_Item.GetWeaponEnchantInfo",
+    name = "GetWeaponEnchantInfo",
+    category = "item",
+    subcategory = "c_item",
+    funcPath = "C_Item.GetWeaponEnchantInfo",
+    params = { { name = "weaponSlot", type = "WeaponSlot", default = nil } },
+    returns = { { name = "enchants", type = "table", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

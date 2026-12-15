@@ -319,7 +319,7 @@ APIDefs["C_TooltipInfo.GetItemByID"] = {
     category = "ui",
     subcategory = "c_tooltipinfo",
     funcPath = "C_TooltipInfo.GetItemByID",
-    params = { { name = "itemID", type = "number", default = nil }, { name = "quality", type = "number", default = nil } },
+    params = { { name = "itemID", type = "number", default = nil }, { name = "quality", type = "number", default = nil }, { name = "itemContext", type = "number", default = nil }, { name = "treasureContextLevel", type = "number", default = nil } },
     returns = { { name = "data", type = "TooltipData", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -378,7 +378,7 @@ APIDefs["C_TooltipInfo.GetLFGDungeonShortageReward"] = {
     category = "ui",
     subcategory = "c_tooltipinfo",
     funcPath = "C_TooltipInfo.GetLFGDungeonShortageReward",
-    params = { { name = "dungeonID", type = "number", default = nil }, { name = "shortageSeverity", type = "number", default = nil }, { name = "lootIndex", type = "luaIndex", default = nil } },
+    params = { { name = "dungeonID", type = "number", default = nil }, { name = "shortageSeverity", type = "luaIndex", default = nil }, { name = "lootIndex", type = "luaIndex", default = nil } },
     returns = { { name = "data", type = "TooltipData", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -415,6 +415,18 @@ APIDefs["C_TooltipInfo.GetLootRollItem"] = {
     subcategory = "c_tooltipinfo",
     funcPath = "C_TooltipInfo.GetLootRollItem",
     params = { { name = "id", type = "number", default = nil } },
+    returns = { { name = "data", type = "TooltipData", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_TooltipInfo.GetMawBuff"] = {
+    key = "C_TooltipInfo.GetMawBuff",
+    name = "GetMawBuff",
+    category = "ui",
+    subcategory = "c_tooltipinfo",
+    funcPath = "C_TooltipInfo.GetMawBuff",
+    params = { { name = "index", type = "luaIndex", default = nil } },
     returns = { { name = "data", type = "TooltipData", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -461,7 +473,7 @@ APIDefs["C_TooltipInfo.GetMountBySpellID"] = {
     category = "ui",
     subcategory = "c_tooltipinfo",
     funcPath = "C_TooltipInfo.GetMountBySpellID",
-    params = { { name = "spellID", type = "number", default = nil }, { name = "checkIndoors", type = "bool", default = nil } },
+    params = { { name = "spellID", type = "SpellIdentifier", default = nil }, { name = "checkIndoors", type = "bool", default = nil } },
     returns = { { name = "data", type = "TooltipData", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
@@ -759,7 +771,7 @@ APIDefs["C_TooltipInfo.GetSpellByID"] = {
     category = "ui",
     subcategory = "c_tooltipinfo",
     funcPath = "C_TooltipInfo.GetSpellByID",
-    params = { { name = "spellID", type = "number", default = nil }, { name = "isPet", type = "bool", default = nil }, { name = "showSubtext", type = "bool", default = nil }, { name = "dontOverride", type = "bool", default = nil }, { name = "difficultyID", type = "number", default = nil }, { name = "isLink", type = "bool", default = nil } },
+    params = { { name = "spellID", type = "SpellIdentifier", default = nil }, { name = "isPet", type = "bool", default = nil }, { name = "showSubtext", type = "bool", default = nil }, { name = "dontOverride", type = "bool", default = nil }, { name = "difficultyID", type = "number", default = nil }, { name = "isLink", type = "bool", default = nil } },
     returns = { { name = "data", type = "TooltipData", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
@@ -855,7 +867,7 @@ APIDefs["C_TooltipInfo.GetUnit"] = {
     category = "ui",
     subcategory = "c_tooltipinfo",
     funcPath = "C_TooltipInfo.GetUnit",
-    params = { { name = "unit", type = "UnitToken", default = "player" }, { name = "hideStatus", type = "bool", default = nil } },
+    params = { { name = "unit", type = "UnitTokenPvPRestrictedForAddOns", default = nil }, { name = "hideStatus", type = "bool", default = nil } },
     returns = { { name = "data", type = "TooltipData", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -867,10 +879,10 @@ APIDefs["C_TooltipInfo.GetUnitAura"] = {
     category = "combat_midnight",
     subcategory = "c_tooltipinfo",
     funcPath = "C_TooltipInfo.GetUnitAura",
-    params = { { name = "unitToken", type = "UnitToken", default = "player" }, { name = "index", type = "luaIndex", default = nil }, { name = "filter", type = "AuraFilters", default = nil } },
+    params = { { name = "unitToken", type = "UnitTokenRestrictedForAddOns", default = nil }, { name = "index", type = "luaIndex", default = nil }, { name = "filter", type = "AuraFilters", default = nil } },
     returns = { { name = "data", type = "TooltipData", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenUnitAuraIndexRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenUnitAuraRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_TooltipInfo.GetUnitAuraByAuraInstanceID"] = {
@@ -879,10 +891,10 @@ APIDefs["C_TooltipInfo.GetUnitAuraByAuraInstanceID"] = {
     category = "combat_midnight",
     subcategory = "c_tooltipinfo",
     funcPath = "C_TooltipInfo.GetUnitAuraByAuraInstanceID",
-    params = { { name = "unitToken", type = "UnitToken", default = "player" }, { name = "auraInstanceID", type = "number", default = nil }, { name = "filter", type = "AuraFilters", default = nil } },
+    params = { { name = "unitToken", type = "UnitTokenRestrictedForAddOns", default = nil }, { name = "auraInstanceID", type = "number", default = nil }, { name = "filter", type = "AuraFilters", default = nil } },
     returns = { { name = "data", type = "TooltipData", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenInCombat, SecretArguments=AllowedWhenTainted",
+    midnightNote = "Secret behavior: SecretWhenUnitAuraRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_TooltipInfo.GetUnitBuff"] = {
@@ -891,10 +903,10 @@ APIDefs["C_TooltipInfo.GetUnitBuff"] = {
     category = "combat_midnight",
     subcategory = "c_tooltipinfo",
     funcPath = "C_TooltipInfo.GetUnitBuff",
-    params = { { name = "unitToken", type = "UnitToken", default = "player" }, { name = "index", type = "luaIndex", default = nil }, { name = "filter", type = "AuraFilters", default = nil } },
+    params = { { name = "unitToken", type = "UnitTokenRestrictedForAddOns", default = nil }, { name = "index", type = "luaIndex", default = nil }, { name = "filter", type = "AuraFilters", default = nil } },
     returns = { { name = "data", type = "TooltipData", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenUnitAuraIndexRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenUnitAuraRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_TooltipInfo.GetUnitBuffByAuraInstanceID"] = {
@@ -903,10 +915,10 @@ APIDefs["C_TooltipInfo.GetUnitBuffByAuraInstanceID"] = {
     category = "combat_midnight",
     subcategory = "c_tooltipinfo",
     funcPath = "C_TooltipInfo.GetUnitBuffByAuraInstanceID",
-    params = { { name = "unitToken", type = "UnitToken", default = "player" }, { name = "auraInstanceID", type = "number", default = nil }, { name = "filter", type = "AuraFilters", default = nil } },
+    params = { { name = "unitToken", type = "UnitTokenRestrictedForAddOns", default = nil }, { name = "auraInstanceID", type = "number", default = nil }, { name = "filter", type = "AuraFilters", default = nil } },
     returns = { { name = "data", type = "TooltipData", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenUnpackedUnitAuraInstanceRestricted, SecretArguments=AllowedWhenTainted",
+    midnightNote = "Secret behavior: SecretWhenUnitAuraRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_TooltipInfo.GetUnitDebuff"] = {
@@ -915,10 +927,10 @@ APIDefs["C_TooltipInfo.GetUnitDebuff"] = {
     category = "combat_midnight",
     subcategory = "c_tooltipinfo",
     funcPath = "C_TooltipInfo.GetUnitDebuff",
-    params = { { name = "unitToken", type = "UnitToken", default = "player" }, { name = "index", type = "luaIndex", default = nil }, { name = "filter", type = "AuraFilters", default = nil } },
+    params = { { name = "unitToken", type = "UnitTokenRestrictedForAddOns", default = nil }, { name = "index", type = "luaIndex", default = nil }, { name = "filter", type = "AuraFilters", default = nil } },
     returns = { { name = "data", type = "TooltipData", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenUnitAuraIndexRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenUnitAuraRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_TooltipInfo.GetUnitDebuffByAuraInstanceID"] = {
@@ -927,10 +939,10 @@ APIDefs["C_TooltipInfo.GetUnitDebuffByAuraInstanceID"] = {
     category = "combat_midnight",
     subcategory = "c_tooltipinfo",
     funcPath = "C_TooltipInfo.GetUnitDebuffByAuraInstanceID",
-    params = { { name = "unitToken", type = "UnitToken", default = "player" }, { name = "auraInstanceID", type = "number", default = nil }, { name = "filter", type = "AuraFilters", default = nil } },
+    params = { { name = "unitToken", type = "UnitTokenRestrictedForAddOns", default = nil }, { name = "auraInstanceID", type = "number", default = nil }, { name = "filter", type = "AuraFilters", default = nil } },
     returns = { { name = "data", type = "TooltipData", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenUnpackedUnitAuraInstanceRestricted, SecretArguments=AllowedWhenTainted",
+    midnightNote = "Secret behavior: SecretWhenUnitAuraRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_TooltipInfo.GetUpgradeItem"] = {

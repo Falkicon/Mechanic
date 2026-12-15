@@ -14,6 +14,28 @@ APIDefs["C_NeighborhoodInitiative.AddTrackedInitiativeTask"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_NeighborhoodInitiative.GetActiveNeighborhood"] = {
+    key = "C_NeighborhoodInitiative.GetActiveNeighborhood",
+    name = "GetActiveNeighborhood",
+    category = "general",
+    subcategory = "c_neighborhoodinitiative",
+    funcPath = "C_NeighborhoodInitiative.GetActiveNeighborhood",
+    params = {  },
+    returns = { { name = "neighborhoodGUID", type = "WOWGUID", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_NeighborhoodInitiative.GetAvailableHouseXP"] = {
+    key = "C_NeighborhoodInitiative.GetAvailableHouseXP",
+    name = "GetAvailableHouseXP",
+    category = "general",
+    subcategory = "c_neighborhoodinitiative",
+    funcPath = "C_NeighborhoodInitiative.GetAvailableHouseXP",
+    params = {  },
+    returns = { { name = "availabeXP", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_NeighborhoodInitiative.GetInitiativeActivityLogInfo"] = {
     key = "C_NeighborhoodInitiative.GetInitiativeActivityLogInfo",
     name = "GetInitiativeActivityLogInfo",
@@ -45,6 +67,18 @@ APIDefs["C_NeighborhoodInitiative.GetInitiativeTaskInfo"] = {
     funcPath = "C_NeighborhoodInitiative.GetInitiativeTaskInfo",
     params = { { name = "initiativeTaskID", type = "number", default = nil } },
     returns = { { name = "info", type = "InitiativeTaskInfo", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_NeighborhoodInitiative.GetInitiativeTaskRewardScaling"] = {
+    key = "C_NeighborhoodInitiative.GetInitiativeTaskRewardScaling",
+    name = "GetInitiativeTaskRewardScaling",
+    category = "general",
+    subcategory = "c_neighborhoodinitiative",
+    funcPath = "C_NeighborhoodInitiative.GetInitiativeTaskRewardScaling",
+    params = { { name = "taskID", type = "number", default = nil }, { name = "numItems", type = "number", default = nil } },
+    returns = { { name = "scaledAmount", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -112,6 +146,17 @@ APIDefs["C_NeighborhoodInitiative.IsViewingActiveNeighborhood"] = {
     funcPath = "C_NeighborhoodInitiative.IsViewingActiveNeighborhood",
     params = {  },
     returns = { { name = "isViewingActiveNeighborhood", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_NeighborhoodInitiative.PlayerHasInitiativeAccess"] = {
+    key = "C_NeighborhoodInitiative.PlayerHasInitiativeAccess",
+    name = "PlayerHasInitiativeAccess",
+    category = "general",
+    subcategory = "c_neighborhoodinitiative",
+    funcPath = "C_NeighborhoodInitiative.PlayerHasInitiativeAccess",
+    params = {  },
+    returns = { { name = "success", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 

@@ -24,6 +24,17 @@ APIDefs["C_HeirloomInfo.AreAllSourceFiltersChecked"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_HeirloomInfo.HeirloomsAvailable"] = {
+    key = "C_HeirloomInfo.HeirloomsAvailable",
+    name = "HeirloomsAvailable",
+    category = "general",
+    subcategory = "c_heirloominfo",
+    funcPath = "C_HeirloomInfo.HeirloomsAvailable",
+    params = {  },
+    returns = { { name = "areHeirloomsAvailable", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_HeirloomInfo.IsHeirloomSourceValid"] = {
     key = "C_HeirloomInfo.IsHeirloomSourceValid",
     name = "IsHeirloomSourceValid",

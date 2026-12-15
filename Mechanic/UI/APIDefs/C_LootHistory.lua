@@ -54,7 +54,7 @@ APIDefs["C_LootHistory.GetSortedInfoForDrop"] = {
     category = "item",
     subcategory = "c_loothistory",
     funcPath = "C_LootHistory.GetSortedInfoForDrop",
-    params = { { name = "encounterID", type = "number", default = nil }, { name = "lootListID", type = "number", default = nil } },
+    params = { { name = "encounterID", type = "number", default = nil }, { name = "lootListKey", type = "number", default = nil } },
     returns = { { name = "info", type = "EncounterLootDropInfo", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",

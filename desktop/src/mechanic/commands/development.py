@@ -17,10 +17,10 @@ from pydantic import BaseModel, Field
 
 from ..analysis_common import find_addon_tocs
 from ..config import find_addon_path
-from ..lua_tokenizer import NAME as LUA_NAME, tokenize as tokenize_lua
+from ..lua_tokenizer import NAME as LUA_NAME
+from ..lua_tokenizer import tokenize as tokenize_lua
 from ..resources import resource_path
 from ._common import addon_not_found, is_under_libs
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SCHEMAS

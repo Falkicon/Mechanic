@@ -1,3 +1,15 @@
+import asyncio
+import sys
+import warnings
+from pathlib import Path
+from typing import Any, Dict, List
+
+from afd import CommandResult, error, success
+from afd.core.metadata import create_source
+from afd.server import create_server
+from pydantic import BaseModel, Field
+
+from .. import __version__
 from ..targets import (
     DiagnosticTarget,
     SelectedTarget,
@@ -5,16 +17,6 @@ from ..targets import (
     select_target,
     targets_for_file,
 )
-from afd import CommandResult, success, error
-from afd.server import create_server
-from afd.core.metadata import create_source
-from pathlib import Path
-from pydantic import BaseModel, Field
-from typing import Dict, Any, List
-from .. import __version__
-import asyncio
-import sys
-import warnings
 
 # Mechanic registers dotted registry names (e.g. addon.output) and translates
 # them to kebab-case in mcp_server.py; suppress AFD 0.14's naming UserWarning.
@@ -126,18 +128,19 @@ async def parse_sv(
                 selected = resolved
 
         # Map key 'testResults' to 'tests' - preserve test ID as 'name'
-        if isinstance(addon_data, dict):
-            if "testResults" in addon_data and "tests" not in addon_data:
-                # Convert { "test_id": {passed, message, ...} } to [ {name, passed, ...} ]
-                tests = []
-                results = addon_data["testResults"]
-                for test_id, result in (
-                    results.items() if isinstance(results, dict) else ()
-                ):
-                    if isinstance(result, dict):
-                        test_entry = {"name": test_id, **result}
-                        tests.append(test_entry)
-                addon_data = {**addon_data, "tests": tests}
+        if (
+            isinstance(addon_data, dict)
+            and "testResults" in addon_data
+            and "tests" not in addon_data
+        ):
+            # Convert { "test_id": {passed, message, ...} } to [ {name, passed, ...} ]
+            tests = []
+            results = addon_data["testResults"]
+            for test_id, result in results.items() if isinstance(results, dict) else ():
+                if isinstance(result, dict):
+                    test_entry = {"name": test_id, **result}
+                    tests.append(test_entry)
+            addon_data = {**addon_data, "tests": tests}
 
         src = create_source(
             type="file",
@@ -167,8 +170,9 @@ async def parse_sv(
 async def get_metrics(
     input: Dict[str, Any], context: Any = None
 ) -> CommandResult[Dict[str, Any]]:
-    import sys
     import sqlite3
+    import sys
+
     from ..config import get_data_dir
     from ..storage import Storage
 

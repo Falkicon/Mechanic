@@ -89,15 +89,16 @@ def _target(request: InterfaceInput) -> str:
 
 
 def _replace(path: Path, data: bytes) -> None:
-    temp = NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False)
-    pending = Path(temp.name)
+    pending: Path | None = None
     try:
-        with temp:
+        with NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as temp:
+            pending = Path(temp.name)
             temp.write(data)
         pending.chmod(path.stat().st_mode)
         pending.replace(path)
     finally:
-        pending.unlink(missing_ok=True)
+        if pending is not None:
+            pending.unlink(missing_ok=True)
 
 
 def _update(request: InterfaceInput) -> CommandResult[InterfaceOutput]:
