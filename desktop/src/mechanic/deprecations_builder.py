@@ -17,6 +17,11 @@ Sources (read-only):
   are skipped so current symbols are not flagged as deprecated.
 * ``*TransitionGuide.lua`` - the "Converted Functions" lines of Blizzard's
   migration guides (``IsUsableSpell(spellID/name) = C_Spell.IsSpellUsable(...)``).
+* ``Blizzard_APIDocumentationGenerated/*.lua`` (when present) - validates
+  ``C_*`` replacement targets against Blizzard's public API docs so shims
+  pointing at methods absent from public docs or relocated to ``SecureOnly``
+  namespaces keep the deprecation warning while omitting unsupported replacement
+  suggestions.
 
 A few well-known moves whose shims no longer exist in the source are listed in
 ``CURATED`` and marked ``"origin": "curated"``.
@@ -28,7 +33,7 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Tuple
 
 from .resources import resource_path
 
@@ -48,6 +53,9 @@ _GUIDE_LINE = re.compile(
 )
 _VERSION_IN_NAME = re.compile(r"(\d+)_(\d+)_(\d+)")
 _VERSION_IN_TEXT = re.compile(r"deprecated in (\d+\.\d+\.\d+)", re.IGNORECASE)
+_DOC_NAMESPACE = re.compile(r'Namespace\s*=\s*"([^"]+)"')
+_DOC_ENVIRONMENT = re.compile(r'Environment\s*=\s*"([^"]+)"')
+_DOC_FUNCTION = re.compile(r'Name\s*=\s*"([A-Za-z0-9_]+)"\s*,\s+Type\s*=\s*"Function"')
 _LITERALS = {"nil", "true", "false"}
 _CLASSIC_FLAVOR_SUFFIXES = ("_vanilla", "_tbc", "_wrath", "_cata", "_mists")
 
@@ -334,6 +342,72 @@ def _resolve_chained_replacements(apis: Dict[str, dict]) -> None:
             )
 
 
+def _load_api_doc_index(
+    source_dir: Path,
+) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]]]:
+    """Index documented ``C_*`` functions by namespace into public vs ``SecureOnly``."""
+    public_by_ns: Dict[str, Set[str]] = {}
+    secure_by_ns: Dict[str, Set[str]] = {}
+    doc_dirs = sorted(
+        p for p in source_dir.rglob("Blizzard_APIDocumentationGenerated") if p.is_dir()
+    )
+    for doc_dir in doc_dirs:
+        for doc_file in sorted(doc_dir.glob("*.lua")):
+            text = doc_file.read_text(encoding="utf-8", errors="replace")
+            ns_match = _DOC_NAMESPACE.search(text)
+            if not ns_match:
+                continue
+            namespace = ns_match.group(1)
+            if not namespace.startswith("C_"):
+                continue
+            env_match = _DOC_ENVIRONMENT.search(text)
+            env = env_match.group(1) if env_match else "All"
+            target_index = secure_by_ns if env == "SecureOnly" else public_by_ns
+            target_index.setdefault(namespace, set()).update(
+                _DOC_FUNCTION.findall(text)
+            )
+    return public_by_ns, secure_by_ns
+
+
+def _strip_unavailable_replacements(apis: Dict[str, dict], source_dir: Path) -> None:
+    """Clear ``C_*`` replacement suggestions absent from public API docs or ``SecureOnly``."""
+    public_by_ns, secure_by_ns = _load_api_doc_index(source_dir)
+    if not public_by_ns and not secure_by_ns:
+        return
+
+    secure_note = (
+        "No public addon replacement; Blizzard relocated this functionality "
+        "to the secure environment."
+    )
+    missing_note = "No public replacement documented in Blizzard API documentation."
+
+    def unavailable_reason(target: str) -> Optional[str]:
+        if not target.startswith("C_") or "." not in target:
+            return None
+        namespace, func_name = target.split(".", 1)
+        if namespace in secure_by_ns and func_name in secure_by_ns[namespace]:
+            return secure_note
+        if namespace in public_by_ns and func_name not in public_by_ns[namespace]:
+            if func_name in secure_by_ns.get(f"{namespace}Secure", ()):
+                return secure_note
+            return missing_note
+        return None
+
+    for entry in apis.values():
+        reason = unavailable_reason(entry["new"])
+        if reason:
+            entry["new"] = ""
+            if reason not in entry["notes"]:
+                entry["notes"] = f"{entry['notes']} {reason}".strip()
+        if "Also: " in entry["notes"]:
+            cleaned = re.sub(
+                rf"\s*Also: ({_NAME})",
+                lambda m: "" if unavailable_reason(m.group(1)) else m.group(0),
+                entry["notes"],
+            )
+            entry["notes"] = cleaned.strip()
+
+
 def build_database(source_dir: Path, source_commit: Optional[str] = None) -> dict:
     source_dir = Path(source_dir)
     apis: Dict[str, dict] = {}
@@ -369,6 +443,7 @@ def build_database(source_dir: Path, source_commit: Optional[str] = None) -> dic
             old, _entry(old, new, since, "", "curated") | {"category": category}
         )
     _resolve_chained_replacements(apis)
+    _strip_unavailable_replacements(apis, source_dir)
 
     ui_version = _source_version(source_dir)
     return {

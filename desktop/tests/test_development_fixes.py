@@ -826,6 +826,91 @@ end
     )
 
 
+def test_build_database_omits_secure_only_and_non_public_replacements(tmp_path):
+    root = tmp_path / "wow-ui-source"
+    addons = root / "Interface" / "AddOns"
+    files = {
+        "Blizzard_DeprecatedCombatLog/Deprecated_CombatLog.lua": """\
+do
+	CombatLog_Object_IsA = C_CombatLog.DoesObjectMatchFilter;
+	CombatLogAddFilter = C_CombatLog.AddEventFilter;
+	CombatLogClearEntries = C_CombatLog.ClearEntries;
+	CombatLogGetCurrentEntry = C_CombatLog.GetCurrentEntryInfo;
+	CombatLogGetCurrentEventInfo = C_CombatLog.GetCurrentEventInfo;
+	CombatLogGetNumEntries = C_CombatLog.GetEntryCount;
+	CombatLogResetFilter = C_CombatLog.ClearEventFilters;
+	CombatLogShowCurrentEntry = C_CombatLog.ShouldShowCurrentEntry;
+	CombatLogDirectSecure = C_PingSecure.SendPing;
+	CombatLogMissingPublic = C_CombatLog.NonExistentMethod;
+end
+""",
+        "Blizzard_APIDocumentationGenerated/CombatLogDocumentation.lua": """\
+local CombatLog = {
+	Namespace = "C_CombatLog",
+	Environment = "All",
+	Functions = {
+		{ Name = "ClearEntries", Type = "Function" },
+		{ Name = "DoesObjectMatchFilter", Type = "Function" },
+	},
+};
+""",
+        "Blizzard_APIDocumentationGenerated/CombatLogSecureDocumentation.lua": """\
+local CombatLogSecure = {
+	Namespace = "C_CombatLogSecure",
+	Environment = "SecureOnly",
+	Functions = {
+		{ Name = "AddEventFilter", Type = "Function" },
+		{ Name = "ClearEventFilters", Type = "Function" },
+		{ Name = "GetCurrentEntryInfo", Type = "Function" },
+		{ Name = "GetCurrentEventInfo", Type = "Function" },
+		{ Name = "GetEntryCount", Type = "Function" },
+		{ Name = "ShouldShowCurrentEntry", Type = "Function" },
+	},
+};
+""",
+        "Blizzard_APIDocumentationGenerated/PingManagerSecureDocumentation.lua": """\
+local PingSecure = {
+	Namespace = "C_PingSecure",
+	Environment = "SecureOnly",
+	Functions = {
+		{ Name = "SendPing", Type = "Function" },
+	},
+};
+""",
+    }
+    for rel, content in files.items():
+        target = addons / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+
+    database = deprecations_builder.build_database(root)
+    apis = by_old(database["apis"])
+
+    secure_relocated = (
+        "CombatLogAddFilter",
+        "CombatLogGetCurrentEntry",
+        "CombatLogGetCurrentEventInfo",
+        "CombatLogGetNumEntries",
+        "CombatLogResetFilter",
+        "CombatLogShowCurrentEntry",
+        "CombatLogDirectSecure",
+    )
+    for old in secure_relocated:
+        assert apis[old]["new"] == "", (old, apis[old])
+        assert apis[old]["severity"] == "warning"
+        assert "secure environment" in apis[old]["notes"].lower()
+        assert "C_CombatLogSecure" not in apis[old]["notes"]
+        assert "C_PingSecure" not in apis[old]["notes"]
+
+    assert apis["CombatLogMissingPublic"]["new"] == ""
+    assert "No public replacement" in apis["CombatLogMissingPublic"]["notes"]
+
+    # Public C_CombatLog replacements stay intact.
+    assert apis["CombatLogClearEntries"]["new"] == "C_CombatLog.ClearEntries"
+    assert apis["CombatLogClearEntries"]["notes"] == ""
+    assert apis["CombatLog_Object_IsA"]["new"] == "C_CombatLog.DoesObjectMatchFilter"
+
+
 def test_render_is_one_api_per_line_and_valid_json(tmp_path):
     database = {
         "version": "v",
@@ -890,9 +975,34 @@ def test_bundled_database_is_the_generated_blizzard_list():
         "GetInspectSpecialization": "C_SpecializationInfo.GetInspectSpecialization",
         "GetInventorySlotInfo": "C_PaperDollInfo.GetInventorySlotInfo",
         "GetSpellLossOfControlCooldown": "C_Spell.GetSpellLossOfControlCooldownInfo",
+        "CombatLogClearEntries": "C_CombatLog.ClearEntries",
+        "CombatLog_Object_IsA": "C_CombatLog.DoesObjectMatchFilter",
+        "CombatLogGetRetentionTime": "C_CombatLog.GetEntryRetentionTime",
+        "CombatLogSetRetentionTime": "C_CombatLog.SetEntryRetentionTime",
     }
     for old, new in expected_replacements.items():
         assert apis[old]["new"] == new, (old, apis.get(old))
+
+    # CombatLog APIs relocated to SecureOnly must keep warnings but omit
+    # unsupported C_CombatLog.* / secure-only replacement suggestions.
+    secure_combatlog_apis = (
+        "CombatLogAddFilter",
+        "CombatLogGetCurrentEntry",
+        "CombatLogGetCurrentEventInfo",
+        "CombatLogGetNumEntries",
+        "CombatLogResetFilter",
+        "CombatLogShowCurrentEntry",
+    )
+    for old in secure_combatlog_apis:
+        entry = apis[old]
+        assert entry["new"] == "", (old, entry)
+        assert entry["severity"] == "warning"
+        assert entry["category"] == "combatlog"
+        assert "secure environment" in entry["notes"].lower()
+        assert "C_CombatLog" not in entry["notes"]
+
+    # No entry should recommend a SecureOnly namespace.
+    assert not [a["old"] for a in raw["apis"] if "Secure." in a["new"]]
 
     # Current Retail symbols (including in-place housing wrappers) must not be flagged.
     current_symbols = (
@@ -971,3 +1081,43 @@ async def test_deprecations_with_bundled_database_end_to_end(addon):
         ("Actions.lua", "GetSpellInfo", "C_Spell.GetSpellInfo"),
         ("Core.lua", "GetAddOnInfo", "C_AddOns.GetAddOnInfo"),
     }
+
+
+@pytest.mark.asyncio
+async def test_deprecations_combatlog_secure_only_omits_unsupported_replacements(addon):
+    (addon / "Combat.lua").write_text(
+        "CombatLogAddFilter()\n"
+        "CombatLogGetCurrentEntry()\n"
+        "CombatLogGetCurrentEventInfo()\n"
+        "CombatLogGetNumEntries()\n"
+        "CombatLogResetFilter()\n"
+        "CombatLogShowCurrentEntry()\n"
+        "CombatLogClearEntries()\n"
+        "C_CombatLog.ClearEntries()\n"
+        "C_HousingDecor.GetSpentPlacementBudget()\n",
+        encoding="utf-8",
+    )
+
+    result = await run("addon.deprecations", addon, category="combatlog")
+
+    assert result.success, result.error
+    assert result.warnings is None and result.confidence == 0.95
+    by_api = {i.old_api: i for i in result.data.issues}
+    secure_six = (
+        "CombatLogAddFilter",
+        "CombatLogGetCurrentEntry",
+        "CombatLogGetCurrentEventInfo",
+        "CombatLogGetNumEntries",
+        "CombatLogResetFilter",
+        "CombatLogShowCurrentEntry",
+    )
+    assert set(by_api) == {*secure_six, "CombatLogClearEntries"}
+    for name in secure_six:
+        issue = by_api[name]
+        assert issue.new_api == "", (name, issue)
+        assert issue.severity == "warning"
+        assert issue.category == "combatlog"
+        assert "secure environment" in issue.notes.lower()
+        assert "C_CombatLog" not in issue.notes
+    assert by_api["CombatLogClearEntries"].new_api == "C_CombatLog.ClearEntries"
+    assert by_api["CombatLogClearEntries"].notes == ""

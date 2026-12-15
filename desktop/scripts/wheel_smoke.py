@@ -117,6 +117,19 @@ def main() -> int:
         assert dep_note is None, dep_note
         assert len(dep_apis) >= 300, len(dep_apis)
         assert dep_apis["GetActionCount"]["new"] == "C_ActionBar.GetActionUseCount"
+        assert dep_apis["CombatLogClearEntries"]["new"] == "C_CombatLog.ClearEntries"
+        for secure_api in (
+            "CombatLogAddFilter",
+            "CombatLogGetCurrentEntry",
+            "CombatLogGetCurrentEventInfo",
+            "CombatLogGetNumEntries",
+            "CombatLogResetFilter",
+            "CombatLogShowCurrentEntry",
+        ):
+            assert dep_apis[secure_api]["new"] == "", (secure_api, dep_apis[secure_api])
+            assert "secure environment" in dep_apis[secure_api]["notes"].lower()
+            assert "C_CombatLog" not in dep_apis[secure_api]["notes"]
+        assert "C_CombatLog.ClearEntries" not in dep_apis
         assert "C_HousingDecor.GetSpentPlacementBudget" not in dep_apis
 
         # The installed entry point must start, and --help must not create history.
