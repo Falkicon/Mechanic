@@ -1,8 +1,27 @@
-"""Streaming Lua literals shared by SavedVariables and offline API definitions."""
+r"""Streaming Lua literals shared by SavedVariables and offline API definitions.
+
+Nothing here executes Lua. ``parse_savedvariables`` accepts the subset of Lua
+5.1 that the WoW client writes to SavedVariables files:
+
+* a sequence of top-level ``Name = value`` statements, separated by whitespace,
+  ``--`` line comments, ``--[==[ ]==]`` block comments or ``;``;
+* values: ``nil``, ``true``, ``false``, decimal/hex/exponent numbers with an
+  optional leading ``-``, ``"..."``/``'...'`` strings with Lua 5.1 escapes
+  (``\ddd`` up to 255, escaped newlines), ``[==[ ]==]`` long strings at any
+  level, and table constructors with ``[key] =``, ``name =`` and positional
+  fields separated by ``,`` or ``;``;
+* a bare identifier value is kept as the placeholder ``"<identifier>"``.
+
+Anything else (function calls, operators, dotted assignments) is not evaluated.
+A statement that cannot be read stores a ``"<parse error: ...>"`` placeholder
+for its variable; reading then resumes at the next line that starts with
+``Name =`` outside any string or comment. Assignment-looking text inside long
+strings or block comments is never treated as a statement.
+"""
 
 import re
 
-from .lua_tokenizer import next_lexeme
+from .lua_tokenizer import KEYWORDS, next_lexeme
 
 _ESCAPES = {"a": "\a", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "v": "\v"}
 _SPACE = re.compile(r"\s*")
@@ -183,19 +202,61 @@ def is_parse_error(value) -> bool:
     return isinstance(value, str) and value.startswith(PARSE_ERROR_PREFIX)
 
 
+def _assignment(text, pos):
+    """``(name, value_start)`` when a ``Name =`` statement starts at ``pos``."""
+    kind, raw, end = next_lexeme(text, pos)
+    if kind != "name" or raw in KEYWORDS:
+        return None
+    equal = _skip(text, end)
+    if not text.startswith("=", equal) or text.startswith("==", equal):
+        return None
+    return raw, equal + 1
+
+
+def _resync(text, pos):
+    """Position of the next ``Name =`` at a line start, skipping strings/comments."""
+    while pos < len(text):
+        kind, _, end = next_lexeme(text, pos)
+        if kind == "eof":
+            break
+        if (
+            kind == "name"
+            and (pos == 0 or text[pos - 1] in "\r\n")
+            and _assignment(text, pos) is not None
+        ):
+            return pos
+        pos = end
+    return len(text)
+
+
 def _parse_savedvariables(content):
     """Parse a SavedVariables file content. Returns variable_name -> value."""
     variables = {}
-    pattern = re.compile(r"^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*", re.MULTILINE)
-
-    for match in pattern.finditer(content):
-        var_name = match.group(1)
-        start_pos = match.end()
-        try:
-            value, _ = parse_lua_value(content, start_pos)
-            variables[var_name] = value
-        except Exception as e:
-            variables[var_name] = f"{PARSE_ERROR_PREFIX} {e}>"
+    text = content[1:] if content.startswith("\ufeff") else content
+    pos = 0
+    try:
+        while True:
+            pos = _skip(text, pos)
+            if pos >= len(text):
+                break
+            if text[pos] == ";":
+                pos += 1
+                continue
+            statement = _assignment(text, pos)
+            if statement is None:
+                # Not a statement this reader supports: skip to the next one.
+                pos = _resync(text, next_lexeme(text, pos)[2])
+                continue
+            name, value_start = statement
+            try:
+                variables[name], pos = parse_lua_value(text, value_start)
+            except (ValueError, RecursionError) as e:
+                variables[name] = f"{PARSE_ERROR_PREFIX} {e}>"
+                pos = _resync(text, value_start)
+    except (ValueError, RecursionError):
+        # An unterminated long string or comment outside any value: nothing
+        # further can be located reliably.
+        pass
     return variables
 
 

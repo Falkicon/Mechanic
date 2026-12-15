@@ -78,7 +78,7 @@ Mechanic/                   <- Git repo root
 │   ├── pyproject.toml
 │   ├── dashboard/          <- Web UI: index.html (markup), dashboard.css, render/state/api/views/app/ws/main/schema-form .js
 │   ├── tests/              <- Isolated pytest suite
-│   ├── scripts/            <- setup_dev_env.bat, wheel smoke test
+│   ├── scripts/            <- setup_dev_env.bat (+ setup_probe.ps1), wheel smoke test
 │   └── src/mechanic/
 │       ├── cli.py          <- Click CLI (mech)
 │       ├── server.py       <- FastAPI + WebSocket (dashboard bridge)

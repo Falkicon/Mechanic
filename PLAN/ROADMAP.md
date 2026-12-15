@@ -11,6 +11,7 @@ This roadmap distinguishes capabilities present in the repository from future wo
 - Release/sync previews, preflight checks, and partial-failure recovery guidance.
 - Bounded desktop timing metrics and saved addon overhead snapshots.
 - Isolated Python tests, Lua queue/lifecycle regressions, dashboard regressions, and configured GitHub Actions checks including installed-wheel smoke testing.
+- SavedVariables reading by tokenized top-level statements (the supported Lua 5.1 subset is documented in `desktop/src/mechanic/parsers.py`), and locked, atomically replaced diagnostic queues and performance baselines.
 - Command input validation errors (`VALIDATION_ERROR`), bounded history, checksum-verified tool setup, and a restricted Lua sandbox for `sandbox.exec` and `sandbox.test`.
 - Lua analyzers (`addon.deadcode`, `addon.security`, `addon.complexity`, `docs.stale`) built on a shared tokenizer, with truncation reporting.
 - A modular dashboard (markup, CSS and separate scripts) driven by `commands.list` and `/health`.
@@ -23,8 +24,6 @@ These describe implementation, not proof of every live WoW or platform configura
 | Work | Reason / reference |
 |---|---|
 | Consolidate bootstrap and main-addon fallback queue execution | Keep evaluation/serialization semantics aligned; retain the round-trip contract tests |
-| Define and test the full supported SavedVariables grammar | Long-bracket strings, block comments, and assignment detection need explicit coverage |
-| Coordinate concurrent writers and atomic file replacement | Avoid truncated queues/baselines and lost updates across processes |
 | Remediate Python modernization debt incrementally | Keep the focused correctness baseline while reviewing broader rule groups |
 | Validate platform-specific integrations | macOS path discovery and an AppleScript reload helper exist but are untested on a Mac; direct tool download is not implemented. See the [macOS plan](macos-support.plan.md) |
 | Complete the deprecated-API database | `addon.deprecations` ships a small seed database and reports `DEPRECATION_DB_LIMITED`; regenerate it from `wow-ui-source` with `python -m mechanic.deprecations_builder` |
@@ -49,8 +48,6 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md), [AGENTS.md](../AGENTS.md), and the [p
 
 The next engineering priorities above are tracked in GitHub:
 
-- [#11: SavedVariables grammar](https://github.com/Falkicon/Mechanic/issues/11)
-- [#12: Atomic diagnostic queues and writer coordination](https://github.com/Falkicon/Mechanic/issues/12) (baseline replacement is already atomic)
 - [#13: Shared queue execution](https://github.com/Falkicon/Mechanic/issues/13)
 - [#14: Incremental Python modernization](https://github.com/Falkicon/Mechanic/issues/14)
 - [#15: macOS setup and native validation](https://github.com/Falkicon/Mechanic/issues/15)
@@ -58,4 +55,4 @@ The next engineering priorities above are tracked in GitHub:
 - [#17: Retail 12.1 API definitions](https://github.com/Falkicon/Mechanic/issues/17)
 - [#18: Product proposal triage and compatibility workbench](https://github.com/Falkicon/Mechanic/issues/18)
 
-[#2: Windows setup](https://github.com/Falkicon/Mechanic/issues/2) remains open for native installer validation, library-architecture checks, current Visual Studio discovery, and reliable LuaRocks failure handling. Local runtime binaries and generated launchers are excluded from the source fix; a reproducible, architecture-consistent toolchain still needs validation.
+[#2: Windows setup](https://github.com/Falkicon/Mechanic/issues/2) remains open for a fresh native end-to-end run. `setup_dev_env.bat` now finds Visual Studio through vswhere and both Program Files roots, rejects an import library whose architecture differs from `lua.exe`, and stops on LuaRocks failures; these paths are covered offline with fake tools. Local runtime binaries and generated launchers are excluded from the source fix.

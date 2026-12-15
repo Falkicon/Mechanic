@@ -18,8 +18,11 @@ The desktop package is versioned separately from the addons (`mechanic-desktop`,
 - `additional_wow_roots` config setting (and `MECHANIC_ADDITIONAL_WOW_ROOTS`) adds extra WoW installations, such as a client on another drive, to diagnostic discovery. `diagnostic.targets`, `sv.discover` and the file watcher search them in addition to `wow_root`; `addon.sync` and `env.status` still use only `wow_root`.
 
 ### Fixed
+- SavedVariables reading walks top-level statements with the Lua tokenizer. `Name = ...` text inside long strings, block comments or quoted strings no longer creates phantom variables, and after a damaged variable, reading resumes at the next real statement. The supported grammar is documented in `parsers.py`.
 - Concurrent Lua and API queue writers now lock the shared file during updates and replace it atomically. Failed reads and writes return `QUEUE_WRITE_ERROR`.
+- `perf.baseline` locks each addon's baseline for its whole read/append/replace, so concurrent recorders in other threads or processes no longer drop each other's measurements. A writer that cannot get the lock within 5 seconds returns retryable `BASELINE_BUSY`.
 - Match Windows build-tool architecture to bundled Lua and safely probe executable paths containing apostrophes.
+- `setup_dev_env.bat` finds Visual Studio through vswhere and any edition under both Program Files roots, including default VS 2022 installs. It stops with an error when `lua5.1.lib` does not match the bundled `lua.exe` architecture or when a LuaRocks step fails, and runs LuaRocks with `call` so `.bat` launchers return.
 - Preserve existing event subscriptions when the addon template's deferred AceEvent implementation upgrades an older library.
 - The README and `config.json.example` listed the default flavors without `_classic_beta_`, which the code includes.
 
