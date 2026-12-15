@@ -273,7 +273,7 @@ def test_setup_rejects_import_library_for_other_architecture(tmp_path):
 
 @_WINDOWS_ONLY
 def test_setup_reports_missing_visual_studio(tmp_path):
-    desktop, rocks, env = _fake_desktop(tmp_path, _X64)
+    desktop, _rocks, env = _fake_desktop(tmp_path, _X64)
     shutil.rmtree(Path(env["PROGRAMFILES"]) / "Microsoft Visual Studio")
     result = _run_setup(desktop, env)
     assert result.returncode == 1
