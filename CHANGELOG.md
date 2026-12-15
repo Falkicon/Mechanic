@@ -9,6 +9,7 @@ The desktop package is versioned separately from the addons (`mechanic-desktop`,
 ## [Unreleased]
 
 ### Changed
+- Refreshed `resources/deprecated_apis.json` from `Gethe/wow-ui-source` Retail 12.1.7.71423 (`ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32`, 339 entries: 335 from source and 4 curated) with full commit and relative-path provenance. `mechanic.deprecations_builder` now scans `Blizzard_Deprecated/{Mainline,Shared}` subdirectories and `Deprecated_PaperDoll`, excludes Classic-only paths and flavor files, skips in-place compatibility wrappers around current APIs, tracks per-section `since` versions, and resolves chained replacements.
 - SavedVariables and API definitions share a Lua literal reader. Library commands now live in a separate module. The dashboard rejects non-loopback HTTP and WebSocket peers.
 - Windows setup uses the verified Lua 5.1.5 archive and its runtime files. Windows, macOS and CI use Luacheck 1.2.0. The Python test matrix covers 3.11 through 3.15. MCP stays on 1.x because 2.3 removed the FastMCP import used by the adapter.
 

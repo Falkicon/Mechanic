@@ -174,4 +174,4 @@ end
 | `GetSpecialization()` | `C_SpecializationInfo.GetSpecialization()` |
 | `UnitAura()` / `UnitBuff()` / `UnitDebuff()` | `C_UnitAuras.GetAuraDataByIndex()` and related |
 
-Use the `addon.deprecations` MCP tool to scan an addon, but note it ships only a **3-API seed database** today (it warns `DEPRECATION_DB_LIMITED`), so also grep for the names above ([s-audit](../../s-audit/SKILL.md)).
+Use the `addon.deprecations` MCP tool to scan an addon against the packaged deprecation database; for older APIs whose shims Blizzard already removed beyond the curated set, also check the table above ([s-audit](../../s-audit/SKILL.md)).

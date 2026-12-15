@@ -64,7 +64,7 @@ lua.results(target=<chosen target>)
 
 ## Deprecation checking
 
-`addon.deprecations(addon="MyAddon")` scans for known deprecated calls, but its database is currently a small seed (it warns `DEPRECATION_DB_LIMITED`). Complement it by reading `Blizzard_Deprecated` in the UI source and with `research.query(query="GetSpellInfo replacement 12.0")`.
+`addon.deprecations(addon="MyAddon")` scans against the packaged deprecation database (generated from Blizzard's Retail `Blizzard_Deprecated` shims plus curated entries; `DEPRECATION_DB_LIMITED` warns if the file is incomplete or missing). For newer patches or older removed shims not in the current `Blizzard_Deprecated` tree, complement it by reading `Blizzard_Deprecated` in the UI source and with `research.query(query="GetSpellInfo replacement 12.0")`.
 
 ## Version-specific research
 

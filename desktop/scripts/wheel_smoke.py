@@ -101,11 +101,21 @@ def main() -> int:
             p.name for p in resource_dir.iterdir() if p.suffix in {".lua", ".json"}
         )
         assert "checksums.json" in packaged, packaged
+        assert "deprecated_apis.json" in packaged, packaged
         for name in packaged:
             assert resource_path(name).is_file(), f"missing packaged resource {name}"
             # The throwaway venv may live inside the checkout (CI uses desktop/wheel-env),
             # so only the source package directory counts as "next to a checkout".
             assert not resource_path(name).resolve().is_relative_to(source_src), name
+
+        from mechanic.commands.development import load_deprecated_apis
+
+        dep_apis, dep_version, dep_note = load_deprecated_apis()
+        assert dep_version != "fallback", dep_note
+        assert dep_note is None, dep_note
+        assert len(dep_apis) >= 300, len(dep_apis)
+        assert dep_apis["GetActionCount"]["new"] == "C_ActionBar.GetActionUseCount"
+        assert "C_HousingDecor.GetSpentPlacementBudget" not in dep_apis
 
         # The installed entry point must start, and --help must not create history.
         data_dir = Path(os.environ["MECHANIC_DATA_DIR"])

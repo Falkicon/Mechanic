@@ -333,6 +333,39 @@ async def test_deprecations_fallback_lowers_confidence_and_warns(
 
 
 @pytest.mark.asyncio
+async def test_deprecations_incomplete_database_warns_and_lowers_confidence(
+    addon, tmp_path, monkeypatch
+):
+    db = tmp_path / "seed"
+    db.mkdir()
+    (db / "deprecated_apis.json").write_text(
+        json.dumps(
+            {
+                "version": "seed-1",
+                "complete": False,
+                "apis": [
+                    {
+                        "old": "GetAddOnInfo",
+                        "new": "C_AddOns.GetAddOnInfo",
+                        "category": "addons",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(development, "resource_path", lambda name: db / name)
+
+    result = await run("addon.deprecations", addon)
+
+    assert result.success, result.error
+    assert result.data.database_version == "seed-1"
+    assert result.confidence < 0.9
+    assert result.warnings and result.warnings[0].code == "DEPRECATION_DB_LIMITED"
+    assert "deprecations_builder" in result.warnings[0].message
+
+
+@pytest.mark.asyncio
 async def test_deprecations_with_full_database_and_filters(
     addon, tmp_path, monkeypatch
 ):
@@ -626,6 +659,173 @@ def test_build_database_scans_only_deprecated_addons_and_adds_curated(tmp_path):
     assert [a["old"] for a in database["apis"]] == sorted(apis)
 
 
+def test_build_database_handles_mainline_shared_wrappers_chains_and_excludes_classic(
+    tmp_path,
+):
+    root = tmp_path / "wow-ui-source"
+    addons = root / "Interface" / "AddOns"
+    files = {
+        "Blizzard_Deprecated/Mainline/Deprecated_12_0_5.lua": """\
+local function AddBackwardCompatEntryInfoFields(info)
+	return info;
+end
+
+do
+	local originalGetCatalogEntryInfo = C_HousingCatalog.GetCatalogEntryInfo;
+	C_HousingCatalog.GetCatalogEntryInfo = function(entryID)
+		local info = originalGetCatalogEntryInfo(entryID);
+		return AddBackwardCompatEntryInfoFields(info);
+	end
+
+	C_HousingCatalog.GetFeaturedDecor = function()
+		return C_HousingCatalog.GetFeaturedSmallProducts();
+	end
+end
+""",
+        "Blizzard_Deprecated/Mainline/Deprecated_12_1_0.lua": """\
+local originalGetSpentPlacementBudget = C_HousingDecor.GetSpentPlacementBudget;
+C_HousingDecor.GetSpentPlacementBudget = function()
+	return originalGetSpentPlacementBudget() or 0;
+end
+
+C_Housing.IsInsideOwnHouse = C_Housing.IsInsideOwnedHouse;
+""",
+        "Blizzard_Deprecated/Shared/Deprecated_12_1_0.lua": """\
+C_UnitAuras.RemovePrivateAuraAppliedSound = C_UnitAuras.RemoveAuraSound;
+GetInspectSpecialization = C_SpecializationInfo.GetInspectSpecialization;
+""",
+        "Blizzard_Deprecated/Classic/Deprecated_1_15_8.lua": """\
+do
+	UnitAura = function(unit, index, filter)
+		return C_UnitAuras.GetAuraDataByIndex(unit, index, filter);
+	end
+end
+""",
+        "Blizzard_DeprecatedActionBar/Deprecated_ActionBar.lua": """\
+-- Deprecated in 12.0.0:
+
+function GetActionCount(actionID)
+	return C_ActionBar.GetActionUseCount(actionID);
+end
+
+function GetActionLossOfControlCooldown(actionID)
+	return C_ActionBar.GetActionLossOfControlCooldown(actionID);
+end
+
+-- Deprecated in 12.0.1:
+
+function C_ActionBar.GetActionLossOfControlCooldown(actionID)
+	return C_ActionBar.GetActionLossOfControlCooldownInfo(actionID);
+end
+""",
+        "Blizzard_DeprecatedCombatLog/Deprecated_CombatLog.lua": """\
+do
+	function CombatLog_Color_FloatToText(r, g, b, a)
+		return "";
+	end
+	function CombatLog_Color_ColorStringBySchool(school, filterSettings)
+		return CombatLog_Color_FloatToText(CombatLog_Color_ColorArrayBySchool(school, filterSettings));
+	end
+end
+""",
+        "Blizzard_DeprecatedSpecialization/Deprecated_Specialization_Standard.lua": SPECIALIZATION,
+        "Blizzard_DeprecatedSpecialization/Deprecated_Specialization_Vanilla.lua": """\
+do
+	GetPrimaryTalentTree = C_SpecializationInfo.GetSpecialization;
+end
+""",
+        "Blizzard_DeprecatedUnitScript/Classic/Deprecated_UnitScriptOverrides.lua": """\
+function CastingInfo()
+	return UnitCastingInfo("player");
+end
+""",
+        "Deprecated_PaperDoll/Deprecated_PaperDoll.lua": """\
+GetInventorySlotInfo = C_PaperDollInfo.GetInventorySlotInfo;
+""",
+        "Blizzard_Deprecated/11_0_0_SpellBookAPITransitionGuide.lua": """\
+--[[
+Converted Functions
+GetSpellLossOfControlCooldown(id) = C_Spell.GetSpellLossOfControlCooldown(id)
+GetSpellLossOfControlCooldown(slot, bank) = C_SpellBook.GetSpellBookItemLossOfControlCooldown(slot, bank)
+]]
+""",
+        "Blizzard_DeprecatedSpellScript/Deprecated_SpellScript.lua": """\
+-- Deprecated in 12.0.1:
+
+function C_Spell.GetSpellLossOfControlCooldown(spellIdentifier)
+	return C_Spell.GetSpellLossOfControlCooldownInfo(spellIdentifier);
+end
+""",
+        "Blizzard_Deprecated/Mainline/Deprecated_12_0_1.lua": """\
+function C_SpellBook.GetSpellBookItemLossOfControlCooldown(spellBookItem)
+	return C_SpellBook.GetSpellBookItemLossOfControlCooldownInfo(spellBookItem);
+end
+""",
+    }
+    for rel, content in files.items():
+        target = addons / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+    (root / "version.txt").write_text("12.1.7.71423\n", encoding="utf-8")
+
+    database = deprecations_builder.build_database(
+        root, "ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32"
+    )
+    apis = by_old(database["apis"])
+    source_files = database["source"]["files"]
+
+    assert database["complete"] is True
+    assert database["source"]["path"] == "wow-ui-source"
+    assert database["source"]["ui_version"] == "12.1.7.71423"
+    assert database["source"]["commit"] == "ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32"
+    assert database["version"].endswith("+ui-12.1.7.71423+ff5f9e75ad")
+
+    # Both Deprecated_12_1_0.lua paths recorded distinctly; Classic paths excluded.
+    assert "Blizzard_Deprecated/Mainline/Deprecated_12_1_0.lua" in source_files
+    assert "Blizzard_Deprecated/Shared/Deprecated_12_1_0.lua" in source_files
+    assert "Deprecated_PaperDoll/Deprecated_PaperDoll.lua" in source_files
+    assert not any("Classic/" in f or "_Vanilla" in f for f in source_files)
+
+    # Entries from Mainline, Shared, PaperDoll, and Standard are present.
+    assert apis["C_HousingCatalog.GetFeaturedDecor"]["new"] == (
+        "C_HousingCatalog.GetFeaturedSmallProducts"
+    )
+    assert apis["C_Housing.IsInsideOwnHouse"]["new"] == "C_Housing.IsInsideOwnedHouse"
+    assert apis["C_UnitAuras.RemovePrivateAuraAppliedSound"]["new"] == (
+        "C_UnitAuras.RemoveAuraSound"
+    )
+    assert apis["GetInventorySlotInfo"]["new"] == "C_PaperDollInfo.GetInventorySlotInfo"
+    assert apis["GetSpecialization"]["new"] == "C_SpecializationInfo.GetSpecialization"
+
+    # In-place compatibility wrappers around current APIs are skipped.
+    assert "C_HousingCatalog.GetCatalogEntryInfo" not in apis
+    assert "C_HousingDecor.GetSpentPlacementBudget" not in apis
+
+    # Classic-only symbols are excluded.
+    assert "UnitAura" not in apis
+    assert "GetPrimaryTalentTree" not in apis
+    assert "CastingInfo" not in apis
+
+    # Section-scoped since versions and chained replacement resolution.
+    assert apis["GetActionCount"]["since"] == "12.0.0"
+    assert apis["GetActionLossOfControlCooldown"]["since"] == "12.0.0"
+    assert apis["GetActionLossOfControlCooldown"]["new"] == (
+        "C_ActionBar.GetActionLossOfControlCooldownInfo"
+    )
+    assert apis["C_ActionBar.GetActionLossOfControlCooldown"]["since"] == "12.0.1"
+    assert apis["GetSpellLossOfControlCooldown"]["new"] == (
+        "C_Spell.GetSpellLossOfControlCooldownInfo"
+    )
+    assert (
+        "Also: C_SpellBook.GetSpellBookItemLossOfControlCooldownInfo"
+        in apis["GetSpellLossOfControlCooldown"]["notes"]
+    )
+    assert apis["CombatLog_Color_ColorStringBySchool"]["new"] == ""
+    assert (
+        "No direct replacement" in apis["CombatLog_Color_ColorStringBySchool"]["notes"]
+    )
+
+
 def test_render_is_one_api_per_line_and_valid_json(tmp_path):
     database = {
         "version": "v",
@@ -645,37 +845,129 @@ def test_bundled_database_is_the_generated_blizzard_list():
     raw = json.loads(
         development.resource_path("deprecated_apis.json").read_text(encoding="utf-8")
     )
+    source = raw["source"]
 
     assert version != "fallback" and note is None
-    assert raw["complete"] is True and raw["source"]["ui_version"]
-    assert len(apis) >= 200
-    assert apis["GetSpellInfo"]["new"] == "C_Spell.GetSpellInfo"
-    assert apis["IsAddOnLoaded"]["new"] == "C_AddOns.IsAddOnLoaded"
-    assert apis["GetItemInfoInstant"]["new"] == "C_Item.GetItemInfoInstant"
-    assert "message" not in apis
+    assert raw["complete"] is True
+    assert source["ui_version"] == "12.1.7.71423"
+    assert source["commit"] == "ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32"
+    assert version.endswith("+ui-12.1.7.71423+ff5f9e75ad")
+    assert source["curated"] == len(deprecations_builder.CURATED) == 4
+    assert len(source["files"]) == len(set(source["files"]))
+    assert "Blizzard_Deprecated/Mainline/Deprecated_12_1_0.lua" in source["files"]
+    assert "Blizzard_Deprecated/Shared/Deprecated_12_1_0.lua" in source["files"]
+    assert not any(
+        "/Classic/" in f
+        or f.endswith(
+            (
+                "_Vanilla.lua",
+                "_TBC.lua",
+                "_Wrath.lua",
+                "_Cata.lua",
+                "_Mists.lua",
+            )
+        )
+        for f in source["files"]
+    )
+    assert len(apis) >= 300
+
+    # Curated entries retained alongside 12.x Mainline, Shared, and module shims.
+    expected_replacements = {
+        "GetSpellInfo": "C_Spell.GetSpellInfo",
+        "GetAddOnInfo": "C_AddOns.GetAddOnInfo",
+        "IsAddOnLoaded": "C_AddOns.IsAddOnLoaded",
+        "LoadAddOn": "C_AddOns.LoadAddOn",
+        "GetActionCount": "C_ActionBar.GetActionUseCount",
+        "GetActionLossOfControlCooldown": "C_ActionBar.GetActionLossOfControlCooldownInfo",
+        "GetBattlefieldScore": "C_PvP.GetScoreInfo",
+        "C_HousingCatalog.GetFeaturedDecor": "C_HousingCatalog.GetFeaturedSmallProducts",
+        "MenuUtil.ShowTooltip": "MenuUtil.ShowTooltipEx",
+        "C_DyeColor.GetDyeColorForItem": "C_DyeColor.GetDyeColorsForItem",
+        "C_Housing.IsInsideOwnHouse": "C_Housing.IsInsideOwnedHouse",
+        "C_SuperTrack.GetNextWaypointForMap": "C_Navigation.GetNextWaypointForMap",
+        "C_UnitAuras.RemovePrivateAuraAppliedSound": "C_UnitAuras.RemoveAuraSound",
+        "GetWeaponEnchantInfo": "C_PaperDollInfo.GetTemporaryEnchantmentInfo",
+        "GetInspectSpecialization": "C_SpecializationInfo.GetInspectSpecialization",
+        "GetInventorySlotInfo": "C_PaperDollInfo.GetInventorySlotInfo",
+        "GetSpellLossOfControlCooldown": "C_Spell.GetSpellLossOfControlCooldownInfo",
+    }
+    for old, new in expected_replacements.items():
+        assert apis[old]["new"] == new, (old, apis.get(old))
+
+    # Current Retail symbols (including in-place housing wrappers) must not be flagged.
+    current_symbols = (
+        "C_HousingDecor.GetSpentPlacementBudget",
+        "C_HousingDecor.GetMaxPlacementBudget",
+        "C_HousingLayout.GetSpentPlacementBudget",
+        "C_HousingLayout.GetRoomPlacementBudget",
+        "C_HousingCatalog.CreateCatalogSearcher",
+        "C_HousingCatalog.GetCatalogEntryInfo",
+        "C_HousingCatalog.DestroyEntry",
+        "C_HousingBasicMode.StartPlacingNewDecor",
+        "C_ActionBar.GetActionUseCount",
+        "C_DyeColor.GetDyeColorsForItem",
+        "C_Housing.IsInsideOwnedHouse",
+        "C_PaperDollInfo.GetTemporaryEnchantmentInfo",
+        "C_Spell.GetSpellInfo",
+    )
+    for sym in current_symbols:
+        assert sym not in apis, f"current symbol {sym} should not be deprecated"
+
+    # Classic-only and generic lowercase names must not be present.
+    for excluded in (
+        "UnitAura",
+        "UnitBuff",
+        "UnitDebuff",
+        "CastingInfo",
+        "ChannelInfo",
+        "GetPrimaryTalentTree",
+        "SetActiveTalentGroup",
+        "message",
+    ):
+        assert excluded not in apis, f"excluded symbol {excluded} found in DB"
+
+    # No entry should suggest a replacement that is itself deprecated.
+    assert not [a["old"] for a in raw["apis"] if a["new"] in apis]
     assert all(a["old"] and "origin" in a for a in raw["apis"])
 
 
 @pytest.mark.asyncio
 async def test_deprecations_with_bundled_database_end_to_end(addon):
-    (addon / "Items.lua").write_text(
-        "local a = GetItemInfoInstant(1)\n"
-        "local b = C_Item.GetItemInfoInstant(1)\n"
-        "local c = GetSpellInfo(2)\n"
-        "local d = message('plain local named like a deprecated alias')\n",
+    (addon / "Actions.lua").write_text(
+        "local a = GetActionCount(1)\n"
+        "local b = C_ActionBar.GetActionUseCount(1)\n"
+        "local c = C_DyeColor.GetDyeColorForItem(123)\n"
+        "local d = C_DyeColor.GetDyeColorsForItem(123)\n"
+        "local e = GetWeaponEnchantInfo()\n"
+        "local f = C_HousingDecor.GetSpentPlacementBudget()\n"
+        "local g = C_HousingCatalog.CreateCatalogSearcher()\n"
+        "local h = GetSpellInfo(2)\n"
+        "local i = message('plain local named like a deprecated alias')\n",
         encoding="utf-8",
     )
 
-    result = await run("addon.deprecations", addon, category="items")
+    actionbar = await run("addon.deprecations", addon, category="actionbar")
     full = await run("addon.deprecations", addon)
 
-    assert result.success, result.error
-    assert result.warnings is None and result.confidence == 0.95
-    assert result.data.database_version != "fallback"
-    assert [(i.file, i.line, i.old_api, i.new_api) for i in result.data.issues] == [
-        ("Items.lua", 1, "GetItemInfoInstant", "C_Item.GetItemInfoInstant")
+    assert actionbar.success, actionbar.error
+    assert actionbar.warnings is None and actionbar.confidence == 0.95
+    assert actionbar.data.database_version.endswith("+ui-12.1.7.71423+ff5f9e75ad")
+    assert [(i.file, i.line, i.old_api, i.new_api) for i in actionbar.data.issues] == [
+        ("Actions.lua", 1, "GetActionCount", "C_ActionBar.GetActionUseCount")
     ]
-    found = {(i.file, i.old_api) for i in full.data.issues}
-    assert ("Items.lua", "GetSpellInfo") in found
-    assert ("Core.lua", "GetAddOnInfo") in found
-    assert not any(i.old_api == "message" for i in full.data.issues)
+    found = {(i.file, i.old_api, i.new_api) for i in full.data.issues}
+    assert found == {
+        ("Actions.lua", "GetActionCount", "C_ActionBar.GetActionUseCount"),
+        (
+            "Actions.lua",
+            "C_DyeColor.GetDyeColorForItem",
+            "C_DyeColor.GetDyeColorsForItem",
+        ),
+        (
+            "Actions.lua",
+            "GetWeaponEnchantInfo",
+            "C_PaperDollInfo.GetTemporaryEnchantmentInfo",
+        ),
+        ("Actions.lua", "GetSpellInfo", "C_Spell.GetSpellInfo"),
+        ("Core.lua", "GetAddOnInfo", "C_AddOns.GetAddOnInfo"),
+    }

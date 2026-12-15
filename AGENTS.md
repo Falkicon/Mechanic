@@ -181,7 +181,7 @@ For registered input/output schemas and mutation metadata, call `commands.list`.
 | Perf | `perf.baseline`, `perf.compare`, `perf.report`, `perf.list` | `perf.py` |
 | FenCore | `fencore-catalog`, `fencore-search`, `fencore-info` | `fencore.py` |
 
-The analyzers (`addon.security`, `addon.complexity`, `addon.deadcode`, `docs.stale`) share a Lua tokenizer and report `truncated`, `total_issues` and `read_errors`; they take a `limit` (default 200). `addon.deprecations` reads `resources/deprecated_apis.json`, currently a small seed that warns `DEPRECATION_DB_LIMITED`. `sandbox.exec`/`sandbox.test` run Lua in a restricted environment.
+The analyzers (`addon.security`, `addon.complexity`, `addon.deadcode`, `docs.stale`) share a Lua tokenizer and report `truncated`, `total_issues` and `read_errors`; they take a `limit` (default 200). `addon.deprecations` reads `resources/deprecated_apis.json` (generated from Blizzard Retail 12.1.7.71423 `Blizzard_Deprecated` Mainline/Shared shims plus curated entries) and warns `DEPRECATION_DB_LIMITED` only when the database is incomplete or falls back to the built-in 3-API set. `sandbox.exec`/`sandbox.test` run Lua in a restricted environment.
 
 ---
 
