@@ -30,9 +30,10 @@ APIDefs["C_Minimap.ClearMinimapInsetInfo"] = {
     category = "map",
     subcategory = "c_minimap",
     funcPath = "C_Minimap.ClearMinimapInsetInfo",
-    params = {  },
+    params = { { name = "id", type = "cstring", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Minimap.GetDefaultTrackingValue"] = {
@@ -78,18 +79,6 @@ APIDefs["C_Minimap.GetNumTrackingTypes"] = {
     params = {  },
     returns = { { name = "numTrackingTypes", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
-}
-
-APIDefs["C_Minimap.GetObjectIconTextureCoords"] = {
-    key = "C_Minimap.GetObjectIconTextureCoords",
-    name = "GetObjectIconTextureCoords",
-    category = "map",
-    subcategory = "c_minimap",
-    funcPath = "C_Minimap.GetObjectIconTextureCoords",
-    params = { { name = "index", type = "number", default = nil } },
-    returns = { { name = "textureCoordsX", type = "number", canBeSecret = false }, { name = "textureCoordsY", type = "number", canBeSecret = false }, { name = "textureCoordsZ", type = "number", canBeSecret = false }, { name = "textureCoordsW", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Minimap.GetPOITextureCoords"] = {
@@ -248,7 +237,7 @@ APIDefs["C_Minimap.SetMinimapInsetInfo"] = {
     category = "map",
     subcategory = "c_minimap",
     funcPath = "C_Minimap.SetMinimapInsetInfo",
-    params = { { name = "minAngle", type = "number", default = nil }, { name = "maxAngle", type = "number", default = nil }, { name = "scalar", type = "number", default = nil } },
+    params = { { name = "id", type = "cstring", default = nil }, { name = "minAngle", type = "number", default = nil }, { name = "maxAngle", type = "number", default = nil }, { name = "scalar", type = "number", default = nil }, { name = "isCircular", type = "bool", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",

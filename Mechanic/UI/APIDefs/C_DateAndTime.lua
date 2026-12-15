@@ -116,3 +116,14 @@ APIDefs["C_DateAndTime.GetWeeklyResetStartTime"] = {
     returns = { { name = "seconds", type = "time_t", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
+
+APIDefs["C_DateAndTime.IsDayTime"] = {
+    key = "C_DateAndTime.IsDayTime",
+    name = "IsDayTime",
+    category = "general",
+    subcategory = "c_dateandtime",
+    funcPath = "C_DateAndTime.IsDayTime",
+    params = {  },
+    returns = { { name = "isDayTime", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}

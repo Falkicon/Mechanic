@@ -49,6 +49,18 @@ APIDefs["C_RecentAllies.GetRecentAllyByGUID"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_RecentAllies.IsInteractionCategoryFilterSupportedForCurrentGameType"] = {
+    key = "C_RecentAllies.IsInteractionCategoryFilterSupportedForCurrentGameType",
+    name = "IsInteractionCategoryFilterSupportedForCurrentGameType",
+    category = "general",
+    subcategory = "c_recentallies",
+    funcPath = "C_RecentAllies.IsInteractionCategoryFilterSupportedForCurrentGameType",
+    params = { { name = "interactionCategoryFilter", type = "RecentAlliesInteractionCategoryFilter", default = nil } },
+    returns = { { name = "isInteractionCategoryFilterSupportedForCurrentGameType", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_RecentAllies.IsRecentAllyByFullName"] = {
     key = "C_RecentAllies.IsRecentAllyByFullName",
     name = "IsRecentAllyByFullName",
@@ -116,6 +128,18 @@ APIDefs["C_RecentAllies.IsSystemSupported"] = {
     params = {  },
     returns = { { name = "isRecentAllySystemSupported", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
+}
+
+APIDefs["C_RecentAllies.SearchRecentAllies"] = {
+    key = "C_RecentAllies.SearchRecentAllies",
+    name = "SearchRecentAllies",
+    category = "general",
+    subcategory = "c_recentallies",
+    funcPath = "C_RecentAllies.SearchRecentAllies",
+    params = { { name = "searchInfo", type = "RecentAlliesSearchInfo", default = nil } },
+    returns = { { name = "recentAlliesData", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_RecentAllies.SetRecentAllyNote"] = {

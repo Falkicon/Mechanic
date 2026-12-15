@@ -2,18 +2,6 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
-APIDefs["C_Ping.GetContextualPingTypeForUnit"] = {
-    key = "C_Ping.GetContextualPingTypeForUnit",
-    name = "GetContextualPingTypeForUnit",
-    category = "general",
-    subcategory = "c_ping",
-    funcPath = "C_Ping.GetContextualPingTypeForUnit",
-    params = { { name = "targetUnit", type = "WOWGUID", default = nil } },
-    returns = { { name = "type", type = "PingSubjectType", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
-}
-
 APIDefs["C_Ping.GetCooldownInfo"] = {
     key = "C_Ping.GetCooldownInfo",
     name = "GetCooldownInfo",
@@ -65,7 +53,7 @@ APIDefs["C_Ping.SendMacroPing"] = {
     category = "general",
     subcategory = "c_ping",
     funcPath = "C_Ping.SendMacroPing",
-    params = { { name = "type", type = "PingSubjectType", default = nil }, { name = "targetToken", type = "cstring", default = nil } },
+    params = { { name = "macroInfo", type = "PingMacroInfo", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",

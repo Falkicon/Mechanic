@@ -26,6 +26,17 @@ APIDefs["C_CooldownViewer.GetCooldownViewerCooldownInfo"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_CooldownViewer.GetGroupBuffItems"] = {
+    key = "C_CooldownViewer.GetGroupBuffItems",
+    name = "GetGroupBuffItems",
+    category = "spell",
+    subcategory = "c_cooldownviewer",
+    funcPath = "C_CooldownViewer.GetGroupBuffItems",
+    params = {  },
+    returns = { { name = "groupBuffItems", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_CooldownViewer.GetLayoutData"] = {
     key = "C_CooldownViewer.GetLayoutData",
     name = "GetLayoutData",

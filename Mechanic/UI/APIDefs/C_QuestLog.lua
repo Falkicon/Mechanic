@@ -446,6 +446,17 @@ APIDefs["C_QuestLog.GetQuestTagInfo"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_QuestLog.GetQuestTimers"] = {
+    key = "C_QuestLog.GetQuestTimers",
+    name = "GetQuestTimers",
+    category = "achievement",
+    subcategory = "c_questlog",
+    funcPath = "C_QuestLog.GetQuestTimers",
+    params = {  },
+    returns = { { name = "questTimers", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_QuestLog.GetQuestType"] = {
     key = "C_QuestLog.GetQuestType",
     name = "GetQuestType",
@@ -553,6 +564,17 @@ APIDefs["C_QuestLog.GetTitleForQuestID"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_QuestLog.GetTrivialRange"] = {
+    key = "C_QuestLog.GetTrivialRange",
+    name = "GetTrivialRange",
+    category = "achievement",
+    subcategory = "c_questlog",
+    funcPath = "C_QuestLog.GetTrivialRange",
+    params = {  },
+    returns = { { name = "range", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_QuestLog.GetZoneStoryInfo"] = {
     key = "C_QuestLog.GetZoneStoryInfo",
     name = "GetZoneStoryInfo",
@@ -596,6 +618,18 @@ APIDefs["C_QuestLog.IsComplete"] = {
     funcPath = "C_QuestLog.IsComplete",
     params = { { name = "questID", type = "number", default = nil } },
     returns = { { name = "isComplete", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_QuestLog.IsEliteQuest"] = {
+    key = "C_QuestLog.IsEliteQuest",
+    name = "IsEliteQuest",
+    category = "achievement",
+    subcategory = "c_questlog",
+    funcPath = "C_QuestLog.IsEliteQuest",
+    params = { { name = "questID", type = "number", default = nil } },
+    returns = { { name = "isEliteQuest", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

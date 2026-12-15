@@ -129,6 +129,17 @@ APIDefs["C_GamePad.GetAllDeviceIDs"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_GamePad.GetAllowHoverEventsWithFreeLook"] = {
+    key = "C_GamePad.GetAllowHoverEventsWithFreeLook",
+    name = "GetAllowHoverEventsWithFreeLook",
+    category = "general",
+    subcategory = "c_gamepad",
+    funcPath = "C_GamePad.GetAllowHoverEventsWithFreeLook",
+    params = {  },
+    returns = { { name = "enabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_GamePad.GetCombinedDeviceID"] = {
     key = "C_GamePad.GetCombinedDeviceID",
     name = "GetCombinedDeviceID",
@@ -208,6 +219,18 @@ APIDefs["C_GamePad.IsEnabled"] = {
     params = {  },
     returns = { { name = "enabled", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
+}
+
+APIDefs["C_GamePad.SetAllowHoverEventsWithFreeLook"] = {
+    key = "C_GamePad.SetAllowHoverEventsWithFreeLook",
+    name = "SetAllowHoverEventsWithFreeLook",
+    category = "general",
+    subcategory = "c_gamepad",
+    funcPath = "C_GamePad.SetAllowHoverEventsWithFreeLook",
+    params = { { name = "enable", type = "bool", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_GamePad.SetConfig"] = {

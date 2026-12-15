@@ -319,6 +319,18 @@ APIDefs["C_AuctionHouse.GetItemKeyRequiredLevel"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_AuctionHouse.GetItemKeySampleLink"] = {
+    key = "C_AuctionHouse.GetItemKeySampleLink",
+    name = "GetItemKeySampleLink",
+    category = "general",
+    subcategory = "c_auctionhouse",
+    funcPath = "C_AuctionHouse.GetItemKeySampleLink",
+    params = { { name = "itemKey", type = "ItemKey", default = nil } },
+    returns = { { name = "sampleItemLink", type = "string", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_AuctionHouse.GetItemSearchResultInfo"] = {
     key = "C_AuctionHouse.GetItemSearchResultInfo",
     name = "GetItemSearchResultInfo",

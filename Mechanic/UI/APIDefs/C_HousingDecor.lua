@@ -2,6 +2,18 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_HousingDecor.AnyDecorPlacedInRoom"] = {
+    key = "C_HousingDecor.AnyDecorPlacedInRoom",
+    name = "AnyDecorPlacedInRoom",
+    category = "general",
+    subcategory = "c_housingdecor",
+    funcPath = "C_HousingDecor.AnyDecorPlacedInRoom",
+    params = { { name = "roomGUID", type = "WOWGUID", default = nil } },
+    returns = { { name = "isPlaced", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_HousingDecor.CancelActiveEditing"] = {
     key = "C_HousingDecor.CancelActiveEditing",
     name = "CancelActiveEditing",
@@ -46,6 +58,17 @@ APIDefs["C_HousingDecor.ExitPreviewState"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_HousingDecor.GetAllMaxPlacementBudgets"] = {
+    key = "C_HousingDecor.GetAllMaxPlacementBudgets",
+    name = "GetAllMaxPlacementBudgets",
+    category = "general",
+    subcategory = "c_housingdecor",
+    funcPath = "C_HousingDecor.GetAllMaxPlacementBudgets",
+    params = {  },
+    returns = { { name = "interiorMaxBudgets", type = "table", canBeSecret = false }, { name = "exteriorMaxBudgets", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_HousingDecor.GetAllPlacedDecor"] = {
     key = "C_HousingDecor.GetAllPlacedDecor",
     name = "GetAllPlacedDecor",
@@ -55,6 +78,53 @@ APIDefs["C_HousingDecor.GetAllPlacedDecor"] = {
     params = {  },
     returns = { { name = "placedDecor", type = "table", canBeSecret = false } },
     midnightImpact = "NORMAL",
+}
+
+APIDefs["C_HousingDecor.GetAllSpentPlacementBudgets"] = {
+    key = "C_HousingDecor.GetAllSpentPlacementBudgets",
+    name = "GetAllSpentPlacementBudgets",
+    category = "general",
+    subcategory = "c_housingdecor",
+    funcPath = "C_HousingDecor.GetAllSpentPlacementBudgets",
+    params = {  },
+    returns = { { name = "interiorSpentBudgets", type = "table", canBeSecret = false }, { name = "exteriorSpentBudgets", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_HousingDecor.GetDecorAssignedPetName"] = {
+    key = "C_HousingDecor.GetDecorAssignedPetName",
+    name = "GetDecorAssignedPetName",
+    category = "general",
+    subcategory = "c_housingdecor",
+    funcPath = "C_HousingDecor.GetDecorAssignedPetName",
+    params = { { name = "decorGUID", type = "WOWGUID", default = nil } },
+    returns = { { name = "name", type = "string", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_HousingDecor.GetDecorCanAttachPet"] = {
+    key = "C_HousingDecor.GetDecorCanAttachPet",
+    name = "GetDecorCanAttachPet",
+    category = "general",
+    subcategory = "c_housingdecor",
+    funcPath = "C_HousingDecor.GetDecorCanAttachPet",
+    params = { { name = "decorID", type = "number", default = nil } },
+    returns = { { name = "canAttachPet", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_HousingDecor.GetDecorHyperlink"] = {
+    key = "C_HousingDecor.GetDecorHyperlink",
+    name = "GetDecorHyperlink",
+    category = "general",
+    subcategory = "c_housingdecor",
+    funcPath = "C_HousingDecor.GetDecorHyperlink",
+    params = { { name = "decorID", type = "number", default = nil } },
+    returns = { { name = "hyperLink", type = "string", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_HousingDecor.GetDecorIcon"] = {
@@ -104,6 +174,17 @@ APIDefs["C_HousingDecor.GetHoveredDecorInfo"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_HousingDecor.GetMaxPetPlacementBudget"] = {
+    key = "C_HousingDecor.GetMaxPetPlacementBudget",
+    name = "GetMaxPetPlacementBudget",
+    category = "general",
+    subcategory = "c_housingdecor",
+    funcPath = "C_HousingDecor.GetMaxPetPlacementBudget",
+    params = {  },
+    returns = { { name = "maxBudget", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_HousingDecor.GetMaxPlacementBudget"] = {
     key = "C_HousingDecor.GetMaxPlacementBudget",
     name = "GetMaxPlacementBudget",
@@ -145,6 +226,17 @@ APIDefs["C_HousingDecor.GetSelectedDecorInfo"] = {
     funcPath = "C_HousingDecor.GetSelectedDecorInfo",
     params = {  },
     returns = { { name = "info", type = "HousingDecorInstanceInfo", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_HousingDecor.GetSpentPetPlacementBudget"] = {
+    key = "C_HousingDecor.GetSpentPetPlacementBudget",
+    name = "GetSpentPetPlacementBudget",
+    category = "general",
+    subcategory = "c_housingdecor",
+    funcPath = "C_HousingDecor.GetSpentPetPlacementBudget",
+    params = {  },
+    returns = { { name = "totalCost", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 

@@ -37,6 +37,17 @@ APIDefs["C_Mail.HasInboxMoney"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_Mail.IsCODEnabled"] = {
+    key = "C_Mail.IsCODEnabled",
+    name = "IsCODEnabled",
+    category = "social",
+    subcategory = "c_mail",
+    funcPath = "C_Mail.IsCODEnabled",
+    params = {  },
+    returns = { { name = "isCODEnabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_Mail.IsCommandPending"] = {
     key = "C_Mail.IsCommandPending",
     name = "IsCommandPending",

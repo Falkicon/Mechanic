@@ -14,13 +14,25 @@ APIDefs["C_QuestInfoSystem.GetQuestClassification"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_QuestInfoSystem.GetQuestHasShortExpirationWarning"] = {
+    key = "C_QuestInfoSystem.GetQuestHasShortExpirationWarning",
+    name = "GetQuestHasShortExpirationWarning",
+    category = "achievement",
+    subcategory = "c_questinfosystem",
+    funcPath = "C_QuestInfoSystem.GetQuestHasShortExpirationWarning",
+    params = { { name = "questID", type = "number", default = nil } },
+    returns = { { name = "hasShortExpirationWarning", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_QuestInfoSystem.GetQuestLogRewardFavor"] = {
     key = "C_QuestInfoSystem.GetQuestLogRewardFavor",
     name = "GetQuestLogRewardFavor",
     category = "achievement",
     subcategory = "c_questinfosystem",
     funcPath = "C_QuestInfoSystem.GetQuestLogRewardFavor",
-    params = { { name = "questID", type = "number", default = nil } },
+    params = { { name = "questID", type = "number", default = nil }, { name = "clampFavorToCycleCap", type = "bool", default = nil } },
     returns = { { name = "amount", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",

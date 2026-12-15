@@ -2,6 +2,29 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_Spell.CancelAutoRepeatSpell"] = {
+    key = "C_Spell.CancelAutoRepeatSpell",
+    name = "CancelAutoRepeatSpell",
+    category = "spell",
+    subcategory = "c_spell",
+    funcPath = "C_Spell.CancelAutoRepeatSpell",
+    params = {  },
+    returns = { { name = "wasCancelled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_Spell.CancelItemTempEnchantment"] = {
+    key = "C_Spell.CancelItemTempEnchantment",
+    name = "CancelItemTempEnchantment",
+    category = "spell",
+    subcategory = "c_spell",
+    funcPath = "C_Spell.CancelItemTempEnchantment",
+    params = { { name = "weaponSlot", type = "WeaponSlot", default = nil }, { name = "enchantmentType", type = "ItemEnchantType", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_Spell.CancelSpellByID"] = {
     key = "C_Spell.CancelSpellByID",
     name = "CancelSpellByID",
@@ -45,7 +68,7 @@ APIDefs["C_Spell.GetAuraStatChanges"] = {
     subcategory = "c_spell",
     funcPath = "C_Spell.GetAuraStatChanges",
     params = { { name = "spellID", type = "number", default = nil } },
-    returns = { { name = "healthChange", type = "number", canBeSecret = false }, { name = "powerTypeChanges", type = "table", canBeSecret = false } },
+    returns = { { name = "healthChange", type = "number", canBeSecret = false }, { name = "powerTypeChanges", type = "table", canBeSecret = false }, { name = "statAuraChanges", type = "StatAuraChangeInfo", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -62,6 +85,18 @@ APIDefs["C_Spell.GetBaseSpell"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
 }
 
+APIDefs["C_Spell.GetConfirmationPromptHideOnEscape"] = {
+    key = "C_Spell.GetConfirmationPromptHideOnEscape",
+    name = "GetConfirmationPromptHideOnEscape",
+    category = "spell",
+    subcategory = "c_spell",
+    funcPath = "C_Spell.GetConfirmationPromptHideOnEscape",
+    params = { { name = "spellID", type = "number", default = nil } },
+    returns = { { name = "hideOnEscape", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_Spell.GetDeadlyDebuffInfo"] = {
     key = "C_Spell.GetDeadlyDebuffInfo",
     name = "GetDeadlyDebuffInfo",
@@ -70,6 +105,18 @@ APIDefs["C_Spell.GetDeadlyDebuffInfo"] = {
     funcPath = "C_Spell.GetDeadlyDebuffInfo",
     params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil } },
     returns = { { name = "deadlyDebuffInfo", type = "DeadlyDebuffInfo", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
+}
+
+APIDefs["C_Spell.GetItemCooldown"] = {
+    key = "C_Spell.GetItemCooldown",
+    name = "GetItemCooldown",
+    category = "spell",
+    subcategory = "c_spell",
+    funcPath = "C_Spell.GetItemCooldown",
+    params = { { name = "itemID", type = "number", default = nil } },
+    returns = { { name = "spellCooldownInfo", type = "SpellCooldownInfo", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
 }
@@ -86,16 +133,16 @@ APIDefs["C_Spell.GetItemModifiedAppearancesApplied"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
-APIDefs["C_Spell.GetMawPowerBorderAtlasBySpellID"] = {
-    key = "C_Spell.GetMawPowerBorderAtlasBySpellID",
-    name = "GetMawPowerBorderAtlasBySpellID",
-    category = "spell",
+APIDefs["C_Spell.GetLastCategoryCooldownSource"] = {
+    key = "C_Spell.GetLastCategoryCooldownSource",
+    name = "GetLastCategoryCooldownSource",
+    category = "combat_midnight",
     subcategory = "c_spell",
-    funcPath = "C_Spell.GetMawPowerBorderAtlasBySpellID",
-    params = { { name = "spellID", type = "number", default = nil } },
-    returns = { { name = "rarityBorderAtlas", type = "textureAtlas", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
+    funcPath = "C_Spell.GetLastCategoryCooldownSource",
+    params = { { name = "spellCategory", type = "number", default = nil } },
+    returns = { { name = "spellID", type = "number", canBeSecret = false }, { name = "itemID", type = "number", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenTainted",
 }
 
 APIDefs["C_Spell.GetMawPowerLinkBySpellID"] = {
@@ -104,8 +151,20 @@ APIDefs["C_Spell.GetMawPowerLinkBySpellID"] = {
     category = "spell",
     subcategory = "c_spell",
     funcPath = "C_Spell.GetMawPowerLinkBySpellID",
-    params = { { name = "spellID", type = "number", default = nil } },
+    params = { { name = "spellID", type = "SpellIdentifier", default = nil } },
     returns = { { name = "link", type = "cstring", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
+}
+
+APIDefs["C_Spell.GetMawPowerRarityInfoBySpellID"] = {
+    key = "C_Spell.GetMawPowerRarityInfoBySpellID",
+    name = "GetMawPowerRarityInfoBySpellID",
+    category = "spell",
+    subcategory = "c_spell",
+    funcPath = "C_Spell.GetMawPowerRarityInfoBySpellID",
+    params = { { name = "spellID", type = "SpellIdentifier", default = nil } },
+    returns = { { name = "rarityID", type = "number", canBeSecret = false }, { name = "rarityBorderAtlas", type = "textureAtlas", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
 }
@@ -155,7 +214,7 @@ APIDefs["C_Spell.GetSpellCastCount"] = {
     params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil } },
     returns = { { name = "castCount", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenSpellCooldownRestricted, SecretArguments=AllowedWhenTainted",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenTainted",
 }
 
 APIDefs["C_Spell.GetSpellChargeDuration"] = {
@@ -179,7 +238,7 @@ APIDefs["C_Spell.GetSpellCharges"] = {
     params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil } },
     returns = { { name = "chargeInfo", type = "SpellChargeInfo", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenSpellCooldownRestricted, SecretArguments=AllowedWhenTainted",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenTainted",
 }
 
 APIDefs["C_Spell.GetSpellCooldown"] = {
@@ -191,7 +250,7 @@ APIDefs["C_Spell.GetSpellCooldown"] = {
     params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil } },
     returns = { { name = "spellCooldownInfo", type = "SpellCooldownInfo", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenSpellCooldownRestricted, SecretArguments=AllowedWhenTainted",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenTainted",
 }
 
 APIDefs["C_Spell.GetSpellCooldownDuration"] = {
@@ -200,34 +259,10 @@ APIDefs["C_Spell.GetSpellCooldownDuration"] = {
     category = "spell",
     subcategory = "c_spell",
     funcPath = "C_Spell.GetSpellCooldownDuration",
-    params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil } },
+    params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil }, { name = "ignoreGCD", type = "bool", default = false } },
     returns = { { name = "duration", type = "LuaDurationObject", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
-}
-
-APIDefs["C_Spell.GetSpellCooldownRemaining"] = {
-    key = "C_Spell.GetSpellCooldownRemaining",
-    name = "GetSpellCooldownRemaining",
-    category = "combat_midnight",
-    subcategory = "c_spell",
-    funcPath = "C_Spell.GetSpellCooldownRemaining",
-    params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil } },
-    returns = { { name = "remainingSeconds", type = "number", canBeSecret = false } },
-    midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenSpellCooldownRestricted, SecretArguments=AllowedWhenTainted",
-}
-
-APIDefs["C_Spell.GetSpellCooldownRemainingPercent"] = {
-    key = "C_Spell.GetSpellCooldownRemainingPercent",
-    name = "GetSpellCooldownRemainingPercent",
-    category = "combat_midnight",
-    subcategory = "c_spell",
-    funcPath = "C_Spell.GetSpellCooldownRemainingPercent",
-    params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil }, { name = "curve", type = "LuaCurveObjectBase", default = nil } },
-    returns = { { name = "result", type = "LuaCurveEvaluatedResult", canBeSecret = false } },
-    midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenSpellCooldownRestricted, SecretWhenCurveSecret, SecretArguments=AllowedWhenTainted",
 }
 
 APIDefs["C_Spell.GetSpellDescription"] = {
@@ -242,6 +277,18 @@ APIDefs["C_Spell.GetSpellDescription"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
 }
 
+APIDefs["C_Spell.GetSpellDescriptionForItemLocation"] = {
+    key = "C_Spell.GetSpellDescriptionForItemLocation",
+    name = "GetSpellDescriptionForItemLocation",
+    category = "spell",
+    subcategory = "c_spell",
+    funcPath = "C_Spell.GetSpellDescriptionForItemLocation",
+    params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil }, { name = "itemLocation", type = "ItemLocation", default = nil } },
+    returns = { { name = "description", type = "string", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
+}
+
 APIDefs["C_Spell.GetSpellDisplayCount"] = {
     key = "C_Spell.GetSpellDisplayCount",
     name = "GetSpellDisplayCount",
@@ -251,7 +298,7 @@ APIDefs["C_Spell.GetSpellDisplayCount"] = {
     params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil }, { name = "maxDisplayCount", type = "number", default = 9999 }, { name = "replacementString", type = "cstring", default = "*" } },
     returns = { { name = "displayCount", type = "string", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenSpellCooldownRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Spell.GetSpellIDForSpellIdentifier"] = {
@@ -302,18 +349,6 @@ APIDefs["C_Spell.GetSpellLink"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
 }
 
-APIDefs["C_Spell.GetSpellLossOfControlCooldown"] = {
-    key = "C_Spell.GetSpellLossOfControlCooldown",
-    name = "GetSpellLossOfControlCooldown",
-    category = "combat_midnight",
-    subcategory = "c_spell",
-    funcPath = "C_Spell.GetSpellLossOfControlCooldown",
-    params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil } },
-    returns = { { name = "startTime", type = "number", canBeSecret = false }, { name = "duration", type = "number", canBeSecret = false } },
-    midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenSpellCooldownRestricted, SecretArguments=AllowedWhenTainted",
-}
-
 APIDefs["C_Spell.GetSpellLossOfControlCooldownDuration"] = {
     key = "C_Spell.GetSpellLossOfControlCooldownDuration",
     name = "GetSpellLossOfControlCooldownDuration",
@@ -326,16 +361,28 @@ APIDefs["C_Spell.GetSpellLossOfControlCooldownDuration"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
 }
 
+APIDefs["C_Spell.GetSpellLossOfControlCooldownInfo"] = {
+    key = "C_Spell.GetSpellLossOfControlCooldownInfo",
+    name = "GetSpellLossOfControlCooldownInfo",
+    category = "combat_midnight",
+    subcategory = "c_spell",
+    funcPath = "C_Spell.GetSpellLossOfControlCooldownInfo",
+    params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil } },
+    returns = { { name = "lossOfControlInfo", type = "SpellLossOfControlInfo", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenTainted",
+}
+
 APIDefs["C_Spell.GetSpellMaxCumulativeAuraApplications"] = {
     key = "C_Spell.GetSpellMaxCumulativeAuraApplications",
     name = "GetSpellMaxCumulativeAuraApplications",
     category = "combat_midnight",
     subcategory = "c_spell",
     funcPath = "C_Spell.GetSpellMaxCumulativeAuraApplications",
-    params = { { name = "spellID", type = "number", default = nil } },
+    params = { { name = "spellID", type = "SpellIdentifier", default = nil } },
     returns = { { name = "cumulativeAura", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenSpellAuraRestricted, SecretArguments=AllowedWhenTainted",
+    midnightNote = "Secret behavior: SecretWhenUnitAuraRestricted, SecretArguments=AllowedWhenTainted",
 }
 
 APIDefs["C_Spell.GetSpellName"] = {
@@ -345,7 +392,7 @@ APIDefs["C_Spell.GetSpellName"] = {
     subcategory = "c_spell",
     funcPath = "C_Spell.GetSpellName",
     params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil } },
-    returns = { { name = "name", type = "string", canBeSecret = false } },
+    returns = { { name = "name", type = "cstring", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
 }
@@ -404,7 +451,7 @@ APIDefs["C_Spell.GetSpellTexture"] = {
     subcategory = "c_spell",
     funcPath = "C_Spell.GetSpellTexture",
     params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil } },
-    returns = { { name = "iconID", type = "fileID", canBeSecret = false }, { name = "originalIconID", type = "fileID", canBeSecret = false } },
+    returns = { { name = "iconID", type = "fileID", canBeSecret = false }, { name = "originalIconID", type = "fileID", canBeSecret = false }, { name = "conditionalIconID", type = "fileID", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
 }
@@ -421,6 +468,17 @@ APIDefs["C_Spell.GetSpellTradeSkillLink"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
 }
 
+APIDefs["C_Spell.GetTargetSpellID"] = {
+    key = "C_Spell.GetTargetSpellID",
+    name = "GetTargetSpellID",
+    category = "spell",
+    subcategory = "c_spell",
+    funcPath = "C_Spell.GetTargetSpellID",
+    params = {  },
+    returns = { { name = "spellID", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_Spell.GetVisibilityInfo"] = {
     key = "C_Spell.GetVisibilityInfo",
     name = "GetVisibilityInfo",
@@ -431,6 +489,18 @@ APIDefs["C_Spell.GetVisibilityInfo"] = {
     returns = { { name = "hasCustom", type = "bool", canBeSecret = false }, { name = "alwaysShowMine", type = "bool", canBeSecret = false }, { name = "showForMySpec", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_Spell.IsActiveSpell"] = {
+    key = "C_Spell.IsActiveSpell",
+    name = "IsActiveSpell",
+    category = "combat_midnight",
+    subcategory = "c_spell",
+    funcPath = "C_Spell.IsActiveSpell",
+    params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil }, { name = "targetUnit", type = "UnitToken", default = "player" } },
+    returns = { { name = "isActiveSpell", type = "bool", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenUnitAuraRestricted, SecretWhenUnitIdentityRestricted, SecretArguments=AllowedWhenTainted",
 }
 
 APIDefs["C_Spell.IsAutoAttackSpell"] = {
@@ -574,7 +644,7 @@ APIDefs["C_Spell.IsSpellCrowdControl"] = {
     params = { { name = "spellIdentifier", type = "SpellIdentifier", default = nil } },
     returns = { { name = "isCrowdControl", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Spell.IsSpellDataCached"] = {
@@ -685,6 +755,17 @@ APIDefs["C_Spell.PickupSpell"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_Spell.PlaceTargetingSpellAtCursor"] = {
+    key = "C_Spell.PlaceTargetingSpellAtCursor",
+    name = "PlaceTargetingSpellAtCursor",
+    category = "spell",
+    subcategory = "c_spell",
+    funcPath = "C_Spell.PlaceTargetingSpellAtCursor",
+    params = {  },
+    returns = {  },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_Spell.RequestLoadSpellData"] = {
     key = "C_Spell.RequestLoadSpellData",
     name = "RequestLoadSpellData",
@@ -719,6 +800,17 @@ APIDefs["C_Spell.SpellHasRange"] = {
     returns = { { name = "hasRange", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
+}
+
+APIDefs["C_Spell.TargetSpellChecksItemCondition"] = {
+    key = "C_Spell.TargetSpellChecksItemCondition",
+    name = "TargetSpellChecksItemCondition",
+    category = "spell",
+    subcategory = "c_spell",
+    funcPath = "C_Spell.TargetSpellChecksItemCondition",
+    params = {  },
+    returns = { { name = "result", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["C_Spell.TargetSpellIsEnchanting"] = {

@@ -2,6 +2,17 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_CVar.AreCVarsLoaded"] = {
+    key = "C_CVar.AreCVarsLoaded",
+    name = "AreCVarsLoaded",
+    category = "general",
+    subcategory = "c_cvar",
+    funcPath = "C_CVar.AreCVarsLoaded",
+    params = {  },
+    returns = { { name = "loaded", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_CVar.GetCVar"] = {
     key = "C_CVar.GetCVar",
     name = "GetCVar",
@@ -80,6 +91,19 @@ APIDefs["C_CVar.RegisterCVar"] = {
     midnightNote = "Secret behavior: SecretArguments=NotAllowed",
 }
 
+APIDefs["C_CVar.RemoveTempCVar"] = {
+    key = "C_CVar.RemoveTempCVar",
+    name = "RemoveTempCVar",
+    category = "combat_midnight",
+    subcategory = "c_cvar",
+    funcPath = "C_CVar.RemoveTempCVar",
+    params = { { name = "name", type = "cstring", default = nil } },
+    returns = {  },
+    midnightImpact = "RESTRICTED",
+    protected = true,
+    midnightNote = "Secret behavior: SecretArguments=NotAllowed",
+}
+
 APIDefs["C_CVar.ResetTestCVars"] = {
     key = "C_CVar.ResetTestCVars",
     name = "ResetTestCVars",
@@ -112,6 +136,19 @@ APIDefs["C_CVar.SetCVarBitfield"] = {
     funcPath = "C_CVar.SetCVarBitfield",
     params = { { name = "name", type = "cstring", default = nil }, { name = "index", type = "luaIndex", default = nil }, { name = "value", type = "bool", default = nil } },
     returns = { { name = "success", type = "bool", canBeSecret = false } },
+    midnightImpact = "RESTRICTED",
+    protected = true,
+    midnightNote = "Secret behavior: SecretArguments=NotAllowed",
+}
+
+APIDefs["C_CVar.SetTempCVar"] = {
+    key = "C_CVar.SetTempCVar",
+    name = "SetTempCVar",
+    category = "combat_midnight",
+    subcategory = "c_cvar",
+    funcPath = "C_CVar.SetTempCVar",
+    params = { { name = "name", type = "cstring", default = nil }, { name = "value", type = "cstring", default = nil } },
+    returns = {  },
     midnightImpact = "RESTRICTED",
     protected = true,
     midnightNote = "Secret behavior: SecretArguments=NotAllowed",

@@ -26,6 +26,17 @@ APIDefs["C_MerchantFrame.GetItemInfo"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_MerchantFrame.GetMerchantCurrencies"] = {
+    key = "C_MerchantFrame.GetMerchantCurrencies",
+    name = "GetMerchantCurrencies",
+    category = "ui",
+    subcategory = "c_merchantframe",
+    funcPath = "C_MerchantFrame.GetMerchantCurrencies",
+    params = {  },
+    returns = { { name = "currencies", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_MerchantFrame.GetNumJunkItems"] = {
     key = "C_MerchantFrame.GetNumJunkItems",
     name = "GetNumJunkItems",

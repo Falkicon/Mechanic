@@ -14,6 +14,17 @@ APIDefs["C_ToyBoxInfo.ClearFanfare"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_ToyBoxInfo.HasAnyToy"] = {
+    key = "C_ToyBoxInfo.HasAnyToy",
+    name = "HasAnyToy",
+    category = "general",
+    subcategory = "c_toyboxinfo",
+    funcPath = "C_ToyBoxInfo.HasAnyToy",
+    params = {  },
+    returns = { { name = "hasToy", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_ToyBoxInfo.IsToySourceValid"] = {
     key = "C_ToyBoxInfo.IsToySourceValid",
     name = "IsToySourceValid",

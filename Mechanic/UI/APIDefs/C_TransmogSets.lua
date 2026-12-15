@@ -303,6 +303,28 @@ APIDefs["C_TransmogSets.GetVariantSets"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_TransmogSets.HasAnyValidSets"] = {
+    key = "C_TransmogSets.HasAnyValidSets",
+    name = "HasAnyValidSets",
+    category = "general",
+    subcategory = "c_transmogsets",
+    funcPath = "C_TransmogSets.HasAnyValidSets",
+    params = {  },
+    returns = { { name = "hasAnyValidSets", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_TransmogSets.HasAvailableSets"] = {
+    key = "C_TransmogSets.HasAvailableSets",
+    name = "HasAvailableSets",
+    category = "general",
+    subcategory = "c_transmogsets",
+    funcPath = "C_TransmogSets.HasAvailableSets",
+    params = {  },
+    returns = { { name = "hasAvailableSets", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_TransmogSets.HasUsableSets"] = {
     key = "C_TransmogSets.HasUsableSets",
     name = "HasUsableSets",

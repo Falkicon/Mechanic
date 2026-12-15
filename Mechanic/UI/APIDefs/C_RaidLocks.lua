@@ -36,3 +36,14 @@ APIDefs["C_RaidLocks.IsRaidLockExtendFeatureEnabled"] = {
     returns = { { name = "raidLockExtendFeatureEnabled", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
+
+APIDefs["C_RaidLocks.IsRaidLockExtendFeatureSupported"] = {
+    key = "C_RaidLocks.IsRaidLockExtendFeatureSupported",
+    name = "IsRaidLockExtendFeatureSupported",
+    category = "unit",
+    subcategory = "c_raidlocks",
+    funcPath = "C_RaidLocks.IsRaidLockExtendFeatureSupported",
+    params = {  },
+    returns = { { name = "raidLockExtendFeatureSupported", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}

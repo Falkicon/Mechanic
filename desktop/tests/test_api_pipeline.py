@@ -205,7 +205,103 @@ def test_canonical_tree_loads_in_lua(lua_exe, tmp_path):
     count = _load_in_lua(lua_exe, REAL_APIDEFS, tmp_path)
 
     assert count == len(api.parse_lua_table_simple(_read_all(REAL_APIDEFS)))
-    assert count > 4000
+    assert count > 5000
+
+
+def test_canonical_tree_entries_match_schema_and_have_no_leaked_expressions():
+    required_fields = {
+        "key",
+        "name",
+        "category",
+        "subcategory",
+        "funcPath",
+        "params",
+        "returns",
+        "midnightImpact",
+    }
+    valid_impacts = {"NORMAL", "HIGH", "CONDITIONAL", "RESTRICTED"}
+    valid_categories = {c["key"] for c in apidefs.CATEGORIES}
+
+    all_apis: dict[str, dict] = {}
+    for path in sorted(REAL_APIDEFS.glob("*.lua")):
+        raw = path.read_bytes()
+        assert b"\r" not in raw, f"{path.name} must use LF line endings"
+        text = raw.decode("utf-8")
+        assert "func = _G" not in text, f"{path.name} must not emit eager func = _G"
+        entries = api.parse_lua_table_simple(text)
+        assert entries, f"{path.name} parsed zero API definitions"
+        for key, entry in entries.items():
+            assert key not in all_apis, f"duplicate API key {key} in {path.name}"
+            all_apis[key] = entry
+
+    loaded = api.load_all_apis()
+    assert len(loaded) == len(all_apis)
+    assert len(loaded) > 5000
+
+    for key, entry in loaded.items():
+        assert required_fields.issubset(entry), f"{key} missing required schema fields"
+        assert entry["key"] == key
+        assert entry["funcPath"] == key
+        assert entry["midnightImpact"] in valid_impacts
+        assert entry["category"] in valid_categories
+        assert bool(entry.get("protected")) == (entry["midnightImpact"] == "RESTRICTED")
+        assert "expr:" not in str(entry.get("midnightNote", ""))
+        for param in entry["params"]:
+            assert {"name", "type", "default"}.issubset(param)
+            assert not (
+                isinstance(param["default"], str)
+                and param["default"].startswith("expr:")
+            )
+        for ret in entry["returns"]:
+            assert {"name", "type", "canBeSecret"}.issubset(ret)
+            assert isinstance(ret["canBeSecret"], bool)
+
+
+@pytest.mark.asyncio
+async def test_canonical_tree_search_info_list_stats_and_12_1_7_coverage():
+    server = get_server()
+
+    stats = await server.execute("api.stats", {})
+    assert stats.success
+    assert stats.data.total == len(api.load_all_apis())
+    assert stats.data.total > 5000
+    assert stats.data.protected > 0
+    assert stats.data.with_secrets > 0
+
+    blueprint_search = await server.execute(
+        "api.search", {"query": "C_HousingBlueprint.*"}
+    )
+    assert blueprint_search.success
+    assert blueprint_search.data.total > 0
+    assert any(
+        item["key"] == "C_HousingBlueprint.ExportBlueprint"
+        for item in blueprint_search.data.apis
+    )
+
+    clamp_info = await server.execute("api.info", {"api_name": "math.clamp"})
+    assert clamp_info.success
+    assert clamp_info.data.found is True
+    assert clamp_info.data.api["key"] == "math.clamp"
+    assert clamp_info.data.api["signature"].startswith("(value: number")
+
+    encounter_list = await server.execute(
+        "api.list", {"namespace": "C_EncounterEvents"}
+    )
+    assert encounter_list.success
+    assert encounter_list.data.total > 0
+
+    for removed_api in (
+        "C_ActionBar.GetActionCooldownRemaining",
+        "C_Spell.GetSpellCooldownRemaining",
+        "C_UnitAuras.GetAuraDurationRemaining",
+        "C_StringUtil.trim",
+        "UnitIsSpellTarget",
+    ):
+        removed_info = await server.execute("api.info", {"api_name": removed_api})
+        assert removed_info.success
+        assert removed_info.data.found is False, (
+            f"removed 12.0.1 API still present: {removed_api}"
+        )
 
 
 def _read_all(directory):

@@ -217,7 +217,7 @@ APIDefs["C_MountJournal.GetMountFromSpell"] = {
     category = "general",
     subcategory = "c_mountjournal",
     funcPath = "C_MountJournal.GetMountFromSpell",
-    params = { { name = "spellID", type = "number", default = nil } },
+    params = { { name = "spellID", type = "SpellIdentifier", default = nil } },
     returns = { { name = "mountID", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
@@ -315,6 +315,17 @@ APIDefs["C_MountJournal.GetNumMountsNeedingFanfare"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_MountJournal.HasDisplayableMount"] = {
+    key = "C_MountJournal.HasDisplayableMount",
+    name = "HasDisplayableMount",
+    category = "general",
+    subcategory = "c_mountjournal",
+    funcPath = "C_MountJournal.HasDisplayableMount",
+    params = {  },
+    returns = { { name = "hasMount", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_MountJournal.IsDragonridingUnlocked"] = {
     key = "C_MountJournal.IsDragonridingUnlocked",
     name = "IsDragonridingUnlocked",
@@ -406,6 +417,17 @@ APIDefs["C_MountJournal.IsValidTypeFilter"] = {
     returns = { { name = "isValid", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_MountJournal.MountEquipmentAvailable"] = {
+    key = "C_MountJournal.MountEquipmentAvailable",
+    name = "MountEquipmentAvailable",
+    category = "general",
+    subcategory = "c_mountjournal",
+    funcPath = "C_MountJournal.MountEquipmentAvailable",
+    params = {  },
+    returns = { { name = "isMountEquipmentAvailable", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["C_MountJournal.NeedsFanfare"] = {

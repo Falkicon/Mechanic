@@ -320,6 +320,17 @@ APIDefs["C_CurrencyInfo.GetPlayerCurrencyCategoryInfo"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_CurrencyInfo.GetVcBalanceForTalebound"] = {
+    key = "C_CurrencyInfo.GetVcBalanceForTalebound",
+    name = "GetVcBalanceForTalebound",
+    category = "item",
+    subcategory = "c_currencyinfo",
+    funcPath = "C_CurrencyInfo.GetVcBalanceForTalebound",
+    params = {  },
+    returns = { { name = "balance", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_CurrencyInfo.GetWarResourcesCurrencyID"] = {
     key = "C_CurrencyInfo.GetWarResourcesCurrencyID",
     name = "GetWarResourcesCurrencyID",

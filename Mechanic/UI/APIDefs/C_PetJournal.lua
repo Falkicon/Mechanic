@@ -143,6 +143,18 @@ APIDefs["C_PetJournal.GetPetInfoTableByPetID"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_PetJournal.GetPetInfoTableBySpeciesID"] = {
+    key = "C_PetJournal.GetPetInfoTableBySpeciesID",
+    name = "GetPetInfoTableBySpeciesID",
+    category = "general",
+    subcategory = "c_petjournal",
+    funcPath = "C_PetJournal.GetPetInfoTableBySpeciesID",
+    params = { { name = "speciesID", type = "number", default = nil } },
+    returns = { { name = "petInfo", type = "PetJournalPetInfo", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_PetJournal.GetPetLoadOutInfo"] = {
     key = "C_PetJournal.GetPetLoadOutInfo",
     name = "GetPetLoadOutInfo",

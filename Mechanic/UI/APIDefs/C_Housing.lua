@@ -277,6 +277,18 @@ APIDefs["C_Housing.HouseFinderDeclineNeighborhoodInvitation"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_Housing.HouseFinderIgnoreNeighborhood"] = {
+    key = "C_Housing.HouseFinderIgnoreNeighborhood",
+    name = "HouseFinderIgnoreNeighborhood",
+    category = "general",
+    subcategory = "c_housing",
+    funcPath = "C_Housing.HouseFinderIgnoreNeighborhood",
+    params = { { name = "neighborhoodGuid", type = "WOWGUID", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_Housing.HouseFinderRequestNeighborhoods"] = {
     key = "C_Housing.HouseFinderRequestNeighborhoods",
     name = "HouseFinderRequestNeighborhoods",
@@ -298,6 +310,17 @@ APIDefs["C_Housing.HouseFinderRequestReservationAndPort"] = {
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_Housing.IsHousingMarketCartFullRemoveEnabled"] = {
+    key = "C_Housing.IsHousingMarketCartFullRemoveEnabled",
+    name = "IsHousingMarketCartFullRemoveEnabled",
+    category = "general",
+    subcategory = "c_housing",
+    funcPath = "C_Housing.IsHousingMarketCartFullRemoveEnabled",
+    params = {  },
+    returns = { { name = "isHousingMarketCartFullRemoveEnabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["C_Housing.IsHousingMarketEnabled"] = {
@@ -355,14 +378,36 @@ APIDefs["C_Housing.IsInsideHouseOrPlot"] = {
     midnightImpact = "NORMAL",
 }
 
-APIDefs["C_Housing.IsInsideOwnHouse"] = {
-    key = "C_Housing.IsInsideOwnHouse",
-    name = "IsInsideOwnHouse",
+APIDefs["C_Housing.IsInsideOwnedHouse"] = {
+    key = "C_Housing.IsInsideOwnedHouse",
+    name = "IsInsideOwnedHouse",
     category = "general",
     subcategory = "c_housing",
-    funcPath = "C_Housing.IsInsideOwnHouse",
+    funcPath = "C_Housing.IsInsideOwnedHouse",
     params = {  },
-    returns = { { name = "isInsideOwnHouse", type = "bool", canBeSecret = false } },
+    returns = { { name = "isInsideOwnedHouse", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_Housing.IsInsideOwnedHouseOrPlot"] = {
+    key = "C_Housing.IsInsideOwnedHouseOrPlot",
+    name = "IsInsideOwnedHouseOrPlot",
+    category = "general",
+    subcategory = "c_housing",
+    funcPath = "C_Housing.IsInsideOwnedHouseOrPlot",
+    params = {  },
+    returns = { { name = "isInsideOwnedHouseOrPlot", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_Housing.IsInsideOwnedPlot"] = {
+    key = "C_Housing.IsInsideOwnedPlot",
+    name = "IsInsideOwnedPlot",
+    category = "general",
+    subcategory = "c_housing",
+    funcPath = "C_Housing.IsInsideOwnedPlot",
+    params = {  },
+    returns = { { name = "isInside", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
@@ -443,6 +488,18 @@ APIDefs["C_Housing.OnCreateGuildNeighborhoodClosed"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_Housing.OnHouseFinderClickPlot"] = {
+    key = "C_Housing.OnHouseFinderClickPlot",
+    name = "OnHouseFinderClickPlot",
+    category = "general",
+    subcategory = "c_housing",
+    funcPath = "C_Housing.OnHouseFinderClickPlot",
+    params = { { name = "plotID", type = "number", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_Housing.OnRequestSignatureClicked"] = {
     key = "C_Housing.OnRequestSignatureClicked",
     name = "OnRequestSignatureClicked",
@@ -495,7 +552,7 @@ APIDefs["C_Housing.RequestHouseFinderNeighborhoodData"] = {
     category = "general",
     subcategory = "c_housing",
     funcPath = "C_Housing.RequestHouseFinderNeighborhoodData",
-    params = { { name = "neighborhoodGuid", type = "WOWGUID", default = nil } },
+    params = { { name = "neighborhoodGuid", type = "WOWGUID", default = nil }, { name = "neighborhoodName", type = "cstring", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -510,6 +567,18 @@ APIDefs["C_Housing.RequestPlayerCharacterList"] = {
     params = {  },
     returns = {  },
     midnightImpact = "NORMAL",
+}
+
+APIDefs["C_Housing.ResetHouse"] = {
+    key = "C_Housing.ResetHouse",
+    name = "ResetHouse",
+    category = "general",
+    subcategory = "c_housing",
+    funcPath = "C_Housing.ResetHouse",
+    params = { { name = "resetScope", type = "HousingHouseScope", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Housing.ReturnAfterVisitingHouse"] = {

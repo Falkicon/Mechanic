@@ -68,6 +68,17 @@ APIDefs["C_PvP.CanPlayerUseTrainingGroundsUI"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_PvP.CanSurrenderArena"] = {
+    key = "C_PvP.CanSurrenderArena",
+    name = "CanSurrenderArena",
+    category = "general",
+    subcategory = "c_pvp",
+    funcPath = "C_PvP.CanSurrenderArena",
+    params = {  },
+    returns = { { name = "CanSurrenderArena", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_PvP.CanToggleWarMode"] = {
     key = "C_PvP.CanToggleWarMode",
     name = "CanToggleWarMode",
@@ -157,16 +168,40 @@ APIDefs["C_PvP.GetActiveMatchWinner"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_PvP.GetArenaCrowdControlDuration"] = {
+    key = "C_PvP.GetArenaCrowdControlDuration",
+    name = "GetArenaCrowdControlDuration",
+    category = "general",
+    subcategory = "c_pvp",
+    funcPath = "C_PvP.GetArenaCrowdControlDuration",
+    params = { { name = "playerToken", type = "UnitToken", default = "player" } },
+    returns = { { name = "duration", type = "LuaDurationObject", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_PvP.GetArenaCrowdControlInfo"] = {
     key = "C_PvP.GetArenaCrowdControlInfo",
     name = "GetArenaCrowdControlInfo",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "c_pvp",
     funcPath = "C_PvP.GetArenaCrowdControlInfo",
     params = { { name = "playerToken", type = "UnitToken", default = "player" } },
     returns = { { name = "spellID", type = "number", canBeSecret = false }, { name = "startTime", type = "number", canBeSecret = false }, { name = "duration", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenLossOfControlInfoRestricted, SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_PvP.GetArenaOpponentSpec"] = {
+    key = "C_PvP.GetArenaOpponentSpec",
+    name = "GetArenaOpponentSpec",
+    category = "combat_midnight",
+    subcategory = "c_pvp",
+    funcPath = "C_PvP.GetArenaOpponentSpec",
+    params = { { name = "index", type = "luaIndex", default = nil } },
+    returns = { { name = "specializationID", type = "number", canBeSecret = true }, { name = "gender", type = "number", canBeSecret = true } },
+    midnightImpact = "HIGH",
+    midnightNote = "Secret behavior: SecretReturns, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_PvP.GetArenaRewards"] = {
@@ -536,12 +571,23 @@ APIDefs["C_PvP.GetRandomEpicBGRewards"] = {
     midnightImpact = "NORMAL",
 }
 
-APIDefs["C_PvP.GetRandomTrainingGroundRewards"] = {
-    key = "C_PvP.GetRandomTrainingGroundRewards",
-    name = "GetRandomTrainingGroundRewards",
+APIDefs["C_PvP.GetRandomTrainingGroundArenaRewards"] = {
+    key = "C_PvP.GetRandomTrainingGroundArenaRewards",
+    name = "GetRandomTrainingGroundArenaRewards",
     category = "general",
     subcategory = "c_pvp",
-    funcPath = "C_PvP.GetRandomTrainingGroundRewards",
+    funcPath = "C_PvP.GetRandomTrainingGroundArenaRewards",
+    params = {  },
+    returns = { { name = "honor", type = "number", canBeSecret = false }, { name = "experience", type = "number", canBeSecret = false }, { name = "itemRewards", type = "table", canBeSecret = false }, { name = "currencyRewards", type = "table", canBeSecret = false }, { name = "roleShortageBonus", type = "RoleShortageReward", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_PvP.GetRandomTrainingGroundBGRewards"] = {
+    key = "C_PvP.GetRandomTrainingGroundBGRewards",
+    name = "GetRandomTrainingGroundBGRewards",
+    category = "general",
+    subcategory = "c_pvp",
+    funcPath = "C_PvP.GetRandomTrainingGroundBGRewards",
     params = {  },
     returns = { { name = "honor", type = "number", canBeSecret = false }, { name = "experience", type = "number", canBeSecret = false }, { name = "itemRewards", type = "table", canBeSecret = false }, { name = "currencyRewards", type = "table", canBeSecret = false }, { name = "roleShortageBonus", type = "RoleShortageReward", canBeSecret = false } },
     midnightImpact = "NORMAL",
@@ -617,25 +663,25 @@ APIDefs["C_PvP.GetRewardItemLevelsByTierEnum"] = {
 APIDefs["C_PvP.GetScoreInfo"] = {
     key = "C_PvP.GetScoreInfo",
     name = "GetScoreInfo",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "c_pvp",
     funcPath = "C_PvP.GetScoreInfo",
     params = { { name = "offsetIndex", type = "luaIndex", default = nil } },
     returns = { { name = "info", type = "PVPScoreInfo", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInActivePvPMatch, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_PvP.GetScoreInfoByPlayerGuid"] = {
     key = "C_PvP.GetScoreInfoByPlayerGuid",
     name = "GetScoreInfoByPlayerGuid",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "c_pvp",
     funcPath = "C_PvP.GetScoreInfoByPlayerGuid",
     params = { { name = "guid", type = "WOWGUID", default = nil } },
     returns = { { name = "info", type = "PVPScoreInfo", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInActivePvPMatch, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_PvP.GetSeasonBestInfo"] = {
@@ -772,14 +818,25 @@ APIDefs["C_PvP.HasMatchStarted"] = {
     midnightImpact = "NORMAL",
 }
 
-APIDefs["C_PvP.HasRandomTrainingGroundWinToday"] = {
-    key = "C_PvP.HasRandomTrainingGroundWinToday",
-    name = "HasRandomTrainingGroundWinToday",
+APIDefs["C_PvP.HasRandomTrainingGroundArenaWinToday"] = {
+    key = "C_PvP.HasRandomTrainingGroundArenaWinToday",
+    name = "HasRandomTrainingGroundArenaWinToday",
     category = "general",
     subcategory = "c_pvp",
-    funcPath = "C_PvP.HasRandomTrainingGroundWinToday",
+    funcPath = "C_PvP.HasRandomTrainingGroundArenaWinToday",
     params = {  },
-    returns = { { name = "hasRandomTrainingGroundWinToday", type = "bool", canBeSecret = false } },
+    returns = { { name = "hasRandomTrainingGroundArenaWinToday", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_PvP.HasRandomTrainingGroundBGWinToday"] = {
+    key = "C_PvP.HasRandomTrainingGroundBGWinToday",
+    name = "HasRandomTrainingGroundBGWinToday",
+    category = "general",
+    subcategory = "c_pvp",
+    funcPath = "C_PvP.HasRandomTrainingGroundBGWinToday",
+    params = {  },
+    returns = { { name = "hasRandomTrainingGroundBGWinToday", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
@@ -1025,6 +1082,30 @@ APIDefs["C_PvP.IsSubZonePVPPOI"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_PvP.IsTrainingGroundsArena"] = {
+    key = "C_PvP.IsTrainingGroundsArena",
+    name = "IsTrainingGroundsArena",
+    category = "general",
+    subcategory = "c_pvp",
+    funcPath = "C_PvP.IsTrainingGroundsArena",
+    params = { { name = "lfgDungeonsID", type = "number", default = nil } },
+    returns = { { name = "isTrainingGroundsArena", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_PvP.IsTrainingGroundsBG"] = {
+    key = "C_PvP.IsTrainingGroundsBG",
+    name = "IsTrainingGroundsBG",
+    category = "general",
+    subcategory = "c_pvp",
+    funcPath = "C_PvP.IsTrainingGroundsBG",
+    params = { { name = "lfgDungeonsID", type = "number", default = nil } },
+    returns = { { name = "isTrainingGroundsBG", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_PvP.IsWarModeActive"] = {
     key = "C_PvP.IsWarModeActive",
     name = "IsWarModeActive",
@@ -1080,6 +1161,28 @@ APIDefs["C_PvP.JoinBrawl"] = {
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_PvP.JoinRandomTrainingGroundArena"] = {
+    key = "C_PvP.JoinRandomTrainingGroundArena",
+    name = "JoinRandomTrainingGroundArena",
+    category = "general",
+    subcategory = "c_pvp",
+    funcPath = "C_PvP.JoinRandomTrainingGroundArena",
+    params = {  },
+    returns = {  },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_PvP.JoinRandomTrainingGroundBG"] = {
+    key = "C_PvP.JoinRandomTrainingGroundBG",
+    name = "JoinRandomTrainingGroundBG",
+    category = "general",
+    subcategory = "c_pvp",
+    funcPath = "C_PvP.JoinRandomTrainingGroundBG",
+    params = {  },
+    returns = {  },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["C_PvP.JoinRatedBGBlitz"] = {

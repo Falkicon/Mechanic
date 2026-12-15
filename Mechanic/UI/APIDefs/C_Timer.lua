@@ -26,6 +26,18 @@ APIDefs["C_Timer.NewTicker"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_Timer.NewTimedSignalMap"] = {
+    key = "C_Timer.NewTimedSignalMap",
+    name = "NewTimedSignalMap",
+    category = "general",
+    subcategory = "c_timer",
+    funcPath = "C_Timer.NewTimedSignalMap",
+    params = { { name = "callback", type = "TimedSignalMapCallback", default = nil } },
+    returns = { { name = "signalMap", type = "TimedSignalMap", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_Timer.NewTimer"] = {
     key = "C_Timer.NewTimer",
     name = "NewTimer",

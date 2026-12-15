@@ -59,6 +59,17 @@ APIDefs["C_HouseEditor.GetHouseEditorModeAvailability"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_HouseEditor.GetHouseEditorPlayerType"] = {
+    key = "C_HouseEditor.GetHouseEditorPlayerType",
+    name = "GetHouseEditorPlayerType",
+    category = "general",
+    subcategory = "c_houseeditor",
+    funcPath = "C_HouseEditor.GetHouseEditorPlayerType",
+    params = {  },
+    returns = { { name = "playerType", type = "HouseEditorPlayerType", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_HouseEditor.IsHouseEditorActive"] = {
     key = "C_HouseEditor.IsHouseEditorActive",
     name = "IsHouseEditorActive",

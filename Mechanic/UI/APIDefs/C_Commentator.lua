@@ -323,6 +323,17 @@ APIDefs["C_Commentator.GetCommentatorHistory"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_Commentator.GetCommentatorMatchDataState"] = {
+    key = "C_Commentator.GetCommentatorMatchDataState",
+    name = "GetCommentatorMatchDataState",
+    category = "general",
+    subcategory = "c_commentator",
+    funcPath = "C_Commentator.GetCommentatorMatchDataState",
+    params = {  },
+    returns = { { name = "state", type = "CommentatorMatchDataState", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_Commentator.GetCurrentMapID"] = {
     key = "C_Commentator.GetCurrentMapID",
     name = "GetCurrentMapID",
@@ -848,7 +859,7 @@ APIDefs["C_Commentator.GetTrackedSpells"] = {
     subcategory = "c_commentator",
     funcPath = "C_Commentator.GetTrackedSpells",
     params = { { name = "teamIndex", type = "luaIndex", default = nil }, { name = "playerIndex", type = "luaIndex", default = nil }, { name = "category", type = "TrackedSpellCategory", default = nil } },
-    returns = { { name = "spells", type = "table", canBeSecret = false } },
+    returns = { { name = "spells", type = "table", canBeSecret = false }, { name = "result", type = "TrackedSpellsResult", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -860,7 +871,7 @@ APIDefs["C_Commentator.GetTrackedSpellsByUnit"] = {
     subcategory = "c_commentator",
     funcPath = "C_Commentator.GetTrackedSpellsByUnit",
     params = { { name = "unitToken", type = "UnitToken", default = "player" }, { name = "category", type = "TrackedSpellCategory", default = nil } },
-    returns = { { name = "spells", type = "table", canBeSecret = false } },
+    returns = { { name = "spells", type = "table", canBeSecret = false }, { name = "result", type = "TrackedSpellsResult", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -1072,6 +1083,30 @@ APIDefs["C_Commentator.ResetTrackedAuras"] = {
     params = {  },
     returns = {  },
     midnightImpact = "NORMAL",
+}
+
+APIDefs["C_Commentator.SendAddonMessage"] = {
+    key = "C_Commentator.SendAddonMessage",
+    name = "SendAddonMessage",
+    category = "general",
+    subcategory = "c_commentator",
+    funcPath = "C_Commentator.SendAddonMessage",
+    params = { { name = "prefix", type = "cstring", default = nil }, { name = "message", type = "cstring", default = nil }, { name = "chatType", type = "cstring", default = nil }, { name = "target", type = "cstring", default = nil } },
+    returns = { { name = "result", type = "SendAddonMessageResult", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_Commentator.SendAddonMessageLogged"] = {
+    key = "C_Commentator.SendAddonMessageLogged",
+    name = "SendAddonMessageLogged",
+    category = "general",
+    subcategory = "c_commentator",
+    funcPath = "C_Commentator.SendAddonMessageLogged",
+    params = { { name = "prefix", type = "cstring", default = nil }, { name = "message", type = "cstring", default = nil }, { name = "chatType", type = "cstring", default = nil }, { name = "target", type = "cstring", default = nil } },
+    returns = { { name = "result", type = "SendAddonMessageResult", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_Commentator.SetAdditionalCameraWeight"] = {

@@ -14,6 +14,18 @@ APIDefs["C_HousingCustomizeMode.ApplyDyeToSelectedDecor"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_HousingCustomizeMode.ApplyPetToSelectedDecor"] = {
+    key = "C_HousingCustomizeMode.ApplyPetToSelectedDecor",
+    name = "ApplyPetToSelectedDecor",
+    category = "general",
+    subcategory = "c_housingcustomizemode",
+    funcPath = "C_HousingCustomizeMode.ApplyPetToSelectedDecor",
+    params = { { name = "petID", type = "WOWGUID", default = nil }, { name = "petBehavior", type = "HousingPetBehaviorType", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_HousingCustomizeMode.ApplyThemeToRoom"] = {
     key = "C_HousingCustomizeMode.ApplyThemeToRoom",
     name = "ApplyThemeToRoom",
@@ -205,6 +217,17 @@ APIDefs["C_HousingCustomizeMode.GetSelectedDecorInfo"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_HousingCustomizeMode.GetSelectedDecorPetInfo"] = {
+    key = "C_HousingCustomizeMode.GetSelectedDecorPetInfo",
+    name = "GetSelectedDecorPetInfo",
+    category = "general",
+    subcategory = "c_housingcustomizemode",
+    funcPath = "C_HousingCustomizeMode.GetSelectedDecorPetInfo",
+    params = {  },
+    returns = { { name = "petID", type = "WOWGUID", canBeSecret = false }, { name = "petBehavior", type = "HousingPetBehaviorType", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_HousingCustomizeMode.GetSelectedRoomComponentInfo"] = {
     key = "C_HousingCustomizeMode.GetSelectedRoomComponentInfo",
     name = "GetSelectedRoomComponentInfo",
@@ -303,6 +326,18 @@ APIDefs["C_HousingCustomizeMode.RoomComponentSupportsVariant"] = {
     funcPath = "C_HousingCustomizeMode.RoomComponentSupportsVariant",
     params = { { name = "componentID", type = "number", default = nil }, { name = "variant", type = "number", default = nil } },
     returns = { { name = "variantSupported", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_HousingCustomizeMode.RoomConnectionSupportsDoorType"] = {
+    key = "C_HousingCustomizeMode.RoomConnectionSupportsDoorType",
+    name = "RoomConnectionSupportsDoorType",
+    category = "general",
+    subcategory = "c_housingcustomizemode",
+    funcPath = "C_HousingCustomizeMode.RoomConnectionSupportsDoorType",
+    params = { { name = "roomGUID", type = "WOWGUID", default = nil }, { name = "componentID", type = "number", default = nil }, { name = "newDoortype", type = "HousingRoomComponentDoorType", default = nil } },
+    returns = { { name = "doorTypeSupported", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

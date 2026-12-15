@@ -37,6 +37,17 @@ APIDefs["C_EditMode.GetAccountSettings"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_EditMode.GetEditModeDefaultLayout"] = {
+    key = "C_EditMode.GetEditModeDefaultLayout",
+    name = "GetEditModeDefaultLayout",
+    category = "ui",
+    subcategory = "c_editmode",
+    funcPath = "C_EditMode.GetEditModeDefaultLayout",
+    params = {  },
+    returns = { { name = "defaultLayout", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_EditMode.GetLayouts"] = {
     key = "C_EditMode.GetLayouts",
     name = "GetLayouts",
