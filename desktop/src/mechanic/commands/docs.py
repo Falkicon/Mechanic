@@ -386,7 +386,7 @@ def register_commands(server):
         # Generate output
         if input.format == "json":
             content = json.dumps(commands, indent=2)
-            if not output_path.suffix == ".json":
+            if output_path.suffix != ".json":
                 output_path = output_path.with_suffix(".json")
         else:
             content = generate_markdown(

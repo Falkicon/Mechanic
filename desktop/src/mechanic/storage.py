@@ -1,6 +1,6 @@
 import json
 import sqlite3
-from contextlib import closing
+from contextlib import closing, suppress
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -172,10 +172,8 @@ class Storage:
             if row:
                 result = dict(row)
                 if result.get("addons_data"):
-                    try:
+                    with suppress(ValueError, TypeError):
                         result["addons_data"] = json.loads(result["addons_data"])
-                    except (ValueError, TypeError):
-                        pass
                 return result
         return None
 

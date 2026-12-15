@@ -613,11 +613,10 @@ class _Walker:
         for i, tok in enumerate(tokens):
             kind, val = tok.kind, tok.value
             frame_top = self.frames[-1]
-            if frame_top.kind == "[":
-                if not (kind == OP and val == "]"):
-                    if frame_top.ntok == 0:
-                        frame_top.first_kind = kind
-                    frame_top.ntok += 1
+            if frame_top.kind == "[" and not (kind == OP and val == "]"):
+                if frame_top.ntok == 0:
+                    frame_top.first_kind = kind
+                frame_top.ntok += 1
             bf = self.bframes[-1]
             if bf.term is not None and frame_top is bf:
                 self._term_step(bf, tok)

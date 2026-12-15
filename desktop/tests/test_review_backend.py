@@ -181,11 +181,13 @@ def test_bridge_bounds_history(bridge):
 def test_websocket_rejects_foreign_origin(bridge):
     from starlette.websockets import WebSocketDisconnect
 
-    with pytest.raises(WebSocketDisconnect) as exc:
-        with bridge.websocket_connect(
+    with (
+        pytest.raises(WebSocketDisconnect) as exc,
+        bridge.websocket_connect(
             "ws://localhost/ws", headers={"Origin": "https://example.com"}
-        ):
-            pytest.fail("Cross-origin socket accepted")
+        ),
+    ):
+        pytest.fail("Cross-origin socket accepted")
     assert exc.value.code == 1008
 
 
@@ -395,7 +397,9 @@ def test_nonlocal_peer_cannot_read_token_or_use_bridge():
             remote.post("/api/execute", json={"command": "commands.list"}).status_code
             == 403
         )
-        with pytest.raises(WebSocketDisconnect) as exc:
-            with remote.websocket_connect("ws://localhost/ws"):
-                pytest.fail("Nonlocal socket accepted")
+        with (
+            pytest.raises(WebSocketDisconnect) as exc,
+            remote.websocket_connect("ws://localhost/ws"),
+        ):
+            pytest.fail("Nonlocal socket accepted")
         assert exc.value.code == 1008
