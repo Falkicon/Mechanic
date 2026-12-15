@@ -15,7 +15,7 @@ Workflow:
 import asyncio
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -42,20 +42,20 @@ from ..targets import (
 
 
 class LuaQueueInput(BaseModel):
-    target: Optional[DiagnosticTarget] = None
+    target: DiagnosticTarget | None = None
     code: List[str] = Field(
         ...,
         description="List of Lua code snippets to execute. Each snippet should return a value.",
     )
-    labels: Optional[List[str]] = Field(
+    labels: List[str] | None = Field(
         None,
         description="Optional labels for each snippet (for easier identification in results)",
     )
 
 
 class LuaQueueResult(BaseModel):
-    target: Optional[SelectedTarget] = None
-    queue_id: Optional[str] = None
+    target: SelectedTarget | None = None
+    queue_id: str | None = None
     queued: int
     queue_file: str
     snippets: List[str]
@@ -63,8 +63,8 @@ class LuaQueueResult(BaseModel):
 
 
 class LuaResultsInput(BaseModel):
-    target: Optional[DiagnosticTarget] = None
-    queue_id: Optional[str] = Field(
+    target: DiagnosticTarget | None = None
+    queue_id: str | None = Field(
         None,
         pattern=r"\S",
         description="Only return results if the latest saved queue ID matches this lua.queue request.",
@@ -72,11 +72,11 @@ class LuaResultsInput(BaseModel):
 
 
 class LuaResultsResult(BaseModel):
-    target: Optional[SelectedTarget] = None
-    queue_id: Optional[str] = None
+    target: SelectedTarget | None = None
+    queue_id: str | None = None
     results: List[Dict[str, Any]]
     total: int
-    last_run: Optional[str]
+    last_run: str | None
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -84,7 +84,7 @@ class LuaResultsResult(BaseModel):
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def find_addon_path() -> Optional[Path]:
+def find_addon_path() -> Path | None:
     return _shared_find_addon_path()
 
 
@@ -110,10 +110,10 @@ def escape_lua_string(s: str) -> str:
 
 def write_lua_queue_file(
     snippets: List[str],
-    labels: Optional[List[str]] = None,
-    target: Optional[SelectedTarget] = None,
-    queue_id: Optional[str] = None,
-) -> Optional[Path]:
+    labels: List[str] | None = None,
+    target: SelectedTarget | None = None,
+    queue_id: str | None = None,
+) -> Path | None:
     """
     Write the Lua eval queue to MechanicQueue.lua, preserving any pending API queue.
     """
