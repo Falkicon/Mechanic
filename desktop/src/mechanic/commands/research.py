@@ -195,7 +195,7 @@ Do not include any text outside the JSON block."""
     except Exception as e:
         return error(
             code="SEARCH_FAILED",
-            message=f"Grounded search failed: {str(e)}",
+            message=f"Grounded search failed: {e!s}",
             suggestion="Check your API key and network connection. Try again in a few seconds.",
         )
 

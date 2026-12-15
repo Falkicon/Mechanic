@@ -92,7 +92,7 @@ async def parse_sv(
         elif var_name.startswith("!") and var_name[1:] + "DB" in data:
             matched_var = var_name[1:] + "DB"
         elif data:
-            matched_var = list(data.keys())[0]
+            matched_var = next(iter(data.keys()))
 
         if not matched_var:
             return success(
@@ -155,7 +155,7 @@ async def parse_sv(
     except Exception as e:
         return error(
             code="PARSE_ERROR",
-            message=f"Failed to parse Lua file: {str(e)}",
+            message=f"Failed to parse Lua file: {e!s}",
             suggestion="Check if the file is a valid WoW SavedVariables format.",
         )
 
@@ -302,7 +302,7 @@ def _load_external_modules(server, catalog) -> List[str]:
             )
             module.register_commands(server)
             loaded.append(name)
-        except Exception as exc:  # noqa: BLE001 - third-party code
+        except Exception as exc:  # third-party code
             logging.getLogger("mechanic").warning(
                 "Skipping command module %s: %s", name, exc
             )

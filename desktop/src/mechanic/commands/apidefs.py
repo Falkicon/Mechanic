@@ -427,7 +427,9 @@ def _lua_value(value: Any) -> str:
         return "nil"
 
 
-def _generate_lua_params(params: List[Dict], examples: List[Dict] = None) -> str:
+def _generate_lua_params(
+    params: List[Dict], examples: Optional[List[Dict]] = None
+) -> str:
     """Generate Lua table string for parameters."""
     lua_params = []
     for p in params:
@@ -887,7 +889,7 @@ async def _api_download(
     except (requests.exceptions.RequestException, ValueError) as e:
         return error(
             code="DOWNLOAD_FAILED",
-            message=f"Failed to download from Townlong Yak: {str(e)}",
+            message=f"Failed to download from Townlong Yak: {e!s}",
             suggestion="Check build ID and network connection",
         )
 
@@ -905,7 +907,7 @@ async def _api_download(
     except (zipfile.BadZipFile, ValueError, OSError) as e:
         return error(
             code="EXTRACT_FAILED",
-            message=f"Failed to extract ZIP: {str(e)}",
+            message=f"Failed to extract ZIP: {e!s}",
             suggestion="The download may be corrupted, try again",
         )
 

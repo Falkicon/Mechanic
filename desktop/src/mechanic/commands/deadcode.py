@@ -435,7 +435,7 @@ def _declared_libraries(addon_path: Path) -> Set[str]:
                 ):
                     declared.add(lib_folder.name)
 
-    xml_files = [addon_path / "embeds.xml"] + sorted(libs_path.glob("*.xml"))
+    xml_files = [addon_path / "embeds.xml", *sorted(libs_path.glob("*.xml"))]
     for xml_file in xml_files:
         if not xml_file.exists():
             continue

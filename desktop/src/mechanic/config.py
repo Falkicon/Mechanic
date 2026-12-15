@@ -477,7 +477,7 @@ def discover_saved_variables() -> List[Path]:
 
     wow_roots = config.all_wow_roots()
 
-    flavors = config.flavors + ["_dev_"]
+    flavors = [*config.flavors, "_dev_"]
 
     for root in wow_roots:
         if not root.exists():

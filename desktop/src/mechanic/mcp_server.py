@@ -812,7 +812,7 @@ def _register_enhanced_tool(mcp_server, afd_server, cmd):
                 "data": None,
                 "error": {
                     "code": "MCP_EXECUTION_ERROR",
-                    "message": f"Command '{afd_name}' failed: {str(e)}",
+                    "message": f"Command '{afd_name}' failed: {e!s}",
                     "suggestion": "Check the Mechanic server logs for details",
                     "retryable": True,
                 },

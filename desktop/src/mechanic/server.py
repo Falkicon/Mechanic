@@ -322,7 +322,7 @@ async def get_history_result(result_id: int):
 
 
 @app.post("/api/history/clear")
-async def clear_history(req: dict = None):
+async def clear_history(req: Optional[dict] = None):
     """Clear command execution history."""
     command = req.get("command") if req else None
     count = await asyncio.to_thread(get_storage().clear_command_history, command)

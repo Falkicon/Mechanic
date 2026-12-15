@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Dict, Iterator, List, Optional, Set, Tuple
+from typing import ClassVar, Dict, Iterator, List, Optional, Set, Tuple
 from urllib.parse import unquote
 
 from .analysis_common import relative_display
@@ -235,7 +235,7 @@ def classify_lines(lines: List[str]) -> Iterator[Tuple[int, str, str, str]]:
 class MarkdownAnalyzer:
     """Analyze markdown files for documentation issues."""
 
-    PATTERNS = {
+    PATTERNS: ClassVar[Dict[str, re.Pattern[str]]] = {
         # [text](target "optional title"), target may be <angle bracketed>
         "link": re.compile(
             r"!?\[[^\]]*\]\(\s*(<[^>]*>|[^)\s]*)"
@@ -253,7 +253,7 @@ class MarkdownAnalyzer:
         ),
     }
 
-    CHANGELOG_NAMES = {
+    CHANGELOG_NAMES: ClassVar[Set[str]] = {
         "changelog",
         "changes",
         "history",

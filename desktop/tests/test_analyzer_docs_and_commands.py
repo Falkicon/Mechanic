@@ -59,7 +59,7 @@ class TestMarkdownFixes:
             "```lua\nlocal x = handlers[i](arg)\n```\n"
             "Inline `t[i](arg2)` code and a [real](docs/real.md) link.\n"
         )
-        analyzer, metrics = metrics_for(tmp_path, "README.md", content)
+        _analyzer, metrics = metrics_for(tmp_path, "README.md", content)
         assert metrics.internal_links == {"docs/real.md"}
         assert metrics.code_block_count == 1
 
