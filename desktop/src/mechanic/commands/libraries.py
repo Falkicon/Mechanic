@@ -6,7 +6,7 @@ import re
 import shutil
 from functools import partial
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -16,7 +16,7 @@ from ..config import find_addon_path, get_config
 from ._common import _remove_tree_robust, addon_not_found, is_safe_component
 
 
-def _load_libs_config(libs_path: Path) -> Optional[Dict]:
+def _load_libs_config(libs_path: Path) -> Dict | None:
     """Load libs.json from a Libs folder (None when missing, unreadable or not a table)."""
     config_file = libs_path / "libs.json"
     if config_file.exists():
@@ -28,7 +28,7 @@ def _load_libs_config(libs_path: Path) -> Optional[Dict]:
     return None
 
 
-def _extract_lib_version(lib_path: Path) -> Optional[str]:
+def _extract_lib_version(lib_path: Path) -> str | None:
     """Extract version from library files."""
     for file in lib_path.glob("*.lua"):
         try:
@@ -45,9 +45,9 @@ def _extract_lib_version(lib_path: Path) -> Optional[str]:
 def _find_library_source(
     lib_name: str,
     lib_config,
-    default_source: Optional[Path],
-    dev_path: Optional[Path],
-) -> Optional[Path]:
+    default_source: Path | None,
+    dev_path: Path | None,
+) -> Path | None:
     """Find the source path for a library.
 
     Checks in order:
@@ -136,15 +136,15 @@ def register_commands(server):
 
     class LibStatus(BaseModel):
         name: str
-        configured_version: Optional[str] = None
-        installed_version: Optional[str] = None
+        configured_version: str | None = None
+        installed_version: str | None = None
         status: str = "ok"  # ok, missing, extra, outdated
-        path: Optional[str] = None
+        path: str | None = None
 
     class LibsCheckResult(BaseModel):
         addon: str
         has_config: bool = False
-        config_mode: Optional[str] = None
+        config_mode: str | None = None
         libraries: List[LibStatus] = []
         issues: List[str] = []
 
@@ -341,7 +341,7 @@ def register_commands(server):
 
     class LibsSyncInput(BaseModel):
         addon: str = Field(..., description="Name of the addon to sync")
-        source: Optional[str] = Field(
+        source: str | None = Field(
             None,
             description="Source library path (defaults to <dev_path>/Libs, then <dev_path>/MechanicLocal/Libs)",
         )
@@ -354,8 +354,8 @@ def register_commands(server):
     class SyncAction(BaseModel):
         library: str
         action: str  # copy, update, skip, remove, error
-        source: Optional[str] = None
-        target: Optional[str] = None
+        source: str | None = None
+        target: str | None = None
         reason: str
 
     class LibsSyncResult(BaseModel):
@@ -392,8 +392,8 @@ def register_commands(server):
         libs_path: Path,
         configured_libs: Dict[str, Any],
         notes: Dict[str, Any],
-        default_source: Optional[Path],
-        dev_path: Optional[Path],
+        default_source: Path | None,
+        dev_path: Path | None,
         dry_run: bool,
     ) -> LibsSyncResult:
         """Plan (dry_run) or apply the sync for every configured library (blocking)."""
