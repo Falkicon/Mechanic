@@ -102,7 +102,7 @@ class FuncInfo:
     kind: str  # local, global, namespaced, method, field, anonymous
     is_local: bool
     is_method: bool
-    namespace: Optional[str]
+    namespace: str | None
     line: int  # line of the defining statement
     end_line: int
     start_tok: int  # index of the ``function`` keyword
@@ -130,7 +130,7 @@ class LocalDecl:
     line: int
     scope_end: int
     is_function: bool = False  # local function / local x = function
-    func: Optional[FuncInfo] = None
+    func: FuncInfo | None = None
     has_value: bool = True
 
 
@@ -147,8 +147,8 @@ class Unreachable:
 @dataclass(slots=True)
 class _Frame:
     kind: str  # block kind or one of "(", "[", "{"
-    block: Optional[Block] = None
-    term: Optional[str] = None  # None, "expect", "have", "after"
+    block: Block | None = None
+    term: str | None = None  # None, "expect", "have", "after"
     term_tok: int = 0
     term_kind: str = ""
     locals: List[LocalDecl] = field(default_factory=list)
@@ -178,7 +178,7 @@ class LuaFile:
     strings: Set[str] = field(default_factory=set)
     dispatch_strings: Set[str] = field(default_factory=set)
     callback_refs: Set[str] = field(default_factory=set)
-    events: List[Tuple[str, Optional[str], int]] = field(default_factory=list)
+    events: List[Tuple[str, str | None, int]] = field(default_factory=list)
     locale_defs: Dict[str, int] = field(default_factory=dict)
     locale_uses: Set[str] = field(default_factory=set)
     locale_prefixes: Set[str] = field(default_factory=set)
@@ -186,9 +186,9 @@ class LuaFile:
     libs: Set[str] = field(default_factory=set)
     dynamic: bool = False
 
-    def enclosing_function(self, tok: int) -> Optional[FuncInfo]:
+    def enclosing_function(self, tok: int) -> FuncInfo | None:
         """Innermost function whose body contains token index ``tok``."""
-        best: Optional[FuncInfo] = None
+        best: FuncInfo | None = None
         for func in self.functions:
             if func.start_tok <= tok <= func.end_tok and (
                 best is None or func.start_tok > best.start_tok
@@ -228,11 +228,11 @@ class LuaFile:
         return bisect_right(positions, hi) - bisect_left(positions, lo)
 
 
-def _is_op(tok: Optional[Token], value: str) -> bool:
+def _is_op(tok: Token | None, value: str) -> bool:
     return tok is not None and tok.kind == OP and tok.value == value
 
 
-def _is_kw(tok: Optional[Token], value: str) -> bool:
+def _is_kw(tok: Token | None, value: str) -> bool:
     return tok is not None and tok.kind == KEYWORD and tok.value == value
 
 
@@ -250,7 +250,7 @@ class _Walker:
 
     # -- helpers ---------------------------------------------------------------
 
-    def _tok(self, idx: int) -> Optional[Token]:
+    def _tok(self, idx: int) -> Token | None:
         return self.tokens[idx] if 0 <= idx < self.n else None
 
     def _push_block(self, kind: str, idx: int) -> _Frame:
@@ -294,7 +294,7 @@ class _Walker:
             for decl in frame.locals:
                 decl.scope_end = idx
 
-    def _find_local(self, name: str) -> Optional[LocalDecl]:
+    def _find_local(self, name: str) -> LocalDecl | None:
         for frame in reversed(self.bframes):
             for decl in reversed(frame.locals):
                 if decl.name == name:
@@ -371,9 +371,9 @@ class _Walker:
         kind = "anonymous"
         is_local = False
         is_method = False
-        namespace: Optional[str] = None
+        namespace: str | None = None
         named = False
-        decl: Optional[LocalDecl] = None
+        decl: LocalDecl | None = None
         paren_idx = i + 1
 
         if nxt is not None and nxt.kind == NAME:
@@ -491,7 +491,7 @@ class _Walker:
         frame = self._push_block("function", i)
         frame.block.func = info
 
-    def _last_local(self, name: str) -> Optional[LocalDecl]:
+    def _last_local(self, name: str) -> LocalDecl | None:
         frame = self.bframes[-1]
         if frame.locals and frame.locals[-1].name == name:
             return frame.locals[-1]
@@ -538,9 +538,7 @@ class _Walker:
                 ):
                     self.file.callback_refs.add(tok.value)
 
-    def _note_call(
-        self, i: int, tok: Token, prev: Optional[Token], member: bool
-    ) -> None:
+    def _note_call(self, i: int, tok: Token, prev: Token | None, member: bool) -> None:
         name = tok.value
         self.file.calls.add(name)
         if member and _is_op(prev, "."):
@@ -778,7 +776,7 @@ class _Walker:
             self._note_call(i, tok, prev, member)
 
 
-def tokens_str(tok: Optional[Token]) -> Optional[str]:
+def tokens_str(tok: Token | None) -> str | None:
     """Return the string body of ``tok`` if it is an identifier-shaped string."""
     if tok is not None and tok.kind == STRING and IDENT_STRING.match(tok.value):
         return tok.value
