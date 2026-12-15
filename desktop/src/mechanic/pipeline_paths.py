@@ -26,8 +26,7 @@ def _candidate_roots() -> Iterable[Path]:
         yield dev_path / "Mechanic"
         yield dev_path
     # Running from a source checkout: desktop/src/mechanic/pipeline_paths.py.
-    for parent in Path(__file__).resolve().parents:
-        yield parent
+    yield from Path(__file__).resolve().parents
 
 
 def find_repo_root() -> Optional[Path]:

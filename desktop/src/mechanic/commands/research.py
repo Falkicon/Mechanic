@@ -185,7 +185,7 @@ Do not include any text outside the JSON block."""
             confidence=0.85,
         )
 
-    except asyncio.TimeoutError:
+    except TimeoutError:
         return error(
             code="SEARCH_TIMEOUT",
             message=f"Grounded search did not finish within {REQUEST_TIMEOUT_SECONDS} seconds",

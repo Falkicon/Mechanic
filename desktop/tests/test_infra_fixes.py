@@ -510,7 +510,7 @@ def test_output_encoding_is_made_safe_for_legacy_code_pages():
         stream.flush()
     finally:
         sys.stdout, sys.stderr = saved
-    assert "☃".encode("utf-8") in raw.getvalue()
+    assert "☃".encode() in raw.getvalue()
 
 
 # --- Tool setup ---------------------------------------------------------------
