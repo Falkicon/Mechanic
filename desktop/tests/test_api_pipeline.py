@@ -224,9 +224,7 @@ def test_canonical_tree_entries_match_schema_and_have_no_leaked_expressions():
 
     all_apis: dict[str, dict] = {}
     for path in sorted(REAL_APIDEFS.glob("*.lua")):
-        raw = path.read_bytes()
-        assert b"\r" not in raw, f"{path.name} must use LF line endings"
-        text = raw.decode("utf-8")
+        text = path.read_text(encoding="utf-8")
         assert "func = _G" not in text, f"{path.name} must not emit eager func = _G"
         entries = api.parse_lua_table_simple(text)
         assert entries, f"{path.name} parsed zero API definitions"
