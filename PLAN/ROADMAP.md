@@ -14,6 +14,7 @@ This roadmap distinguishes capabilities present in the repository from future wo
 - SavedVariables reading by tokenized top-level statements (the supported Lua 5.1 subset is documented in `desktop/src/mechanic/parsers.py`), and locked, atomically replaced diagnostic queues and performance baselines.
 - Command input validation errors (`VALIDATION_ERROR`), bounded history, checksum-verified tool setup, and a restricted Lua sandbox for `sandbox.exec` and `sandbox.test`.
 - Lua analyzers (`addon.deadcode`, `addon.security`, `addon.complexity`, `docs.stale`) built on a shared tokenizer, with truncation reporting.
+- A packaged deprecated-API database (`desktop/src/mechanic/resources/deprecated_apis.json`) generated via `python -m mechanic.deprecations_builder` from Blizzard Retail 12.1.7.71423 (`wow-ui-source` `ff5f9e75ad`) Mainline/Shared deprecation shims, transition guides, and curated entries; `DEPRECATION_DB_LIMITED` fires only for incomplete or fallback databases.
 - A modular dashboard (markup, CSS and separate scripts) driven by `commands.list` and `/health`.
 - The hosted `afd` package as a dependency instead of a vendored copy.
 
@@ -26,7 +27,6 @@ These describe implementation, not proof of every live WoW or platform configura
 | Consolidate bootstrap and main-addon fallback queue execution | Keep evaluation/serialization semantics aligned; retain the round-trip contract tests |
 | Remediate Python modernization debt incrementally | Keep the focused correctness baseline while reviewing broader rule groups |
 | Validate platform-specific integrations | macOS path discovery and an AppleScript reload helper exist but are untested on a Mac; direct tool download is not implemented. See the [macOS plan](macos-support.plan.md) |
-| Complete the deprecated-API database | `addon.deprecations` ships a small seed database and reports `DEPRECATION_DB_LIMITED`; regenerate it from `wow-ui-source` with `python -m mechanic.deprecations_builder` |
 | Cover Retail 12.1.0 API data | Generated API definitions come from 12.0.1.64914; regenerate with `api.refresh` once a 12.1 source tree is available |
 
 The [original quality review](../docs/quality-review-2026-09-05.md) contains the supporting findings and notes which have since been addressed.

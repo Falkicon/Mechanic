@@ -44,7 +44,7 @@ mech call addon.test '{"addon": "MyAddon"}'
 mech call addon.deprecations '{"addon": "MyAddon"}'
 ```
 
-`addon.deprecations` reads a packaged deprecation database. The shipped database is a small seed and the command reports a `DEPRECATION_DB_LIMITED` warning until it is regenerated with `python -m mechanic.deprecations_builder <wow-ui-source path>`.
+`addon.deprecations` reads the packaged deprecation database (`resources/deprecated_apis.json`, generated from Blizzard's Retail `Blizzard_Deprecated` shims plus curated entries). Regenerate it against a newer `wow-ui-source` checkout with `python -m mechanic.deprecations_builder <wow-ui-source path>`; the command emits `DEPRECATION_DB_LIMITED` only when the database is incomplete or falls back to the minimal built-in list.
 
 ---
 

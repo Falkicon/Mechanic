@@ -42,7 +42,7 @@ Scan for deprecated API calls:
 mech call addon.deprecations '{"addon": "MyAddon"}'
 ```
 
-The scanner is report-only (there is no automatic fix mode). It reads a packaged deprecation database; the shipped database is a small seed and the result carries a `DEPRECATION_DB_LIMITED` warning until it is regenerated with `python -m mechanic.deprecations_builder <wow-ui-source path>`.
+The scanner is report-only (there is no automatic fix mode). It reads the packaged deprecation database (`resources/deprecated_apis.json`, generated from Blizzard's Retail `Blizzard_Deprecated` shims plus curated entries). Regenerate it against a newer `wow-ui-source` checkout with `python -m mechanic.deprecations_builder <wow-ui-source path>`; `DEPRECATION_DB_LIMITED` appears only when the database is incomplete or falls back to the built-in 3-API set.
 
 The tool identifies:
 - Use of `COMBAT_LOG_EVENT_UNFILTERED`

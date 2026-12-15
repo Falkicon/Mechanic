@@ -61,7 +61,7 @@ Common inputs: `addon`, `path` (override folder), `categories` (list; an unknown
 
 ### Deprecations (`addon.deprecations`)
 
-Inputs: `category`, `min_severity` (`info` / `warning` / `error`). The database ships as `resources/deprecated_apis.json`. **It is currently a 3-API seed** (`GetAddOnInfo`, `IsAddOnLoaded`, `LoadAddOn` -> `C_AddOns.*`) with `"complete": false`, and the command then returns the warning `DEPRECATION_DB_LIMITED`. A clean result means only "none of the known deprecated APIs", not "no deprecated APIs". For anything else, consult Blizzard's `Blizzard_Deprecated` source ([s-research](../s-research/SKILL.md)) and the addon-dev-guide. The database is regenerated with `python -m mechanic.deprecations_builder <wow-ui-source path>`; that step is pending a maintainer decision, so check `database_version` in the result (`seed-1` or `fallback` means the limited seed).
+Inputs: `category`, `min_severity` (`info` / `warning` / `error`). The database ships as `resources/deprecated_apis.json`, generated with `python -m mechanic.deprecations_builder <wow-ui-source path>` from Blizzard's Retail `Blizzard_Deprecated` Mainline/Shared shims, transition guides, and curated entries (`"complete": true`). `DEPRECATION_DB_LIMITED` warns only when a database is marked `"complete": false` or falls back to the minimal built-in 3-API set (`database_version` `"fallback"`). A clean result still means only "none of the tracked deprecated APIs", not "no deprecated APIs" (older removed shims or newer patches may not be listed), so check `database_version` and consult Blizzard's `Blizzard_Deprecated` source ([s-research](../s-research/SKILL.md)) and the addon-dev-guide when targeting a newer patch.
 
 ### Dead code (`addon.deadcode`)
 

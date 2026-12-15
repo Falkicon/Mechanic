@@ -1072,5 +1072,5 @@ def register_commands(server):
             reasoning=reasoning,
             sources=[src],
             warnings=warnings,
-            confidence=0.6 if db_version == "fallback" else 0.95,
+            confidence=0.6 if db_note else 0.95,
         )
