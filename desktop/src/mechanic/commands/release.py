@@ -8,7 +8,7 @@ import re
 import subprocess
 from datetime import datetime
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Any, List
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -74,7 +74,7 @@ def _invalid_version_error(version: str):
     )
 
 
-def normalize_category(category: str) -> Optional[str]:
+def normalize_category(category: str) -> str | None:
     for known in CHANGELOG_CATEGORIES:
         if category.strip().lower() == known.lower():
             return known
@@ -89,12 +89,12 @@ def _invalid_category_error(category: str):
     )
 
 
-def find_tocs(addon_path: Path, addon: Optional[str] = None) -> List[Path]:
+def find_tocs(addon_path: Path, addon: str | None = None) -> List[Path]:
     """Return all ``*.toc`` files directly inside ``addon_path``, sorted by name."""
     return find_addon_tocs(addon_path, addon)
 
 
-def pick_toc(addon_path: Path, addon: str) -> Optional[Path]:
+def pick_toc(addon_path: Path, addon: str) -> Path | None:
     return find_main_toc(addon_path, addon)
 
 
@@ -150,11 +150,11 @@ def register_commands(server):
     class VersionBumpInput(BaseModel):
         addon: str = Field(..., description="Name of the addon")
         version: str = Field(..., description="New version string (e.g., '1.2.0')")
-        path: Optional[str] = Field(None, description="Override path to addon folder")
+        path: str | None = Field(None, description="Override path to addon folder")
 
     class VersionBumpResult(BaseModel):
         addon: str
-        old_version: Optional[str] = None
+        old_version: str | None = None
         new_version: str
         toc_file: str
         toc_files: List[str] = Field(default_factory=list)
@@ -185,8 +185,8 @@ def register_commands(server):
 
         main_toc = tocs[0]
 
-        def _bump_all() -> Optional[str]:
-            primary_old: Optional[str] = None
+        def _bump_all() -> str | None:
+            primary_old: str | None = None
             for toc in tocs:
                 content, eol = read_text_eol(toc)
                 if toc == main_toc:
@@ -242,7 +242,7 @@ def register_commands(server):
             "Changed",
             description="Category: Added, Changed, Deprecated, Removed, Fixed, Security",
         )
-        path: Optional[str] = Field(None, description="Override path to addon folder")
+        path: str | None = Field(None, description="Override path to addon folder")
 
     class ChangelogAddResult(BaseModel):
         addon: str
@@ -315,11 +315,11 @@ def register_commands(server):
     class GitCommitInput(BaseModel):
         addon: str = Field(..., description="Name of the addon")
         message: str = Field(..., description="Commit message")
-        path: Optional[str] = Field(None, description="Override path to addon folder")
+        path: str | None = Field(None, description="Override path to addon folder")
 
     class GitCommitResult(BaseModel):
         addon: str
-        commit_hash: Optional[str] = None
+        commit_hash: str | None = None
         message: str
         files_staged: int = 0
 
@@ -415,10 +415,10 @@ def register_commands(server):
     class GitTagInput(BaseModel):
         addon: str = Field(..., description="Name of the addon")
         version: str = Field(..., description="Version to tag (e.g., '1.2.0')")
-        message: Optional[str] = Field(
+        message: str | None = Field(
             None, description="Tag message (defaults to version)"
         )
-        path: Optional[str] = Field(None, description="Override path to addon folder")
+        path: str | None = Field(None, description="Override path to addon folder")
 
     class GitTagResult(BaseModel):
         addon: str
@@ -522,7 +522,7 @@ def register_commands(server):
         version: str = Field(..., description="New version string")
         message: str = Field(..., description="Changelog entry and release description")
         category: str = Field("Changed", description="Changelog category")
-        path: Optional[str] = Field(None, description="Override path")
+        path: str | None = Field(None, description="Override path")
         dry_run: bool = Field(
             False,
             description="Validate and preview without changing files, index, commits or tags",
@@ -539,8 +539,8 @@ def register_commands(server):
         dry_run: bool = False
         steps_planned: List[ReleaseStep] = Field(default_factory=list)
         steps_completed: List[str] = Field(default_factory=list)
-        commit_hash: Optional[str] = None
-        failed_step: Optional[str] = None
+        commit_hash: str | None = None
+        failed_step: str | None = None
         recovery: List[str] = Field(default_factory=list)
 
     async def preflight_release(addon_path: Path, tag: str):
