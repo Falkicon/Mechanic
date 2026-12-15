@@ -23,3 +23,14 @@ APIDefs["C_SeasonInfo.GetCurrentDisplaySeasonID"] = {
     returns = { { name = "seasonID", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
+
+APIDefs["C_SeasonInfo.GetTimeUntilCurrentPVPSeasonEnd"] = {
+    key = "C_SeasonInfo.GetTimeUntilCurrentPVPSeasonEnd",
+    name = "GetTimeUntilCurrentPVPSeasonEnd",
+    category = "general",
+    subcategory = "c_seasoninfo",
+    funcPath = "C_SeasonInfo.GetTimeUntilCurrentPVPSeasonEnd",
+    params = {  },
+    returns = { { name = "timeInSeconds", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}

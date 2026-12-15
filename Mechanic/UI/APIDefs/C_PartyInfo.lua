@@ -36,6 +36,17 @@ APIDefs["C_PartyInfo.CanInvite"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_PartyInfo.CanPromoteToLeader"] = {
+    key = "C_PartyInfo.CanPromoteToLeader",
+    name = "CanPromoteToLeader",
+    category = "unit",
+    subcategory = "c_partyinfo",
+    funcPath = "C_PartyInfo.CanPromoteToLeader",
+    params = {  },
+    returns = { { name = "success", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_PartyInfo.CanStartInstanceAbandonVote"] = {
     key = "C_PartyInfo.CanStartInstanceAbandonVote",
     name = "CanStartInstanceAbandonVote",
@@ -105,6 +116,18 @@ APIDefs["C_PartyInfo.ConfirmLeaveParty"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_PartyInfo.ConfirmReadyCheck"] = {
+    key = "C_PartyInfo.ConfirmReadyCheck",
+    name = "ConfirmReadyCheck",
+    category = "unit",
+    subcategory = "c_partyinfo",
+    funcPath = "C_PartyInfo.ConfirmReadyCheck",
+    params = { { name = "isReady", type = "bool", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_PartyInfo.ConfirmRequestInviteFromUnit"] = {
     key = "C_PartyInfo.ConfirmRequestInviteFromUnit",
     name = "ConfirmRequestInviteFromUnit",
@@ -150,6 +173,18 @@ APIDefs["C_PartyInfo.DelveTeleportOut"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_PartyInfo.DemoteAssistant"] = {
+    key = "C_PartyInfo.DemoteAssistant",
+    name = "DemoteAssistant",
+    category = "unit",
+    subcategory = "c_partyinfo",
+    funcPath = "C_PartyInfo.DemoteAssistant",
+    params = { { name = "name", type = "cstring", default = nil }, { name = "exactNameMatch", type = "bool", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_PartyInfo.DoCountdown"] = {
     key = "C_PartyInfo.DoCountdown",
     name = "DoCountdown",
@@ -160,6 +195,17 @@ APIDefs["C_PartyInfo.DoCountdown"] = {
     returns = { { name = "success", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_PartyInfo.DoReadyCheck"] = {
+    key = "C_PartyInfo.DoReadyCheck",
+    name = "DoReadyCheck",
+    category = "unit",
+    subcategory = "c_partyinfo",
+    funcPath = "C_PartyInfo.DoReadyCheck",
+    params = {  },
+    returns = {  },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["C_PartyInfo.GetActiveCategories"] = {
@@ -271,6 +317,17 @@ APIDefs["C_PartyInfo.GetLootMethod"] = {
     funcPath = "C_PartyInfo.GetLootMethod",
     params = {  },
     returns = { { name = "method", type = "LootMethod", canBeSecret = false }, { name = "masterLootPartyID", type = "number", canBeSecret = false }, { name = "masterLooterRaidID", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_PartyInfo.GetLootMethodStyle"] = {
+    key = "C_PartyInfo.GetLootMethodStyle",
+    name = "GetLootMethodStyle",
+    category = "unit",
+    subcategory = "c_partyinfo",
+    funcPath = "C_PartyInfo.GetLootMethodStyle",
+    params = {  },
+    returns = { { name = "methodStyle", type = "LootMethodStyles", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
@@ -388,6 +445,30 @@ APIDefs["C_PartyInfo.IsDelveInProgress"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_PartyInfo.IsGUIDInGroup"] = {
+    key = "C_PartyInfo.IsGUIDInGroup",
+    name = "IsGUIDInGroup",
+    category = "unit",
+    subcategory = "c_partyinfo",
+    funcPath = "C_PartyInfo.IsGUIDInGroup",
+    params = { { name = "guid", type = "WOWGUID", default = nil }, { name = "category", type = "luaIndex", default = nil } },
+    returns = { { name = "isInGroup", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_PartyInfo.IsLootMethodAvailable"] = {
+    key = "C_PartyInfo.IsLootMethodAvailable",
+    name = "IsLootMethodAvailable",
+    category = "unit",
+    subcategory = "c_partyinfo",
+    funcPath = "C_PartyInfo.IsLootMethodAvailable",
+    params = { { name = "method", type = "LootMethod", default = nil } },
+    returns = { { name = "available", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_PartyInfo.IsPartyFull"] = {
     key = "C_PartyInfo.IsPartyFull",
     name = "IsPartyFull",
@@ -422,6 +503,28 @@ APIDefs["C_PartyInfo.IsPartyWalkIn"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_PartyInfo.IsRaidListEnabled"] = {
+    key = "C_PartyInfo.IsRaidListEnabled",
+    name = "IsRaidListEnabled",
+    category = "unit",
+    subcategory = "c_partyinfo",
+    funcPath = "C_PartyInfo.IsRaidListEnabled",
+    params = {  },
+    returns = { { name = "isRaidListEnabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_PartyInfo.IsRaidListSupported"] = {
+    key = "C_PartyInfo.IsRaidListSupported",
+    name = "IsRaidListSupported",
+    category = "unit",
+    subcategory = "c_partyinfo",
+    funcPath = "C_PartyInfo.IsRaidListSupported",
+    params = {  },
+    returns = { { name = "isRaidListSupported", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_PartyInfo.LeaveParty"] = {
     key = "C_PartyInfo.LeaveParty",
     name = "LeaveParty",
@@ -429,6 +532,30 @@ APIDefs["C_PartyInfo.LeaveParty"] = {
     subcategory = "c_partyinfo",
     funcPath = "C_PartyInfo.LeaveParty",
     params = { { name = "category", type = "luaIndex", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_PartyInfo.PromoteToAssistant"] = {
+    key = "C_PartyInfo.PromoteToAssistant",
+    name = "PromoteToAssistant",
+    category = "unit",
+    subcategory = "c_partyinfo",
+    funcPath = "C_PartyInfo.PromoteToAssistant",
+    params = { { name = "name", type = "cstring", default = nil }, { name = "exactNameMatch", type = "bool", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_PartyInfo.PromoteToLeader"] = {
+    key = "C_PartyInfo.PromoteToLeader",
+    name = "PromoteToLeader",
+    category = "unit",
+    subcategory = "c_partyinfo",
+    funcPath = "C_PartyInfo.PromoteToLeader",
+    params = { { name = "name", type = "cstring", default = nil }, { name = "exactNameMatch", type = "bool", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -442,6 +569,18 @@ APIDefs["C_PartyInfo.RequestInviteFromUnit"] = {
     funcPath = "C_PartyInfo.RequestInviteFromUnit",
     params = { { name = "targetName", type = "cstring", default = nil }, { name = "tank", type = "bool", default = nil }, { name = "healer", type = "bool", default = nil }, { name = "dps", type = "bool", default = nil } },
     returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_PartyInfo.SetEveryoneIsAssistant"] = {
+    key = "C_PartyInfo.SetEveryoneIsAssistant",
+    name = "SetEveryoneIsAssistant",
+    category = "unit",
+    subcategory = "c_partyinfo",
+    funcPath = "C_PartyInfo.SetEveryoneIsAssistant",
+    params = { { name = "isAssistant", type = "bool", default = nil } },
+    returns = { { name = "updated", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -491,4 +630,16 @@ APIDefs["C_PartyInfo.StartInstanceAbandonVote"] = {
     params = {  },
     returns = {  },
     midnightImpact = "NORMAL",
+}
+
+APIDefs["C_PartyInfo.UninviteUnit"] = {
+    key = "C_PartyInfo.UninviteUnit",
+    name = "UninviteUnit",
+    category = "unit",
+    subcategory = "c_partyinfo",
+    funcPath = "C_PartyInfo.UninviteUnit",
+    params = { { name = "name", type = "cstring", default = nil }, { name = "reason", type = "cstring", default = nil }, { name = "exactNameMatch", type = "bool", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

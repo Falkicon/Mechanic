@@ -550,7 +550,7 @@ Scans for removed or modified Blizzard APIs and reports them.
 - **Scan**: `mech call addon.deprecations '{"addon": "MyAddon"}'` (report only; no auto-fix)
 
 ### 2. API Definitions
-The API database behind the API tab and the sandbox stubs is generated from Blizzard's own API documentation (about 4,500 APIs from 12.0.1.64914).
+The API database behind the API tab and the sandbox stubs is generated from Blizzard's own API documentation (5,140 APIs from 12.1.7.71423, `Gethe/wow-ui-source` `live` @ `ff5f9e75`).
 - **Action**: `mech call api.refresh '{"source_path": "/path/to/wow-ui-source"}'` regenerates `Mechanic/UI/APIDefs`. `api.search` and `api.info` query it offline.
 
 ### 3. Static Analysis

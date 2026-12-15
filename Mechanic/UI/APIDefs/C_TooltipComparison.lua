@@ -2,6 +2,18 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_TooltipComparison.CompareItem"] = {
+    key = "C_TooltipComparison.CompareItem",
+    name = "CompareItem",
+    category = "ui",
+    subcategory = "c_tooltipcomparison",
+    funcPath = "C_TooltipComparison.CompareItem",
+    params = { { name = "comparisonItem", type = "TooltipComparisonItem", default = nil }, { name = "tooltip", type = "Tooltip", default = nil }, { name = "anchorFrame", type = "SimpleFrame", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_TooltipComparison.GetItemComparisonDelta"] = {
     key = "C_TooltipComparison.GetItemComparisonDelta",
     name = "GetItemComparisonDelta",

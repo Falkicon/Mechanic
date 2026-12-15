@@ -38,6 +38,18 @@ APIDefs["C_MajorFactions.GetMajorFactionIDs"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_MajorFactions.GetMajorFactionProgressionInfo"] = {
+    key = "C_MajorFactions.GetMajorFactionProgressionInfo",
+    name = "GetMajorFactionProgressionInfo",
+    category = "achievement",
+    subcategory = "c_majorfactions",
+    funcPath = "C_MajorFactions.GetMajorFactionProgressionInfo",
+    params = { { name = "majorFactionID", type = "number", default = nil } },
+    returns = { { name = "data", type = "MajorFactionProgressionInfo", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_MajorFactions.GetMajorFactionRenownInfo"] = {
     key = "C_MajorFactions.GetMajorFactionRenownInfo",
     name = "GetMajorFactionRenownInfo",
@@ -81,6 +93,18 @@ APIDefs["C_MajorFactions.GetRenownRewardsForLevel"] = {
     funcPath = "C_MajorFactions.GetRenownRewardsForLevel",
     params = { { name = "majorFactionID", type = "number", default = nil }, { name = "renownLevel", type = "number", default = nil } },
     returns = { { name = "rewards", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_MajorFactions.GetTotalReputationForRenownLevel"] = {
+    key = "C_MajorFactions.GetTotalReputationForRenownLevel",
+    name = "GetTotalReputationForRenownLevel",
+    category = "achievement",
+    subcategory = "c_majorfactions",
+    funcPath = "C_MajorFactions.GetTotalReputationForRenownLevel",
+    params = { { name = "majorFactionID", type = "number", default = nil }, { name = "renownLevel", type = "number", default = nil } },
+    returns = { { name = "totalReputation", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

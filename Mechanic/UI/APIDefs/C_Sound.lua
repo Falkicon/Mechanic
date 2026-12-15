@@ -44,7 +44,19 @@ APIDefs["C_Sound.PlaySound"] = {
     category = "general",
     subcategory = "c_sound",
     funcPath = "C_Sound.PlaySound",
-    params = { { name = "soundKitID", type = "number", default = nil }, { name = "uiSoundSubType", type = "UISoundSubType", default = "g_defaultSI3UISoundSubTypeForLua" }, { name = "forceNoDuplicates", type = "bool", default = false }, { name = "runFinishCallback", type = "bool", default = false }, { name = "overridePriority", type = "number", default = nil } },
+    params = { { name = "soundKitID", type = "number", default = nil }, { name = "uiSoundSubType", type = "UISoundSubType", default = "g_defaultSI3UISoundSubTypeForLua" }, { name = "forceNoDuplicates", type = "bool", default = false }, { name = "runFinishCallback", type = "bool", default = false }, { name = "overridePriority", type = "number", default = nil }, { name = "volumeOverride", type = "number", default = nil } },
+    returns = { { name = "success", type = "bool", canBeSecret = false }, { name = "soundHandle", type = "SoundHandle", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_Sound.PlaySoundWithOptions"] = {
+    key = "C_Sound.PlaySoundWithOptions",
+    name = "PlaySoundWithOptions",
+    category = "general",
+    subcategory = "c_sound",
+    funcPath = "C_Sound.PlaySoundWithOptions",
+    params = { { name = "params", type = "PlaySoundParams", default = nil } },
     returns = { { name = "success", type = "bool", canBeSecret = false }, { name = "soundHandle", type = "SoundHandle", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",

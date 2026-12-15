@@ -2,6 +2,17 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_Container.CalculateTotalNumberOfFreeBagSlots"] = {
+    key = "C_Container.CalculateTotalNumberOfFreeBagSlots",
+    name = "CalculateTotalNumberOfFreeBagSlots",
+    category = "item",
+    subcategory = "c_container",
+    funcPath = "C_Container.CalculateTotalNumberOfFreeBagSlots",
+    params = {  },
+    returns = { { name = "totalFreeSlots", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_Container.ContainerIDToInventoryID"] = {
     key = "C_Container.ContainerIDToInventoryID",
     name = "ContainerIDToInventoryID",

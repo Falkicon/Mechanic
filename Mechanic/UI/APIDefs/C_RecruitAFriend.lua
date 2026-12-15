@@ -9,7 +9,7 @@ APIDefs["C_RecruitAFriend.CanSummonFriend"] = {
     subcategory = "c_recruitafriend",
     funcPath = "C_RecruitAFriend.CanSummonFriend",
     params = { { name = "guid", type = "WOWGUID", default = nil } },
-    returns = { { name = "result", type = "bool", canBeSecret = false } },
+    returns = { { name = "canSummon", type = "bool", canBeSecret = false }, { name = "reason", type = "RecruitAFriendFailure", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -105,17 +105,6 @@ APIDefs["C_RecruitAFriend.GetSummonFriendCooldown"] = {
     midnightImpact = "NORMAL",
 }
 
-APIDefs["C_RecruitAFriend.IsEnabled"] = {
-    key = "C_RecruitAFriend.IsEnabled",
-    name = "IsEnabled",
-    category = "social",
-    subcategory = "c_recruitafriend",
-    funcPath = "C_RecruitAFriend.IsEnabled",
-    params = {  },
-    returns = { { name = "enabled", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-}
-
 APIDefs["C_RecruitAFriend.IsRecruitAFriendLinked"] = {
     key = "C_RecruitAFriend.IsRecruitAFriendLinked",
     name = "IsRecruitAFriendLinked",
@@ -136,6 +125,28 @@ APIDefs["C_RecruitAFriend.IsRecruitingEnabled"] = {
     funcPath = "C_RecruitAFriend.IsRecruitingEnabled",
     params = {  },
     returns = { { name = "enabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_RecruitAFriend.IsSystemEnabled"] = {
+    key = "C_RecruitAFriend.IsSystemEnabled",
+    name = "IsSystemEnabled",
+    category = "social",
+    subcategory = "c_recruitafriend",
+    funcPath = "C_RecruitAFriend.IsSystemEnabled",
+    params = {  },
+    returns = { { name = "isSystemEnabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_RecruitAFriend.IsSystemSupported"] = {
+    key = "C_RecruitAFriend.IsSystemSupported",
+    name = "IsSystemSupported",
+    category = "social",
+    subcategory = "c_recruitafriend",
+    funcPath = "C_RecruitAFriend.IsSystemSupported",
+    params = {  },
+    returns = { { name = "isSystemSupported", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 

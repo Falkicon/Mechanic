@@ -2,6 +2,18 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_EncounterJournal.GetBaseDifficultyID"] = {
+    key = "C_EncounterJournal.GetBaseDifficultyID",
+    name = "GetBaseDifficultyID",
+    category = "general",
+    subcategory = "c_encounterjournal",
+    funcPath = "C_EncounterJournal.GetBaseDifficultyID",
+    params = { { name = "difficultyID", type = "number", default = nil } },
+    returns = { { name = "baseDifficultyID", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_EncounterJournal.GetDungeonEntrancesForMap"] = {
     key = "C_EncounterJournal.GetDungeonEntrancesForMap",
     name = "GetDungeonEntrancesForMap",
@@ -118,6 +130,18 @@ APIDefs["C_EncounterJournal.InitalizeSelectedTier"] = {
     params = {  },
     returns = {  },
     midnightImpact = "NORMAL",
+}
+
+APIDefs["C_EncounterJournal.InstanceHasDifficultyID"] = {
+    key = "C_EncounterJournal.InstanceHasDifficultyID",
+    name = "InstanceHasDifficultyID",
+    category = "general",
+    subcategory = "c_encounterjournal",
+    funcPath = "C_EncounterJournal.InstanceHasDifficultyID",
+    params = { { name = "difficultyID", type = "number", default = nil } },
+    returns = { { name = "hasDifficultyID", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_EncounterJournal.InstanceHasLoot"] = {

@@ -2,6 +2,18 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_SpellBook.AbortSpellIntro"] = {
+    key = "C_SpellBook.AbortSpellIntro",
+    name = "AbortSpellIntro",
+    category = "spell",
+    subcategory = "c_spellbook",
+    funcPath = "C_SpellBook.AbortSpellIntro",
+    params = { { name = "spellID", type = "number", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_SpellBook.CastSpellBookItem"] = {
     key = "C_SpellBook.CastSpellBookItem",
     name = "CastSpellBookItem",
@@ -73,6 +85,17 @@ APIDefs["C_SpellBook.FindSpellOverrideByID"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_SpellBook.GetClassSkillLineInfo"] = {
+    key = "C_SpellBook.GetClassSkillLineInfo",
+    name = "GetClassSkillLineInfo",
+    category = "spell",
+    subcategory = "c_spellbook",
+    funcPath = "C_SpellBook.GetClassSkillLineInfo",
+    params = {  },
+    returns = { { name = "skillLineInfo", type = "SpellBookSkillLineInfo", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_SpellBook.GetCurrentLevelSpells"] = {
     key = "C_SpellBook.GetCurrentLevelSpells",
     name = "GetCurrentLevelSpells",
@@ -129,7 +152,7 @@ APIDefs["C_SpellBook.GetSpellBookItemCastCount"] = {
     params = { { name = "spellBookItemSlotIndex", type = "luaIndex", default = nil }, { name = "spellBookItemSpellBank", type = "SpellBookSpellBank", default = nil } },
     returns = { { name = "castCount", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenSpellBookItemCooldownRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_SpellBook.GetSpellBookItemChargeDuration"] = {
@@ -153,7 +176,7 @@ APIDefs["C_SpellBook.GetSpellBookItemCharges"] = {
     params = { { name = "spellBookItemSlotIndex", type = "luaIndex", default = nil }, { name = "spellBookItemSpellBank", type = "SpellBookSpellBank", default = nil } },
     returns = { { name = "chargeInfo", type = "SpellChargeInfo", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenSpellBookItemCooldownRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_SpellBook.GetSpellBookItemCooldown"] = {
@@ -165,7 +188,7 @@ APIDefs["C_SpellBook.GetSpellBookItemCooldown"] = {
     params = { { name = "spellBookItemSlotIndex", type = "luaIndex", default = nil }, { name = "spellBookItemSpellBank", type = "SpellBookSpellBank", default = nil } },
     returns = { { name = "spellCooldownInfo", type = "SpellCooldownInfo", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenSpellBookItemCooldownRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_SpellBook.GetSpellBookItemCooldownDuration"] = {
@@ -174,7 +197,7 @@ APIDefs["C_SpellBook.GetSpellBookItemCooldownDuration"] = {
     category = "spell",
     subcategory = "c_spellbook",
     funcPath = "C_SpellBook.GetSpellBookItemCooldownDuration",
-    params = { { name = "spellBookItemSlotIndex", type = "luaIndex", default = nil }, { name = "spellBookItemSpellBank", type = "SpellBookSpellBank", default = nil } },
+    params = { { name = "spellBookItemSlotIndex", type = "luaIndex", default = nil }, { name = "spellBookItemSpellBank", type = "SpellBookSpellBank", default = nil }, { name = "ignoreGCD", type = "bool", default = false } },
     returns = { { name = "duration", type = "LuaDurationObject", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -228,18 +251,6 @@ APIDefs["C_SpellBook.GetSpellBookItemLink"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
-APIDefs["C_SpellBook.GetSpellBookItemLossOfControlCooldown"] = {
-    key = "C_SpellBook.GetSpellBookItemLossOfControlCooldown",
-    name = "GetSpellBookItemLossOfControlCooldown",
-    category = "combat_midnight",
-    subcategory = "c_spellbook",
-    funcPath = "C_SpellBook.GetSpellBookItemLossOfControlCooldown",
-    params = { { name = "spellBookItemSlotIndex", type = "luaIndex", default = nil }, { name = "spellBookItemSpellBank", type = "SpellBookSpellBank", default = nil } },
-    returns = { { name = "startTime", type = "number", canBeSecret = false }, { name = "duration", type = "number", canBeSecret = false } },
-    midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenSpellBookItemCooldownRestricted, SecretArguments=AllowedWhenUntainted",
-}
-
 APIDefs["C_SpellBook.GetSpellBookItemLossOfControlCooldownDuration"] = {
     key = "C_SpellBook.GetSpellBookItemLossOfControlCooldownDuration",
     name = "GetSpellBookItemLossOfControlCooldownDuration",
@@ -250,6 +261,18 @@ APIDefs["C_SpellBook.GetSpellBookItemLossOfControlCooldownDuration"] = {
     returns = { { name = "duration", type = "LuaDurationObject", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_SpellBook.GetSpellBookItemLossOfControlCooldownInfo"] = {
+    key = "C_SpellBook.GetSpellBookItemLossOfControlCooldownInfo",
+    name = "GetSpellBookItemLossOfControlCooldownInfo",
+    category = "combat_midnight",
+    subcategory = "c_spellbook",
+    funcPath = "C_SpellBook.GetSpellBookItemLossOfControlCooldownInfo",
+    params = { { name = "spellBookItemSlotIndex", type = "luaIndex", default = nil }, { name = "spellBookItemSpellBank", type = "SpellBookSpellBank", default = nil } },
+    returns = { { name = "lossOfControlInfo", type = "SpellLossOfControlInfo", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_SpellBook.GetSpellBookItemName"] = {
@@ -431,6 +454,30 @@ APIDefs["C_SpellBook.IsSpellBookItemInRange"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_SpellBook.IsSpellBookItemLooseFlyoutMember"] = {
+    key = "C_SpellBook.IsSpellBookItemLooseFlyoutMember",
+    name = "IsSpellBookItemLooseFlyoutMember",
+    category = "spell",
+    subcategory = "c_spellbook",
+    funcPath = "C_SpellBook.IsSpellBookItemLooseFlyoutMember",
+    params = { { name = "spellBookItemSlotIndex", type = "luaIndex", default = nil }, { name = "spellBookItemSpellBank", type = "SpellBookSpellBank", default = nil } },
+    returns = { { name = "isFlyoutMember", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_SpellBook.IsSpellBookItemLowRank"] = {
+    key = "C_SpellBook.IsSpellBookItemLowRank",
+    name = "IsSpellBookItemLowRank",
+    category = "spell",
+    subcategory = "c_spellbook",
+    funcPath = "C_SpellBook.IsSpellBookItemLowRank",
+    params = { { name = "spellBookItemSlotIndex", type = "luaIndex", default = nil }, { name = "spellBookItemSpellBank", type = "SpellBookSpellBank", default = nil } },
+    returns = { { name = "isLowRank", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_SpellBook.IsSpellBookItemOffSpec"] = {
     key = "C_SpellBook.IsSpellBookItemOffSpec",
     name = "IsSpellBookItemOffSpec",
@@ -510,6 +557,18 @@ APIDefs["C_SpellBook.PickupSpellBookItem"] = {
     subcategory = "c_spellbook",
     funcPath = "C_SpellBook.PickupSpellBookItem",
     params = { { name = "spellBookItemSlotIndex", type = "luaIndex", default = nil }, { name = "spellBookItemSpellBank", type = "SpellBookSpellBank", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_SpellBook.SetBarSlotFromIntro"] = {
+    key = "C_SpellBook.SetBarSlotFromIntro",
+    name = "SetBarSlotFromIntro",
+    category = "spell",
+    subcategory = "c_spellbook",
+    funcPath = "C_SpellBook.SetBarSlotFromIntro",
+    params = { { name = "spellID", type = "number", default = nil }, { name = "slotIndex", type = "luaIndex", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",

@@ -9,7 +9,7 @@ APIDefs["C_EncounterTimeline.AddEditModeEvents"] = {
     subcategory = "c_encountertimeline",
     funcPath = "C_EncounterTimeline.AddEditModeEvents",
     params = {  },
-    returns = { { name = "loopTimerDuration", type = "DurationSeconds", canBeSecret = false } },
+    returns = { { name = "loopTimerDuration", type = "Seconds", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
@@ -81,8 +81,20 @@ APIDefs["C_EncounterTimeline.GetCurrentTime"] = {
     subcategory = "c_encountertimeline",
     funcPath = "C_EncounterTimeline.GetCurrentTime",
     params = {  },
-    returns = { { name = "currentTime", type = "DurationSeconds", canBeSecret = false } },
+    returns = { { name = "currentTime", type = "Seconds", canBeSecret = false } },
     midnightImpact = "NORMAL",
+}
+
+APIDefs["C_EncounterTimeline.GetEventColor"] = {
+    key = "C_EncounterTimeline.GetEventColor",
+    name = "GetEventColor",
+    category = "combat_midnight",
+    subcategory = "c_encountertimeline",
+    funcPath = "C_EncounterTimeline.GetEventColor",
+    params = { { name = "eventID", type = "EncounterTimelineEventID", default = nil }, { name = "overrideTrigger", type = "EncounterEventColorTrigger", default = nil } },
+    returns = { { name = "color", type = "colorRGBA", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenEncounterEvent, SecretArguments=NotAllowed",
 }
 
 APIDefs["C_EncounterTimeline.GetEventCountBySource"] = {
@@ -97,6 +109,17 @@ APIDefs["C_EncounterTimeline.GetEventCountBySource"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_EncounterTimeline.GetEventHighlightTime"] = {
+    key = "C_EncounterTimeline.GetEventHighlightTime",
+    name = "GetEventHighlightTime",
+    category = "general",
+    subcategory = "c_encountertimeline",
+    funcPath = "C_EncounterTimeline.GetEventHighlightTime",
+    params = {  },
+    returns = { { name = "highlightTime", type = "Seconds", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_EncounterTimeline.GetEventInfo"] = {
     key = "C_EncounterTimeline.GetEventInfo",
     name = "GetEventInfo",
@@ -106,7 +129,7 @@ APIDefs["C_EncounterTimeline.GetEventInfo"] = {
     params = { { name = "eventID", type = "EncounterTimelineEventID", default = nil } },
     returns = { { name = "info", type = "EncounterTimelineEventInfo", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretBasedOnTimelineEventSource, SecretArguments=NotAllowed",
+    midnightNote = "Secret behavior: SecretWhenEncounterEvent, SecretArguments=NotAllowed",
 }
 
 APIDefs["C_EncounterTimeline.GetEventList"] = {
@@ -140,7 +163,7 @@ APIDefs["C_EncounterTimeline.GetEventTimeElapsed"] = {
     subcategory = "c_encountertimeline",
     funcPath = "C_EncounterTimeline.GetEventTimeElapsed",
     params = { { name = "eventID", type = "EncounterTimelineEventID", default = nil } },
-    returns = { { name = "timeElapsed", type = "DurationSeconds", canBeSecret = false } },
+    returns = { { name = "timeElapsed", type = "Seconds", canBeSecret = false } },
     midnightImpact = "RESTRICTED",
     protected = true,
     midnightNote = "Secret behavior: SecretArguments=NotAllowed",
@@ -153,7 +176,20 @@ APIDefs["C_EncounterTimeline.GetEventTimeRemaining"] = {
     subcategory = "c_encountertimeline",
     funcPath = "C_EncounterTimeline.GetEventTimeRemaining",
     params = { { name = "eventID", type = "EncounterTimelineEventID", default = nil } },
-    returns = { { name = "timeRemaining", type = "DurationSeconds", canBeSecret = false } },
+    returns = { { name = "timeRemaining", type = "Seconds", canBeSecret = false } },
+    midnightImpact = "RESTRICTED",
+    protected = true,
+    midnightNote = "Secret behavior: SecretArguments=NotAllowed",
+}
+
+APIDefs["C_EncounterTimeline.GetEventTimer"] = {
+    key = "C_EncounterTimeline.GetEventTimer",
+    name = "GetEventTimer",
+    category = "combat_midnight",
+    subcategory = "c_encountertimeline",
+    funcPath = "C_EncounterTimeline.GetEventTimer",
+    params = { { name = "eventID", type = "EncounterTimelineEventID", default = nil } },
+    returns = { { name = "duration", type = "LuaDurationObject", canBeSecret = false } },
     midnightImpact = "RESTRICTED",
     protected = true,
     midnightNote = "Secret behavior: SecretArguments=NotAllowed",
@@ -167,6 +203,19 @@ APIDefs["C_EncounterTimeline.GetEventTrack"] = {
     funcPath = "C_EncounterTimeline.GetEventTrack",
     params = { { name = "eventID", type = "EncounterTimelineEventID", default = nil } },
     returns = { { name = "track", type = "EncounterTimelineTrack", canBeSecret = false }, { name = "trackSortIndex", type = "luaIndex", canBeSecret = false } },
+    midnightImpact = "RESTRICTED",
+    protected = true,
+    midnightNote = "Secret behavior: SecretArguments=NotAllowed",
+}
+
+APIDefs["C_EncounterTimeline.GetSortedEventList"] = {
+    key = "C_EncounterTimeline.GetSortedEventList",
+    name = "GetSortedEventList",
+    category = "combat_midnight",
+    subcategory = "c_encountertimeline",
+    funcPath = "C_EncounterTimeline.GetSortedEventList",
+    params = { { name = "maxEventCount", type = "number", default = nil }, { name = "maxEventDuration", type = "Seconds", default = nil }, { name = "excludeTerminalStates", type = "bool", default = true }, { name = "excludeHiddenEvents", type = "bool", default = true } },
+    returns = { { name = "events", type = "table", canBeSecret = false } },
     midnightImpact = "RESTRICTED",
     protected = true,
     midnightNote = "Secret behavior: SecretArguments=NotAllowed",
@@ -193,6 +242,43 @@ APIDefs["C_EncounterTimeline.GetTrackList"] = {
     funcPath = "C_EncounterTimeline.GetTrackList",
     params = {  },
     returns = { { name = "tracks", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_EncounterTimeline.GetTrackMaxEventDuration"] = {
+    key = "C_EncounterTimeline.GetTrackMaxEventDuration",
+    name = "GetTrackMaxEventDuration",
+    category = "combat_midnight",
+    subcategory = "c_encountertimeline",
+    funcPath = "C_EncounterTimeline.GetTrackMaxEventDuration",
+    params = { { name = "track", type = "EncounterTimelineTrack", default = nil } },
+    returns = { { name = "maxEventDuration", type = "Seconds", canBeSecret = false } },
+    midnightImpact = "RESTRICTED",
+    protected = true,
+    midnightNote = "Secret behavior: SecretArguments=NotAllowed",
+}
+
+APIDefs["C_EncounterTimeline.GetTrackType"] = {
+    key = "C_EncounterTimeline.GetTrackType",
+    name = "GetTrackType",
+    category = "combat_midnight",
+    subcategory = "c_encountertimeline",
+    funcPath = "C_EncounterTimeline.GetTrackType",
+    params = { { name = "track", type = "EncounterTimelineTrack", default = nil } },
+    returns = { { name = "trackType", type = "EncounterTimelineTrackType", canBeSecret = false } },
+    midnightImpact = "RESTRICTED",
+    protected = true,
+    midnightNote = "Secret behavior: SecretArguments=NotAllowed",
+}
+
+APIDefs["C_EncounterTimeline.GetViewType"] = {
+    key = "C_EncounterTimeline.GetViewType",
+    name = "GetViewType",
+    category = "general",
+    subcategory = "c_encountertimeline",
+    funcPath = "C_EncounterTimeline.GetViewType",
+    params = {  },
+    returns = { { name = "viewType", type = "EncounterTimelineViewType", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
@@ -311,4 +397,17 @@ APIDefs["C_EncounterTimeline.SetEventIconTextures"] = {
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_EncounterTimeline.SetViewType"] = {
+    key = "C_EncounterTimeline.SetViewType",
+    name = "SetViewType",
+    category = "combat_midnight",
+    subcategory = "c_encountertimeline",
+    funcPath = "C_EncounterTimeline.SetViewType",
+    params = { { name = "viewType", type = "EncounterTimelineViewType", default = nil } },
+    returns = {  },
+    midnightImpact = "RESTRICTED",
+    protected = true,
+    midnightNote = "Secret behavior: SecretArguments=NotAllowed",
 }

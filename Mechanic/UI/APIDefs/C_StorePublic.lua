@@ -36,3 +36,25 @@ APIDefs["C_StorePublic.IsEnabled"] = {
     returns = { { name = "enabled", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
+
+APIDefs["C_StorePublic.IsRewardsShopEnabled"] = {
+    key = "C_StorePublic.IsRewardsShopEnabled",
+    name = "IsRewardsShopEnabled",
+    category = "general",
+    subcategory = "c_storepublic",
+    funcPath = "C_StorePublic.IsRewardsShopEnabled",
+    params = {  },
+    returns = { { name = "enabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_StorePublic.IsRewardsShopOverrideEnabled"] = {
+    key = "C_StorePublic.IsRewardsShopOverrideEnabled",
+    name = "IsRewardsShopOverrideEnabled",
+    category = "general",
+    subcategory = "c_storepublic",
+    funcPath = "C_StorePublic.IsRewardsShopOverrideEnabled",
+    params = {  },
+    returns = { { name = "enabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}

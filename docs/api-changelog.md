@@ -3,9 +3,9 @@
 > Tracking significant WoW API changes that affect addon development.  
 > Use this to quickly identify what changed since your last session.
 
-Last updated: **2026-01-16** (content). Reviewed 2026-09-30: no content change.
+Last updated: **2026-01-16** (12.0.1 narrative). Provenance note updated **2026-12-14** for Retail 12.1.7.71423 APIDefs.
 
-> **Coverage gap**: this page covers 12.0.1 (Midnight beta, January 2026) only. It has no entries for Retail 12.1.0, which Mechanic's TOCs target (`## Interface: 120100`), and the local `wow-ui-source` checkouts available when this was reviewed contained no 12.1 data to verify against. Mechanic's generated API definitions (`Mechanic/UI/APIDefs`, about 4,500 APIs) come from Blizzard's 12.0.1.64914 documentation, so API facts in `api.info` and the in-game API tab reflect that build, not 12.1.0. Use Blizzard's patch notes and the regenerated definitions (`api.refresh`) for newer builds.
+> **Coverage gap**: the narrative sections below cover 12.0.1 (Midnight beta, January 2026) only and do not summarize Retail 12.1.x changes in prose. Mechanic's generated API definitions (`Mechanic/UI/APIDefs`, 5,140 APIs across 260 namespaces) were refreshed from Blizzard's Retail `12.1.7.71423` documentation (`Gethe/wow-ui-source` `live` @ `ff5f9e75ada8a1114ee161bf83b6ae7dcf80dd32`), so `api.search`, `api.info`, `api.list`, `api.stats`, and the in-game API tab reflect build `12.1.7.71423`. Use Blizzard's patch notes and `api.refresh` for newer builds.
 
 ---
 

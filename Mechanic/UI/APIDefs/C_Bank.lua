@@ -25,6 +25,18 @@ APIDefs["C_Bank.AutoDepositItemsIntoBank"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_Bank.BankBagTypeAndIDToInvSlot"] = {
+    key = "C_Bank.BankBagTypeAndIDToInvSlot",
+    name = "BankBagTypeAndIDToInvSlot",
+    category = "item",
+    subcategory = "c_bank",
+    funcPath = "C_Bank.BankBagTypeAndIDToInvSlot",
+    params = { { name = "bankType", type = "BankType", default = nil }, { name = "slotIndex", type = "luaIndex", default = nil } },
+    returns = { { name = "slot", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_Bank.CanDepositMoney"] = {
     key = "C_Bank.CanDepositMoney",
     name = "CanDepositMoney",
@@ -156,6 +168,18 @@ APIDefs["C_Bank.FetchDepositedMoney"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_Bank.FetchMaxNumBankTabs"] = {
+    key = "C_Bank.FetchMaxNumBankTabs",
+    name = "FetchMaxNumBankTabs",
+    category = "item",
+    subcategory = "c_bank",
+    funcPath = "C_Bank.FetchMaxNumBankTabs",
+    params = { { name = "bankType", type = "BankType", default = nil } },
+    returns = { { name = "numPurchasedBankTabs", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_Bank.FetchNextPurchasableBankTabData"] = {
     key = "C_Bank.FetchNextPurchasableBankTabData",
     name = "FetchNextPurchasableBankTabData",
@@ -249,6 +273,17 @@ APIDefs["C_Bank.PurchaseBankTab"] = {
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_Bank.ShouldUsePlayerBagsInBank"] = {
+    key = "C_Bank.ShouldUsePlayerBagsInBank",
+    name = "ShouldUsePlayerBagsInBank",
+    category = "item",
+    subcategory = "c_bank",
+    funcPath = "C_Bank.ShouldUsePlayerBagsInBank",
+    params = {  },
+    returns = { { name = "shouldUsePlayerBagsInBank", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["C_Bank.UpdateBankTabSettings"] = {

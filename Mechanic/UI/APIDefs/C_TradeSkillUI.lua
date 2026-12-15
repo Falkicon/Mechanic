@@ -14,6 +14,18 @@ APIDefs["C_TradeSkillUI.CanStoreEnchantInItem"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_TradeSkillUI.CanTradeSkillShowCraftingUI"] = {
+    key = "C_TradeSkillUI.CanTradeSkillShowCraftingUI",
+    name = "CanTradeSkillShowCraftingUI",
+    category = "profession",
+    subcategory = "c_tradeskillui",
+    funcPath = "C_TradeSkillUI.CanTradeSkillShowCraftingUI",
+    params = { { name = "tradeSkillSpellID", type = "number", default = nil } },
+    returns = { { name = "canShow", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_TradeSkillUI.CancelProfessionRespec"] = {
     key = "C_TradeSkillUI.CancelProfessionRespec",
     name = "CancelProfessionRespec",
@@ -752,6 +764,18 @@ APIDefs["C_TradeSkillUI.HasFavoriteOrderRecipes"] = {
     params = {  },
     returns = { { name = "hasFavorites", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
+}
+
+APIDefs["C_TradeSkillUI.HasNoReagentCost"] = {
+    key = "C_TradeSkillUI.HasNoReagentCost",
+    name = "HasNoReagentCost",
+    category = "profession",
+    subcategory = "c_tradeskillui",
+    funcPath = "C_TradeSkillUI.HasNoReagentCost",
+    params = { { name = "recipeID", type = "number", default = nil } },
+    returns = { { name = "hasNoReagentCost", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_TradeSkillUI.IsEnchantTargetValid"] = {

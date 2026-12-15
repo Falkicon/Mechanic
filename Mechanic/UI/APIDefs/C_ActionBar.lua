@@ -2,6 +2,18 @@
 local _, ns = ...
 local APIDefs = ns.APIDefinitions
 
+APIDefs["C_ActionBar.EnableActionCombatActionRangeCheck"] = {
+    key = "C_ActionBar.EnableActionCombatActionRangeCheck",
+    name = "EnableActionCombatActionRangeCheck",
+    category = "spell",
+    subcategory = "c_actionbar",
+    funcPath = "C_ActionBar.EnableActionCombatActionRangeCheck",
+    params = { { name = "actionID", type = "luaIndex", default = nil }, { name = "enable", type = "bool", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_ActionBar.EnableActionRangeCheck"] = {
     key = "C_ActionBar.EnableActionRangeCheck",
     name = "EnableActionRangeCheck",
@@ -14,15 +26,28 @@ APIDefs["C_ActionBar.EnableActionRangeCheck"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_ActionBar.EnterActionButton"] = {
+    key = "C_ActionBar.EnterActionButton",
+    name = "EnterActionButton",
+    category = "spell",
+    subcategory = "c_actionbar",
+    funcPath = "C_ActionBar.EnterActionButton",
+    params = { { name = "actionID", type = "luaIndex", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_ActionBar.FindAssistedCombatActionButtons"] = {
     key = "C_ActionBar.FindAssistedCombatActionButtons",
     name = "FindAssistedCombatActionButtons",
     category = "spell",
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.FindAssistedCombatActionButtons",
-    params = {  },
+    params = { { name = "setToSearch", type = "ActionBarSet", default = "All" } },
     returns = { { name = "slots", type = "table", canBeSecret = false } },
     midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_ActionBar.FindFlyoutActionButtons"] = {
@@ -31,7 +56,7 @@ APIDefs["C_ActionBar.FindFlyoutActionButtons"] = {
     category = "spell",
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.FindFlyoutActionButtons",
-    params = { { name = "flyoutID", type = "number", default = nil } },
+    params = { { name = "flyoutID", type = "number", default = nil }, { name = "setToSearch", type = "ActionBarSet", default = "All" } },
     returns = { { name = "slots", type = "table", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -43,7 +68,7 @@ APIDefs["C_ActionBar.FindPetActionButtons"] = {
     category = "spell",
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.FindPetActionButtons",
-    params = { { name = "petActionID", type = "number", default = nil } },
+    params = { { name = "petActionID", type = "number", default = nil }, { name = "setToSearch", type = "ActionBarSet", default = "All" } },
     returns = { { name = "slots", type = "table", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -55,7 +80,7 @@ APIDefs["C_ActionBar.FindSpellActionButtons"] = {
     category = "spell",
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.FindSpellActionButtons",
-    params = { { name = "spellID", type = "number", default = nil } },
+    params = { { name = "spellID", type = "SpellIdentifier", default = nil }, { name = "setToSearch", type = "ActionBarSet", default = "All" } },
     returns = { { name = "slots", type = "table", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
@@ -67,7 +92,7 @@ APIDefs["C_ActionBar.ForceUpdateAction"] = {
     category = "spell",
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.ForceUpdateAction",
-    params = { { name = "slotID", type = "luaIndex", default = nil } },
+    params = { { name = "slotID", type = "luaIndex", default = nil }, { name = "suppressEvents", type = "bool", default = false } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -115,9 +140,9 @@ APIDefs["C_ActionBar.GetActionCharges"] = {
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.GetActionCharges",
     params = { { name = "actionID", type = "luaIndex", default = nil } },
-    returns = { { name = "chargeInfo", type = "ActionBarChargeInfo", canBeSecret = false } },
+    returns = { { name = "chargeInfo", type = "SpellChargeInfo", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenActionCooldownRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_ActionBar.GetActionCooldown"] = {
@@ -127,9 +152,9 @@ APIDefs["C_ActionBar.GetActionCooldown"] = {
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.GetActionCooldown",
     params = { { name = "actionID", type = "luaIndex", default = nil } },
-    returns = { { name = "cooldownInfo", type = "ActionBarCooldownInfo", canBeSecret = false } },
+    returns = { { name = "cooldownInfo", type = "SpellCooldownInfo", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenActionCooldownRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_ActionBar.GetActionCooldownDuration"] = {
@@ -138,34 +163,10 @@ APIDefs["C_ActionBar.GetActionCooldownDuration"] = {
     category = "spell",
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.GetActionCooldownDuration",
-    params = { { name = "actionID", type = "luaIndex", default = nil } },
+    params = { { name = "actionID", type = "luaIndex", default = nil }, { name = "ignoreGCD", type = "bool", default = false } },
     returns = { { name = "duration", type = "LuaDurationObject", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
-}
-
-APIDefs["C_ActionBar.GetActionCooldownRemaining"] = {
-    key = "C_ActionBar.GetActionCooldownRemaining",
-    name = "GetActionCooldownRemaining",
-    category = "combat_midnight",
-    subcategory = "c_actionbar",
-    funcPath = "C_ActionBar.GetActionCooldownRemaining",
-    params = { { name = "actionID", type = "luaIndex", default = nil } },
-    returns = { { name = "remainingSeconds", type = "number", canBeSecret = false } },
-    midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenActionCooldownRestricted, SecretArguments=AllowedWhenUntainted",
-}
-
-APIDefs["C_ActionBar.GetActionCooldownRemainingPercent"] = {
-    key = "C_ActionBar.GetActionCooldownRemainingPercent",
-    name = "GetActionCooldownRemainingPercent",
-    category = "combat_midnight",
-    subcategory = "c_actionbar",
-    funcPath = "C_ActionBar.GetActionCooldownRemainingPercent",
-    params = { { name = "actionID", type = "luaIndex", default = nil }, { name = "curve", type = "LuaCurveObjectBase", default = nil } },
-    returns = { { name = "result", type = "LuaCurveEvaluatedResult", canBeSecret = false } },
-    midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenActionCooldownRestricted, SecretWhenCurveSecret, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_ActionBar.GetActionDisplayCount"] = {
@@ -177,19 +178,7 @@ APIDefs["C_ActionBar.GetActionDisplayCount"] = {
     params = { { name = "actionID", type = "luaIndex", default = nil }, { name = "maxDisplayCount", type = "number", default = 9999 }, { name = "replacementString", type = "cstring", default = "*" } },
     returns = { { name = "displayCount", type = "string", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenActionCooldownRestricted, SecretArguments=AllowedWhenUntainted",
-}
-
-APIDefs["C_ActionBar.GetActionLossOfControlCooldown"] = {
-    key = "C_ActionBar.GetActionLossOfControlCooldown",
-    name = "GetActionLossOfControlCooldown",
-    category = "combat_midnight",
-    subcategory = "c_actionbar",
-    funcPath = "C_ActionBar.GetActionLossOfControlCooldown",
-    params = { { name = "actionID", type = "luaIndex", default = nil } },
-    returns = { { name = "startTime", type = "number", canBeSecret = false }, { name = "duration", type = "number", canBeSecret = false } },
-    midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenActionCooldownRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_ActionBar.GetActionLossOfControlCooldownDuration"] = {
@@ -202,6 +191,18 @@ APIDefs["C_ActionBar.GetActionLossOfControlCooldownDuration"] = {
     returns = { { name = "duration", type = "LuaDurationObject", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_ActionBar.GetActionLossOfControlCooldownInfo"] = {
+    key = "C_ActionBar.GetActionLossOfControlCooldownInfo",
+    name = "GetActionLossOfControlCooldownInfo",
+    category = "combat_midnight",
+    subcategory = "c_actionbar",
+    funcPath = "C_ActionBar.GetActionLossOfControlCooldownInfo",
+    params = { { name = "actionID", type = "luaIndex", default = nil } },
+    returns = { { name = "lossOfControlInfo", type = "SpellLossOfControlInfo", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_ActionBar.GetActionText"] = {
@@ -237,7 +238,7 @@ APIDefs["C_ActionBar.GetActionUseCount"] = {
     params = { { name = "actionID", type = "luaIndex", default = nil } },
     returns = { { name = "count", type = "number", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
-    midnightNote = "Secret behavior: SecretWhenActionCooldownRestricted, SecretArguments=AllowedWhenUntainted",
+    midnightNote = "Secret behavior: SecretWhenCooldownsRestricted, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_ActionBar.GetBonusBarIndex"] = {
@@ -336,7 +337,7 @@ APIDefs["C_ActionBar.GetPetActionPetBarIndices"] = {
     category = "spell",
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.GetPetActionPetBarIndices",
-    params = { { name = "petActionID", type = "number", default = nil } },
+    params = { { name = "petActionID", type = "number", default = nil }, { name = "setToSearch", type = "ActionBarSet", default = "All" } },
     returns = { { name = "slots", type = "table", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -378,6 +379,18 @@ APIDefs["C_ActionBar.GetSpell"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_ActionBar.GetSpellTypeRestrictionForAction"] = {
+    key = "C_ActionBar.GetSpellTypeRestrictionForAction",
+    name = "GetSpellTypeRestrictionForAction",
+    category = "spell",
+    subcategory = "c_actionbar",
+    funcPath = "C_ActionBar.GetSpellTypeRestrictionForAction",
+    params = { { name = "actionID", type = "luaIndex", default = nil } },
+    returns = { { name = "restrictionType", type = "ActionBarSpellTypeRestriction", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_ActionBar.GetTempShapeshiftBarIndex"] = {
     key = "C_ActionBar.GetTempShapeshiftBarIndex",
     name = "GetTempShapeshiftBarIndex",
@@ -400,6 +413,17 @@ APIDefs["C_ActionBar.GetVehicleBarIndex"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_ActionBar.GetWoWHackUltimateProgressPercent"] = {
+    key = "C_ActionBar.GetWoWHackUltimateProgressPercent",
+    name = "GetWoWHackUltimateProgressPercent",
+    category = "spell",
+    subcategory = "c_actionbar",
+    funcPath = "C_ActionBar.GetWoWHackUltimateProgressPercent",
+    params = {  },
+    returns = { { name = "percent", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_ActionBar.HasAction"] = {
     key = "C_ActionBar.HasAction",
     name = "HasAction",
@@ -418,9 +442,10 @@ APIDefs["C_ActionBar.HasAssistedCombatActionButtons"] = {
     category = "spell",
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.HasAssistedCombatActionButtons",
-    params = {  },
+    params = { { name = "setToSearch", type = "ActionBarSet", default = "All" } },
     returns = { { name = "hasButtons", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_ActionBar.HasBonusActionBar"] = {
@@ -451,7 +476,7 @@ APIDefs["C_ActionBar.HasFlyoutActionButtons"] = {
     category = "spell",
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.HasFlyoutActionButtons",
-    params = { { name = "flyoutID", type = "number", default = nil } },
+    params = { { name = "flyoutID", type = "number", default = nil }, { name = "setToSearch", type = "ActionBarSet", default = "All" } },
     returns = { { name = "hasFlyoutActionButtons", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -474,7 +499,7 @@ APIDefs["C_ActionBar.HasPetActionButtons"] = {
     category = "spell",
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.HasPetActionButtons",
-    params = { { name = "petActionID", type = "number", default = nil } },
+    params = { { name = "petActionID", type = "number", default = nil }, { name = "setToSearch", type = "ActionBarSet", default = "All" } },
     returns = { { name = "hasPetActionButtons", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -486,7 +511,7 @@ APIDefs["C_ActionBar.HasPetActionPetBarIndices"] = {
     category = "spell",
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.HasPetActionPetBarIndices",
-    params = { { name = "petActionID", type = "number", default = nil } },
+    params = { { name = "petActionID", type = "number", default = nil }, { name = "setToSearch", type = "ActionBarSet", default = "All" } },
     returns = { { name = "hasPetActionPetBarIndices", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -510,7 +535,7 @@ APIDefs["C_ActionBar.HasSpellActionButtons"] = {
     category = "spell",
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.HasSpellActionButtons",
-    params = { { name = "spellID", type = "number", default = nil } },
+    params = { { name = "spellID", type = "SpellIdentifier", default = nil }, { name = "setToSearch", type = "ActionBarSet", default = "All" } },
     returns = { { name = "hasSpellActionButtons", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
@@ -682,6 +707,18 @@ APIDefs["C_ActionBar.IsHelpfulAction"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_ActionBar.IsHighestSpellRank"] = {
+    key = "C_ActionBar.IsHighestSpellRank",
+    name = "IsHighestSpellRank",
+    category = "spell",
+    subcategory = "c_actionbar",
+    funcPath = "C_ActionBar.IsHighestSpellRank",
+    params = { { name = "spellID", type = "SpellIdentifier", default = nil } },
+    returns = { { name = "isHighestRank", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_ActionBar.IsInterruptAction"] = {
     key = "C_ActionBar.IsInterruptAction",
     name = "IsInterruptAction",
@@ -706,13 +743,25 @@ APIDefs["C_ActionBar.IsItemAction"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_ActionBar.IsMacroActionWithShowTooltip"] = {
+    key = "C_ActionBar.IsMacroActionWithShowTooltip",
+    name = "IsMacroActionWithShowTooltip",
+    category = "spell",
+    subcategory = "c_actionbar",
+    funcPath = "C_ActionBar.IsMacroActionWithShowTooltip",
+    params = { { name = "actionID", type = "luaIndex", default = nil } },
+    returns = { { name = "isMacroActionWithShowTooltip", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_ActionBar.IsOnBarOrSpecialBar"] = {
     key = "C_ActionBar.IsOnBarOrSpecialBar",
     name = "IsOnBarOrSpecialBar",
     category = "spell",
     subcategory = "c_actionbar",
     funcPath = "C_ActionBar.IsOnBarOrSpecialBar",
-    params = { { name = "spellID", type = "number", default = nil } },
+    params = { { name = "spellID", type = "SpellIdentifier", default = nil }, { name = "setToSearch", type = "ActionBarSet", default = "All" } },
     returns = { { name = "isOnBarOrSpecialBar", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenTainted",
@@ -749,6 +798,18 @@ APIDefs["C_ActionBar.IsUsableAction"] = {
     funcPath = "C_ActionBar.IsUsableAction",
     params = { { name = "actionID", type = "luaIndex", default = nil } },
     returns = { { name = "isUsable", type = "bool", canBeSecret = false }, { name = "isLackingResources", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_ActionBar.LeaveActionButton"] = {
+    key = "C_ActionBar.LeaveActionButton",
+    name = "LeaveActionButton",
+    category = "spell",
+    subcategory = "c_actionbar",
+    funcPath = "C_ActionBar.LeaveActionButton",
+    params = { { name = "actionID", type = "luaIndex", default = nil } },
+    returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -811,6 +872,29 @@ APIDefs["C_ActionBar.ShouldOverrideBarShowManaBar"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_ActionBar.ShouldShowKeyring"] = {
+    key = "C_ActionBar.ShouldShowKeyring",
+    name = "ShouldShowKeyring",
+    category = "spell",
+    subcategory = "c_actionbar",
+    funcPath = "C_ActionBar.ShouldShowKeyring",
+    params = {  },
+    returns = { { name = "isKeyringEnabled", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_ActionBar.SpellMatchesActionSpellTypeRestriction"] = {
+    key = "C_ActionBar.SpellMatchesActionSpellTypeRestriction",
+    name = "SpellMatchesActionSpellTypeRestriction",
+    category = "spell",
+    subcategory = "c_actionbar",
+    funcPath = "C_ActionBar.SpellMatchesActionSpellTypeRestriction",
+    params = { { name = "spellID", type = "number", default = nil }, { name = "actionID", type = "luaIndex", default = nil } },
+    returns = { { name = "actionMatchesSpellTypeRestriction", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_ActionBar.ToggleAutoCastPetAction"] = {
     key = "C_ActionBar.ToggleAutoCastPetAction",
     name = "ToggleAutoCastPetAction",
@@ -831,6 +915,18 @@ APIDefs["C_ActionBar.UnregisterActionUIButton"] = {
     funcPath = "C_ActionBar.UnregisterActionUIButton",
     params = { { name = "checkboxFrame", type = "SimpleCheckbox", default = nil } },
     returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_ActionBar.UsesActionText"] = {
+    key = "C_ActionBar.UsesActionText",
+    name = "UsesActionText",
+    category = "spell",
+    subcategory = "c_actionbar",
+    funcPath = "C_ActionBar.UsesActionText",
+    params = { { name = "actionID", type = "luaIndex", default = nil } },
+    returns = { { name = "usesActionText", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

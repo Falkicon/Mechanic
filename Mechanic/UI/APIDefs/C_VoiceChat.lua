@@ -8,7 +8,7 @@ APIDefs["C_VoiceChat.ActivateChannel"] = {
     category = "social",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.ActivateChannel",
-    params = { { name = "channelID", type = "number", default = nil } },
+    params = { { name = "channelID", type = "VoiceChatID", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -20,7 +20,7 @@ APIDefs["C_VoiceChat.ActivateChannelTranscription"] = {
     category = "social",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.ActivateChannelTranscription",
-    params = { { name = "channelID", type = "number", default = nil } },
+    params = { { name = "channelID", type = "VoiceChatID", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -78,7 +78,7 @@ APIDefs["C_VoiceChat.DeactivateChannel"] = {
     category = "social",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.DeactivateChannel",
-    params = { { name = "channelID", type = "number", default = nil } },
+    params = { { name = "channelID", type = "VoiceChatID", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -90,7 +90,7 @@ APIDefs["C_VoiceChat.DeactivateChannelTranscription"] = {
     category = "social",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.DeactivateChannelTranscription",
-    params = { { name = "channelID", type = "number", default = nil } },
+    params = { { name = "channelID", type = "VoiceChatID", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -114,7 +114,7 @@ APIDefs["C_VoiceChat.GetActiveChannelID"] = {
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.GetActiveChannelID",
     params = {  },
-    returns = { { name = "channelID", type = "number", canBeSecret = false } },
+    returns = { { name = "channelID", type = "VoiceChatID", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
@@ -126,6 +126,17 @@ APIDefs["C_VoiceChat.GetActiveChannelType"] = {
     funcPath = "C_VoiceChat.GetActiveChannelType",
     params = {  },
     returns = { { name = "channelType", type = "ChatChannelType", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_VoiceChat.GetActiveVoiceProviderID"] = {
+    key = "C_VoiceChat.GetActiveVoiceProviderID",
+    name = "GetActiveVoiceProviderID",
+    category = "social",
+    subcategory = "c_voicechat",
+    funcPath = "C_VoiceChat.GetActiveVoiceProviderID",
+    params = {  },
+    returns = { { name = "activeVoiceProviderID", type = "VoiceProviderID", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
@@ -154,37 +165,37 @@ APIDefs["C_VoiceChat.GetAvailableOutputDevices"] = {
 APIDefs["C_VoiceChat.GetChannel"] = {
     key = "C_VoiceChat.GetChannel",
     name = "GetChannel",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.GetChannel",
-    params = { { name = "channelID", type = "number", default = nil } },
+    params = { { name = "channelID", type = "VoiceChatID", default = nil } },
     returns = { { name = "channel", type = "VoiceChatChannel", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_VoiceChat.GetChannelForChannelType"] = {
     key = "C_VoiceChat.GetChannelForChannelType",
     name = "GetChannelForChannelType",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.GetChannelForChannelType",
     params = { { name = "channelType", type = "ChatChannelType", default = nil } },
     returns = { { name = "channel", type = "VoiceChatChannel", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_VoiceChat.GetChannelForCommunityStream"] = {
     key = "C_VoiceChat.GetChannelForCommunityStream",
     name = "GetChannelForCommunityStream",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.GetChannelForCommunityStream",
     params = { { name = "clubId", type = "ClubId", default = nil }, { name = "streamId", type = "ClubStreamId", default = nil } },
     returns = { { name = "channel", type = "VoiceChatChannel", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_VoiceChat.GetCommunicationMode"] = {
@@ -249,8 +260,8 @@ APIDefs["C_VoiceChat.GetLocalPlayerMemberID"] = {
     category = "social",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.GetLocalPlayerMemberID",
-    params = { { name = "channelID", type = "number", default = nil } },
-    returns = { { name = "memberID", type = "number", canBeSecret = false } },
+    params = { { name = "channelID", type = "VoiceChatID", default = nil } },
+    returns = { { name = "memberID", type = "VoiceChatID", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -269,49 +280,49 @@ APIDefs["C_VoiceChat.GetMasterVolumeScale"] = {
 APIDefs["C_VoiceChat.GetMemberGUID"] = {
     key = "C_VoiceChat.GetMemberGUID",
     name = "GetMemberGUID",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.GetMemberGUID",
-    params = { { name = "memberID", type = "number", default = nil }, { name = "channelID", type = "number", default = nil } },
+    params = { { name = "memberID", type = "VoiceChatID", default = nil }, { name = "channelID", type = "VoiceChatID", default = nil } },
     returns = { { name = "memberGUID", type = "WOWGUID", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_VoiceChat.GetMemberID"] = {
     key = "C_VoiceChat.GetMemberID",
     name = "GetMemberID",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.GetMemberID",
-    params = { { name = "channelID", type = "number", default = nil }, { name = "memberGUID", type = "WOWGUID", default = nil } },
-    returns = { { name = "memberID", type = "number", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    params = { { name = "channelID", type = "VoiceChatID", default = nil }, { name = "memberGUID", type = "WOWGUID", default = nil } },
+    returns = { { name = "memberID", type = "VoiceChatID", canBeSecret = false } },
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_VoiceChat.GetMemberInfo"] = {
     key = "C_VoiceChat.GetMemberInfo",
     name = "GetMemberInfo",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.GetMemberInfo",
-    params = { { name = "memberID", type = "number", default = nil }, { name = "channelID", type = "number", default = nil } },
+    params = { { name = "memberID", type = "VoiceChatID", default = nil }, { name = "channelID", type = "VoiceChatID", default = nil } },
     returns = { { name = "memberInfo", type = "VoiceChatMember", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_VoiceChat.GetMemberName"] = {
     key = "C_VoiceChat.GetMemberName",
     name = "GetMemberName",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.GetMemberName",
-    params = { { name = "memberID", type = "number", default = nil }, { name = "channelID", type = "number", default = nil } },
+    params = { { name = "memberID", type = "VoiceChatID", default = nil }, { name = "channelID", type = "VoiceChatID", default = nil } },
     returns = { { name = "memberName", type = "string", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_VoiceChat.GetMemberVolume"] = {
@@ -454,7 +465,7 @@ APIDefs["C_VoiceChat.IsMemberLocalPlayer"] = {
     category = "social",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.IsMemberLocalPlayer",
-    params = { { name = "memberID", type = "number", default = nil }, { name = "channelID", type = "number", default = nil } },
+    params = { { name = "memberID", type = "VoiceChatID", default = nil }, { name = "channelID", type = "VoiceChatID", default = nil } },
     returns = { { name = "isLocalPlayer", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -475,25 +486,25 @@ APIDefs["C_VoiceChat.IsMemberMuted"] = {
 APIDefs["C_VoiceChat.IsMemberMutedForAll"] = {
     key = "C_VoiceChat.IsMemberMutedForAll",
     name = "IsMemberMutedForAll",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.IsMemberMutedForAll",
-    params = { { name = "memberID", type = "number", default = nil }, { name = "channelID", type = "number", default = nil } },
+    params = { { name = "memberID", type = "VoiceChatID", default = nil }, { name = "channelID", type = "VoiceChatID", default = nil } },
     returns = { { name = "mutedForAll", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_VoiceChat.IsMemberSilenced"] = {
     key = "C_VoiceChat.IsMemberSilenced",
     name = "IsMemberSilenced",
-    category = "social",
+    category = "combat_midnight",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.IsMemberSilenced",
-    params = { { name = "memberID", type = "number", default = nil }, { name = "channelID", type = "number", default = nil } },
+    params = { { name = "memberID", type = "VoiceChatID", default = nil }, { name = "channelID", type = "VoiceChatID", default = nil } },
     returns = { { name = "silenced", type = "bool", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_VoiceChat.IsMuted"] = {
@@ -526,6 +537,17 @@ APIDefs["C_VoiceChat.IsParentalMuted"] = {
     funcPath = "C_VoiceChat.IsParentalMuted",
     params = {  },
     returns = { { name = "isParentalMuted", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_VoiceChat.IsPartyLeaderInVoiceChat"] = {
+    key = "C_VoiceChat.IsPartyLeaderInVoiceChat",
+    name = "IsPartyLeaderInVoiceChat",
+    category = "social",
+    subcategory = "c_voicechat",
+    funcPath = "C_VoiceChat.IsPartyLeaderInVoiceChat",
+    params = {  },
+    returns = { { name = "isPartyLeaderInVoiceChat", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
 }
 
@@ -613,7 +635,7 @@ APIDefs["C_VoiceChat.LeaveChannel"] = {
     category = "social",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.LeaveChannel",
-    params = { { name = "channelID", type = "number", default = nil } },
+    params = { { name = "channelID", type = "VoiceChatID", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -625,9 +647,10 @@ APIDefs["C_VoiceChat.Login"] = {
     category = "social",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.Login",
-    params = {  },
+    params = { { name = "channelType", type = "ChatChannelType", default = nil } },
     returns = { { name = "status", type = "VoiceChatStatusCode", canBeSecret = false } },
     midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_VoiceChat.Logout"] = {
@@ -672,6 +695,29 @@ APIDefs["C_VoiceChat.RequestJoinChannelByChannelType"] = {
     funcPath = "C_VoiceChat.RequestJoinChannelByChannelType",
     params = { { name = "channelType", type = "ChatChannelType", default = nil }, { name = "autoActivate", type = "bool", default = nil } },
     returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_VoiceChat.RestoreActiveVoiceProvider"] = {
+    key = "C_VoiceChat.RestoreActiveVoiceProvider",
+    name = "RestoreActiveVoiceProvider",
+    category = "social",
+    subcategory = "c_voicechat",
+    funcPath = "C_VoiceChat.RestoreActiveVoiceProvider",
+    params = {  },
+    returns = { { name = "changed", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_VoiceChat.SetActiveVoiceProvider"] = {
+    key = "C_VoiceChat.SetActiveVoiceProvider",
+    name = "SetActiveVoiceProvider",
+    category = "social",
+    subcategory = "c_voicechat",
+    funcPath = "C_VoiceChat.SetActiveVoiceProvider",
+    params = { { name = "voiceProviderID", type = "VoiceProviderID", default = nil } },
+    returns = { { name = "success", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -802,7 +848,7 @@ APIDefs["C_VoiceChat.SetPortraitTexture"] = {
     category = "social",
     subcategory = "c_voicechat",
     funcPath = "C_VoiceChat.SetPortraitTexture",
-    params = { { name = "textureObject", type = "SimpleTexture", default = nil }, { name = "memberID", type = "number", default = nil }, { name = "channelID", type = "number", default = nil } },
+    params = { { name = "textureObject", type = "SimpleTexture", default = nil }, { name = "memberID", type = "VoiceChatID", default = nil }, { name = "channelID", type = "VoiceChatID", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",

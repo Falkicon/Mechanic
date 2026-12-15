@@ -70,6 +70,17 @@ APIDefs["C_LFGList.ClearSearchTextFields"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_LFGList.ConfirmCensoredActiveEntry"] = {
+    key = "C_LFGList.ConfirmCensoredActiveEntry",
+    name = "ConfirmCensoredActiveEntry",
+    category = "general",
+    subcategory = "c_lfglist",
+    funcPath = "C_LFGList.ConfirmCensoredActiveEntry",
+    params = {  },
+    returns = {  },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_LFGList.CopyActiveEntryInfoToCreationFields"] = {
     key = "C_LFGList.CopyActiveEntryInfoToCreationFields",
     name = "CopyActiveEntryInfoToCreationFields",
@@ -105,6 +116,18 @@ APIDefs["C_LFGList.CreateScenarioListing"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_LFGList.DoesCensoredTextMatch"] = {
+    key = "C_LFGList.DoesCensoredTextMatch",
+    name = "DoesCensoredTextMatch",
+    category = "general",
+    subcategory = "c_lfglist",
+    funcPath = "C_LFGList.DoesCensoredTextMatch",
+    params = { { name = "name", type = "cstring", default = nil }, { name = "comment", type = "cstring", default = nil } },
+    returns = { { name = "isMatch", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_LFGList.DoesEntryTitleMatchPrebuiltTitle"] = {
     key = "C_LFGList.DoesEntryTitleMatchPrebuiltTitle",
     name = "DoesEntryTitleMatchPrebuiltTitle",
@@ -120,12 +143,13 @@ APIDefs["C_LFGList.DoesEntryTitleMatchPrebuiltTitle"] = {
 APIDefs["C_LFGList.GetActiveEntryInfo"] = {
     key = "C_LFGList.GetActiveEntryInfo",
     name = "GetActiveEntryInfo",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "c_lfglist",
     funcPath = "C_LFGList.GetActiveEntryInfo",
     params = {  },
     returns = { { name = "entryData", type = "LfgEntryData", canBeSecret = false } },
-    midnightImpact = "NORMAL",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown",
 }
 
 APIDefs["C_LFGList.GetActivityFullName"] = {
@@ -202,13 +226,13 @@ APIDefs["C_LFGList.GetApplicantDungeonScoreForListing"] = {
 APIDefs["C_LFGList.GetApplicantInfo"] = {
     key = "C_LFGList.GetApplicantInfo",
     name = "GetApplicantInfo",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "c_lfglist",
     funcPath = "C_LFGList.GetApplicantInfo",
     params = { { name = "applicantID", type = "number", default = nil } },
     returns = { { name = "applicantData", type = "LfgApplicantData", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_LFGList.GetApplicantPvpRatingInfoForListing"] = {
@@ -319,37 +343,37 @@ APIDefs["C_LFGList.GetPremadeGroupFinderStyle"] = {
 APIDefs["C_LFGList.GetSearchResultInfo"] = {
     key = "C_LFGList.GetSearchResultInfo",
     name = "GetSearchResultInfo",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "c_lfglist",
     funcPath = "C_LFGList.GetSearchResultInfo",
     params = { { name = "searchResultID", type = "number", default = nil } },
     returns = { { name = "searchResultData", type = "LfgSearchResultData", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_LFGList.GetSearchResultLeaderInfo"] = {
     key = "C_LFGList.GetSearchResultLeaderInfo",
     name = "GetSearchResultLeaderInfo",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "c_lfglist",
     funcPath = "C_LFGList.GetSearchResultLeaderInfo",
     params = { { name = "searchResultID", type = "number", default = nil } },
     returns = { { name = "leaderInfo", type = "LfgSearchResultPlayerInfo", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_LFGList.GetSearchResultPlayerInfo"] = {
     key = "C_LFGList.GetSearchResultPlayerInfo",
     name = "GetSearchResultPlayerInfo",
-    category = "general",
+    category = "combat_midnight",
     subcategory = "c_lfglist",
     funcPath = "C_LFGList.GetSearchResultPlayerInfo",
     params = { { name = "searchResultID", type = "number", default = nil }, { name = "memberIndex", type = "luaIndex", default = nil } },
     returns = { { name = "playerInfo", type = "LfgSearchResultPlayerInfo", canBeSecret = false } },
-    midnightImpact = "NORMAL",
-    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+    midnightImpact = "CONDITIONAL",
+    midnightNote = "Secret behavior: SecretInChatMessagingLockdown, SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_LFGList.GetSearchResults"] = {
@@ -386,6 +410,17 @@ APIDefs["C_LFGList.HasSearchResultInfo"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_LFGList.IsCensoredActiveEntryUnresolved"] = {
+    key = "C_LFGList.IsCensoredActiveEntryUnresolved",
+    name = "IsCensoredActiveEntryUnresolved",
+    category = "general",
+    subcategory = "c_lfglist",
+    funcPath = "C_LFGList.IsCensoredActiveEntryUnresolved",
+    params = {  },
+    returns = { { name = "isUnresolved", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_LFGList.IsPlayerAuthenticatedForLFG"] = {
     key = "C_LFGList.IsPlayerAuthenticatedForLFG",
     name = "IsPlayerAuthenticatedForLFG",
@@ -396,6 +431,17 @@ APIDefs["C_LFGList.IsPlayerAuthenticatedForLFG"] = {
     returns = { { name = "isAuthenticated", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_LFGList.IsPlayerValidForEndgameFieldEdits"] = {
+    key = "C_LFGList.IsPlayerValidForEndgameFieldEdits",
+    name = "IsPlayerValidForEndgameFieldEdits",
+    category = "general",
+    subcategory = "c_lfglist",
+    funcPath = "C_LFGList.IsPlayerValidForEndgameFieldEdits",
+    params = {  },
+    returns = { { name = "isValid", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["C_LFGList.IsPremadeGroupFinderEnabled"] = {
@@ -409,12 +455,47 @@ APIDefs["C_LFGList.IsPremadeGroupFinderEnabled"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_LFGList.ListingUsesEndgameEditRestrictions"] = {
+    key = "C_LFGList.ListingUsesEndgameEditRestrictions",
+    name = "ListingUsesEndgameEditRestrictions",
+    category = "general",
+    subcategory = "c_lfglist",
+    funcPath = "C_LFGList.ListingUsesEndgameEditRestrictions",
+    params = { { name = "activityID", type = "number", default = nil } },
+    returns = { { name = "isEndgameListing", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_LFGList.ReportGroupAsAdvertisement"] = {
     key = "C_LFGList.ReportGroupAsAdvertisement",
     name = "ReportGroupAsAdvertisement",
     category = "general",
     subcategory = "c_lfglist",
     funcPath = "C_LFGList.ReportGroupAsAdvertisement",
+    params = { { name = "searchResultID", type = "number", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_LFGList.RevealCensoredActiveEntry"] = {
+    key = "C_LFGList.RevealCensoredActiveEntry",
+    name = "RevealCensoredActiveEntry",
+    category = "general",
+    subcategory = "c_lfglist",
+    funcPath = "C_LFGList.RevealCensoredActiveEntry",
+    params = {  },
+    returns = {  },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_LFGList.RevealCensoredSearchResult"] = {
+    key = "C_LFGList.RevealCensoredSearchResult",
+    name = "RevealCensoredSearchResult",
+    category = "general",
+    subcategory = "c_lfglist",
+    funcPath = "C_LFGList.RevealCensoredSearchResult",
     params = { { name = "searchResultID", type = "number", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",

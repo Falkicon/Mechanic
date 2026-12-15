@@ -180,7 +180,7 @@ APIDefs["C_MythicPlus.GetWeeklyBestForMap"] = {
     subcategory = "c_mythicplus",
     funcPath = "C_MythicPlus.GetWeeklyBestForMap",
     params = { { name = "mapChallengeModeID", type = "number", default = nil } },
-    returns = { { name = "durationSec", type = "number", canBeSecret = false }, { name = "level", type = "number", canBeSecret = false }, { name = "completionDate", type = "MythicPlusDate", canBeSecret = false }, { name = "affixIDs", type = "table", canBeSecret = false }, { name = "members", type = "table", canBeSecret = false }, { name = "dungeonScore", type = "number", canBeSecret = false } },
+    returns = { { name = "durationSec", type = "number", canBeSecret = false }, { name = "level", type = "number", canBeSecret = false }, { name = "completionDate", type = "CalendarTime", canBeSecret = false }, { name = "affixIDs", type = "table", canBeSecret = false }, { name = "members", type = "table", canBeSecret = false }, { name = "dungeonScore", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

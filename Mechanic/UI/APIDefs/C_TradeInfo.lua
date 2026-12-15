@@ -36,3 +36,14 @@ APIDefs["C_TradeInfo.SetTradeMoney"] = {
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
+
+APIDefs["C_TradeInfo.ShouldShowTradeOfferWarning"] = {
+    key = "C_TradeInfo.ShouldShowTradeOfferWarning",
+    name = "ShouldShowTradeOfferWarning",
+    category = "general",
+    subcategory = "c_tradeinfo",
+    funcPath = "C_TradeInfo.ShouldShowTradeOfferWarning",
+    params = {  },
+    returns = { { name = "shouldShow", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}

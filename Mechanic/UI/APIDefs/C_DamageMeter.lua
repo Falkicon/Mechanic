@@ -43,7 +43,7 @@ APIDefs["C_DamageMeter.GetCombatSessionSourceFromID"] = {
     category = "combat_midnight",
     subcategory = "c_damagemeter",
     funcPath = "C_DamageMeter.GetCombatSessionSourceFromID",
-    params = { { name = "sessionID", type = "number", default = nil }, { name = "type", type = "DamageMeterType", default = nil }, { name = "sourceGUID", type = "WOWGUID", default = nil } },
+    params = { { name = "sessionID", type = "number", default = nil }, { name = "type", type = "DamageMeterType", default = nil }, { name = "sourceGUID", type = "WOWGUID", default = nil }, { name = "sourceCreatureID", type = "number", default = nil } },
     returns = { { name = "sessionSource", type = "DamageMeterCombatSessionSource", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
     midnightNote = "Secret behavior: SecretWhenInCombat, SecretArguments=AllowedWhenUntainted",
@@ -55,10 +55,22 @@ APIDefs["C_DamageMeter.GetCombatSessionSourceFromType"] = {
     category = "combat_midnight",
     subcategory = "c_damagemeter",
     funcPath = "C_DamageMeter.GetCombatSessionSourceFromType",
-    params = { { name = "sessionType", type = "DamageMeterSessionType", default = nil }, { name = "type", type = "DamageMeterType", default = nil }, { name = "sourceGUID", type = "WOWGUID", default = nil } },
+    params = { { name = "sessionType", type = "DamageMeterSessionType", default = nil }, { name = "type", type = "DamageMeterType", default = nil }, { name = "sourceGUID", type = "WOWGUID", default = nil }, { name = "sourceCreatureID", type = "number", default = nil } },
     returns = { { name = "sessionSource", type = "DamageMeterCombatSessionSource", canBeSecret = false } },
     midnightImpact = "CONDITIONAL",
     midnightNote = "Secret behavior: SecretWhenInCombat, SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_DamageMeter.GetSessionDurationSeconds"] = {
+    key = "C_DamageMeter.GetSessionDurationSeconds",
+    name = "GetSessionDurationSeconds",
+    category = "general",
+    subcategory = "c_damagemeter",
+    funcPath = "C_DamageMeter.GetSessionDurationSeconds",
+    params = { { name = "sessionType", type = "DamageMeterSessionType", default = nil } },
+    returns = { { name = "durationSeconds", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
 APIDefs["C_DamageMeter.IsDamageMeterAvailable"] = {

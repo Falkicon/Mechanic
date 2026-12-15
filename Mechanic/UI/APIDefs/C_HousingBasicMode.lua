@@ -233,7 +233,7 @@ APIDefs["C_HousingBasicMode.StartPlacingNewDecor"] = {
     category = "general",
     subcategory = "c_housingbasicmode",
     funcPath = "C_HousingBasicMode.StartPlacingNewDecor",
-    params = { { name = "catalogEntryID", type = "HousingCatalogEntryID", default = nil } },
+    params = { { name = "catalogEntryVariantID", type = "HousingCatalogEntryVariantID", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",

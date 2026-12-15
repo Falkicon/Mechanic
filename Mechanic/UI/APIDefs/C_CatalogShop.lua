@@ -14,6 +14,29 @@ APIDefs["C_CatalogShop.BulkPurchaseProducts"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_CatalogShop.BulkRefundDecors"] = {
+    key = "C_CatalogShop.BulkRefundDecors",
+    name = "BulkRefundDecors",
+    category = "general",
+    subcategory = "c_catalogshop",
+    funcPath = "C_CatalogShop.BulkRefundDecors",
+    params = { { name = "decorGUIDs", type = "table", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_CatalogShop.BypassAchievementRequirement"] = {
+    key = "C_CatalogShop.BypassAchievementRequirement",
+    name = "BypassAchievementRequirement",
+    category = "general",
+    subcategory = "c_catalogshop",
+    funcPath = "C_CatalogShop.BypassAchievementRequirement",
+    params = {  },
+    returns = { { name = "force", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_CatalogShop.CloseCatalogShopInteraction"] = {
     key = "C_CatalogShop.CloseCatalogShopInteraction",
     name = "CloseCatalogShopInteraction",
@@ -25,14 +48,26 @@ APIDefs["C_CatalogShop.CloseCatalogShopInteraction"] = {
     midnightImpact = "NORMAL",
 }
 
-APIDefs["C_CatalogShop.ConfirmHousingPurchase"] = {
-    key = "C_CatalogShop.ConfirmHousingPurchase",
-    name = "ConfirmHousingPurchase",
+APIDefs["C_CatalogShop.ConfirmVCProductPurchase"] = {
+    key = "C_CatalogShop.ConfirmVCProductPurchase",
+    name = "ConfirmVCProductPurchase",
     category = "general",
     subcategory = "c_catalogshop",
-    funcPath = "C_CatalogShop.ConfirmHousingPurchase",
+    funcPath = "C_CatalogShop.ConfirmVCProductPurchase",
     params = { { name = "productIDs", type = "table", default = nil } },
     returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_CatalogShop.FindBestCurrencyProductForNeededAmount"] = {
+    key = "C_CatalogShop.FindBestCurrencyProductForNeededAmount",
+    name = "FindBestCurrencyProductForNeededAmount",
+    category = "general",
+    subcategory = "c_catalogshop",
+    funcPath = "C_CatalogShop.FindBestCurrencyProductForNeededAmount",
+    params = { { name = "vcCurrencyCode", type = "string", default = nil }, { name = "amountNeeded", type = "number", default = nil } },
+    returns = { { name = "vcProductID", type = "number", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -207,8 +242,8 @@ APIDefs["C_CatalogShop.GetRefundableDecors"] = {
     category = "general",
     subcategory = "c_catalogshop",
     funcPath = "C_CatalogShop.GetRefundableDecors",
-    params = { { name = "productIDOpt", type = "number", default = nil } },
-    returns = { { name = "refundableDecorInfos", type = "table", canBeSecret = false } },
+    params = { { name = "productIdFilterOpt", type = "number", default = nil } },
+    returns = { { name = "refundableDecorInfos", type = "table", canBeSecret = false }, { name = "minTimeRemainingSeconds", type = "time_t", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
@@ -225,6 +260,18 @@ APIDefs["C_CatalogShop.GetSectionIDsForCategory"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_CatalogShop.GetSelectionGroupInfo"] = {
+    key = "C_CatalogShop.GetSelectionGroupInfo",
+    name = "GetSelectionGroupInfo",
+    category = "general",
+    subcategory = "c_catalogshop",
+    funcPath = "C_CatalogShop.GetSelectionGroupInfo",
+    params = { { name = "bundleProductID", type = "number", default = nil } },
+    returns = { { name = "selectionGroups", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_CatalogShop.GetSpellVisualInfoForMount"] = {
     key = "C_CatalogShop.GetSpellVisualInfoForMount",
     name = "GetSpellVisualInfoForMount",
@@ -235,6 +282,17 @@ APIDefs["C_CatalogShop.GetSpellVisualInfoForMount"] = {
     returns = { { name = "spellVisualInfo", type = "CatalogShopSpellVisualInfo", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_CatalogShop.GetVCProductInfos"] = {
+    key = "C_CatalogShop.GetVCProductInfos",
+    name = "GetVCProductInfos",
+    category = "general",
+    subcategory = "c_catalogshop",
+    funcPath = "C_CatalogShop.GetVCProductInfos",
+    params = {  },
+    returns = { { name = "vcProductInfos", type = "table", canBeSecret = false } },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["C_CatalogShop.GetVirtualCurrencyBalance"] = {
@@ -260,6 +318,29 @@ APIDefs["C_CatalogShop.HasNewProducts"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_CatalogShop.IsFinishedLoadingVirtualCurrencies"] = {
+    key = "C_CatalogShop.IsFinishedLoadingVirtualCurrencies",
+    name = "IsFinishedLoadingVirtualCurrencies",
+    category = "general",
+    subcategory = "c_catalogshop",
+    funcPath = "C_CatalogShop.IsFinishedLoadingVirtualCurrencies",
+    params = {  },
+    returns = { { name = "isDone", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_CatalogShop.IsProductIncludedInAnyBundle"] = {
+    key = "C_CatalogShop.IsProductIncludedInAnyBundle",
+    name = "IsProductIncludedInAnyBundle",
+    category = "general",
+    subcategory = "c_catalogshop",
+    funcPath = "C_CatalogShop.IsProductIncludedInAnyBundle",
+    params = { { name = "productID", type = "number", default = nil } },
+    returns = { { name = "isIncludedInAnyBundle", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_CatalogShop.IsShop2Enabled"] = {
     key = "C_CatalogShop.IsShop2Enabled",
     name = "IsShop2Enabled",
@@ -283,12 +364,34 @@ APIDefs["C_CatalogShop.OnLegalDisclaimerClicked"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_CatalogShop.OnLegalPersonalizedOptOutClicked"] = {
+    key = "C_CatalogShop.OnLegalPersonalizedOptOutClicked",
+    name = "OnLegalPersonalizedOptOutClicked",
+    category = "general",
+    subcategory = "c_catalogshop",
+    funcPath = "C_CatalogShop.OnLegalPersonalizedOptOutClicked",
+    params = {  },
+    returns = {  },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_CatalogShop.OpenCatalogShopInteractionFromHouse"] = {
     key = "C_CatalogShop.OpenCatalogShopInteractionFromHouse",
     name = "OpenCatalogShopInteractionFromHouse",
     category = "general",
     subcategory = "c_catalogshop",
     funcPath = "C_CatalogShop.OpenCatalogShopInteractionFromHouse",
+    params = {  },
+    returns = { { name = "shoppingSessionUUIDStr", type = "string", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_CatalogShop.OpenCatalogShopInteractionFromRewards"] = {
+    key = "C_CatalogShop.OpenCatalogShopInteractionFromRewards",
+    name = "OpenCatalogShopInteractionFromRewards",
+    category = "general",
+    subcategory = "c_catalogshop",
+    funcPath = "C_CatalogShop.OpenCatalogShopInteractionFromRewards",
     params = {  },
     returns = { { name = "shoppingSessionUUIDStr", type = "string", canBeSecret = false } },
     midnightImpact = "NORMAL",
@@ -341,6 +444,18 @@ APIDefs["C_CatalogShop.PurchaseProduct"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_CatalogShop.PurchaseProductWithSelectedProducts"] = {
+    key = "C_CatalogShop.PurchaseProductWithSelectedProducts",
+    name = "PurchaseProductWithSelectedProducts",
+    category = "general",
+    subcategory = "c_catalogshop",
+    funcPath = "C_CatalogShop.PurchaseProductWithSelectedProducts",
+    params = { { name = "productID", type = "number", default = nil }, { name = "selectedProductIDs", type = "table", default = nil } },
+    returns = { { name = "canPurchase", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
 APIDefs["C_CatalogShop.RefreshRefundableDecors"] = {
     key = "C_CatalogShop.RefreshRefundableDecors",
     name = "RefreshRefundableDecors",
@@ -364,6 +479,29 @@ APIDefs["C_CatalogShop.RefreshVirtualCurrencyBalance"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_CatalogShop.ShouldDisplayUsesTemporaryCharactersWarningText"] = {
+    key = "C_CatalogShop.ShouldDisplayUsesTemporaryCharactersWarningText",
+    name = "ShouldDisplayUsesTemporaryCharactersWarningText",
+    category = "general",
+    subcategory = "c_catalogshop",
+    funcPath = "C_CatalogShop.ShouldDisplayUsesTemporaryCharactersWarningText",
+    params = { { name = "catalogShopProductId", type = "number", default = nil } },
+    returns = { { name = "shouldShow", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_CatalogShop.ShouldShowHousingWarning"] = {
+    key = "C_CatalogShop.ShouldShowHousingWarning",
+    name = "ShouldShowHousingWarning",
+    category = "general",
+    subcategory = "c_catalogshop",
+    funcPath = "C_CatalogShop.ShouldShowHousingWarning",
+    params = {  },
+    returns = { { name = "shouldShowHousingWarning", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_CatalogShop.StartHousingVCPurchaseConfirmation"] = {
     key = "C_CatalogShop.StartHousingVCPurchaseConfirmation",
     name = "StartHousingVCPurchaseConfirmation",
@@ -372,6 +510,18 @@ APIDefs["C_CatalogShop.StartHousingVCPurchaseConfirmation"] = {
     funcPath = "C_CatalogShop.StartHousingVCPurchaseConfirmation",
     params = { { name = "productID", type = "number", default = nil } },
     returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_CatalogShop.ValidateOverrideShopInteraction"] = {
+    key = "C_CatalogShop.ValidateOverrideShopInteraction",
+    name = "ValidateOverrideShopInteraction",
+    category = "general",
+    subcategory = "c_catalogshop",
+    funcPath = "C_CatalogShop.ValidateOverrideShopInteraction",
+    params = { { name = "shoppingSessionUUIDStr", type = "string", default = nil } },
+    returns = { { name = "isValid", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

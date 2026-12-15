@@ -471,7 +471,7 @@ APIDefs["C_Map.SetUserWaypoint"] = {
     subcategory = "c_map",
     funcPath = "C_Map.SetUserWaypoint",
     params = { { name = "point", type = "UiMapPoint", default = nil } },
-    returns = {  },
+    returns = { { name = "wasSet", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

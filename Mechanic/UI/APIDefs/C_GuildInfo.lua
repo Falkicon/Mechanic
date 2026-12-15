@@ -105,6 +105,50 @@ APIDefs["C_GuildInfo.GetGuildTabardInfo"] = {
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
 
+APIDefs["C_GuildInfo.GetInfoText"] = {
+    key = "C_GuildInfo.GetInfoText",
+    name = "GetInfoText",
+    category = "social",
+    subcategory = "c_guildinfo",
+    funcPath = "C_GuildInfo.GetInfoText",
+    params = {  },
+    returns = { { name = "infoText", type = "string", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_GuildInfo.GetMOTD"] = {
+    key = "C_GuildInfo.GetMOTD",
+    name = "GetMOTD",
+    category = "social",
+    subcategory = "c_guildinfo",
+    funcPath = "C_GuildInfo.GetMOTD",
+    params = {  },
+    returns = { { name = "motd", type = "string", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_GuildInfo.GetPreferredPlaySettings"] = {
+    key = "C_GuildInfo.GetPreferredPlaySettings",
+    name = "GetPreferredPlaySettings",
+    category = "social",
+    subcategory = "c_guildinfo",
+    funcPath = "C_GuildInfo.GetPreferredPlaySettings",
+    params = {  },
+    returns = { { name = "loaded", type = "bool", canBeSecret = false }, { name = "preferredLocaleID", type = "number", canBeSecret = false }, { name = "preferredDatacenterLocalityID", type = "number", canBeSecret = false }, { name = "lastPreferredLocaleChangeDate", type = "time_t", canBeSecret = false }, { name = "lastPreferredDatacenterLocalityChangeDate", type = "time_t", canBeSecret = false }, { name = "changeCooldownDays", type = "number", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
+APIDefs["C_GuildInfo.GetPreferredPlaySettingsFeatures"] = {
+    key = "C_GuildInfo.GetPreferredPlaySettingsFeatures",
+    name = "GetPreferredPlaySettingsFeatures",
+    category = "social",
+    subcategory = "c_guildinfo",
+    funcPath = "C_GuildInfo.GetPreferredPlaySettingsFeatures",
+    params = {  },
+    returns = { { name = "canChangeLocale", type = "bool", canBeSecret = false }, { name = "canChangeDatacenterLocality", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_GuildInfo.GuildControlGetRankFlags"] = {
     key = "C_GuildInfo.GuildControlGetRankFlags",
     name = "GuildControlGetRankFlags",
@@ -138,6 +182,17 @@ APIDefs["C_GuildInfo.Invite"] = {
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_GuildInfo.IsDiscordStreamSeparate"] = {
+    key = "C_GuildInfo.IsDiscordStreamSeparate",
+    name = "IsDiscordStreamSeparate",
+    category = "social",
+    subcategory = "c_guildinfo",
+    funcPath = "C_GuildInfo.IsDiscordStreamSeparate",
+    params = {  },
+    returns = { { name = "separateStream", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
 }
 
 APIDefs["C_GuildInfo.IsEncounterGuildNewsEnabled"] = {
@@ -279,6 +334,17 @@ APIDefs["C_GuildInfo.RequestGuildRenameRefund"] = {
     midnightImpact = "NORMAL",
 }
 
+APIDefs["C_GuildInfo.RequestPreferredPlaySettings"] = {
+    key = "C_GuildInfo.RequestPreferredPlaySettings",
+    name = "RequestPreferredPlaySettings",
+    category = "social",
+    subcategory = "c_guildinfo",
+    funcPath = "C_GuildInfo.RequestPreferredPlaySettings",
+    params = {  },
+    returns = { { name = "startedSuccessfully", type = "bool", canBeSecret = false } },
+    midnightImpact = "NORMAL",
+}
+
 APIDefs["C_GuildInfo.RequestRenameNameCheck"] = {
     key = "C_GuildInfo.RequestRenameNameCheck",
     name = "RequestRenameNameCheck",
@@ -309,6 +375,18 @@ APIDefs["C_GuildInfo.SetGuildRankOrder"] = {
     subcategory = "c_guildinfo",
     funcPath = "C_GuildInfo.SetGuildRankOrder",
     params = { { name = "guid", type = "WOWGUID", default = nil }, { name = "rankOrder", type = "luaIndex", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_GuildInfo.SetInfoText"] = {
+    key = "C_GuildInfo.SetInfoText",
+    name = "SetInfoText",
+    category = "social",
+    subcategory = "c_guildinfo",
+    funcPath = "C_GuildInfo.SetInfoText",
+    params = { { name = "infoText", type = "cstring", default = nil } },
     returns = {  },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
@@ -346,6 +424,18 @@ APIDefs["C_GuildInfo.SetNote"] = {
     funcPath = "C_GuildInfo.SetNote",
     params = { { name = "guid", type = "WOWGUID", default = nil }, { name = "note", type = "cstring", default = nil }, { name = "isPublic", type = "bool", default = nil } },
     returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
+
+APIDefs["C_GuildInfo.SetPreferredPlaySettings"] = {
+    key = "C_GuildInfo.SetPreferredPlaySettings",
+    name = "SetPreferredPlaySettings",
+    category = "social",
+    subcategory = "c_guildinfo",
+    funcPath = "C_GuildInfo.SetPreferredPlaySettings",
+    params = { { name = "preferredLocaleID", type = "number", default = 0 }, { name = "preferredDatacenterLocalityID", type = "number", default = 0 } },
+    returns = { { name = "startedSuccessfully", type = "bool", canBeSecret = false } },
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }

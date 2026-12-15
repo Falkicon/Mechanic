@@ -34,3 +34,15 @@ APIDefs["C_Tutorial.ReturnToTutorialArea"] = {
     returns = {  },
     midnightImpact = "NORMAL",
 }
+
+APIDefs["C_Tutorial.SendTutorialStartButtonTelem"] = {
+    key = "C_Tutorial.SendTutorialStartButtonTelem",
+    name = "SendTutorialStartButtonTelem",
+    category = "general",
+    subcategory = "c_tutorial",
+    funcPath = "C_Tutorial.SendTutorialStartButtonTelem",
+    params = { { name = "skipTutorial", type = "bool", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}

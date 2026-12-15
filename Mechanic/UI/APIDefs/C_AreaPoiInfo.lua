@@ -97,3 +97,15 @@ APIDefs["C_AreaPoiInfo.IsAreaPOITimed"] = {
     midnightImpact = "NORMAL",
     midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
 }
+
+APIDefs["C_AreaPoiInfo.MarkAreaPOISeen"] = {
+    key = "C_AreaPoiInfo.MarkAreaPOISeen",
+    name = "MarkAreaPOISeen",
+    category = "map",
+    subcategory = "c_areapoiinfo",
+    funcPath = "C_AreaPoiInfo.MarkAreaPOISeen",
+    params = { { name = "areaPoiID", type = "number", default = nil } },
+    returns = {  },
+    midnightImpact = "NORMAL",
+    midnightNote = "Secret behavior: SecretArguments=AllowedWhenUntainted",
+}
