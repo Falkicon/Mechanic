@@ -21,7 +21,6 @@ from ..parsers import parse_savedvariables
 from ..sv_cache import parse_sv_file
 from ..targets import DiagnosticTarget, SelectedTarget, TargetError, select_target
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # SCHEMAS
 # ═══════════════════════════════════════════════════════════════════════════════

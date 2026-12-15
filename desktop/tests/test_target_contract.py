@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+
 from mechanic import config
 from mechanic.commands.core import get_server
 from mechanic.targets import discover_targets
@@ -19,6 +20,7 @@ async def test_reload_broadcast_preserves_identity_and_skips_ambiguous_history(
 ):
     import json
     from unittest.mock import AsyncMock, Mock
+
     from mechanic import server
 
     storage = Mock()
@@ -193,7 +195,7 @@ async def test_malformed_targets_are_actionable(monkeypatch, tmp_path, body):
 
 
 def test_profile_removed_after_selection_is_explicit(monkeypatch, tmp_path):
-    from mechanic.targets import read_profile, TargetError
+    from mechanic.targets import TargetError, read_profile
 
     path = install(tmp_path)
     monkeypatch.setattr(config, "discover_saved_variables", lambda: [path.parent])

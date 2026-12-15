@@ -2,9 +2,11 @@
 
 import asyncio
 from typing import Any, List
-from pydantic import BaseModel
+
 from afd import CommandResult, success
-from ..targets import SelectedTarget, discover_targets, TargetError
+from pydantic import BaseModel
+
+from ..targets import SelectedTarget, TargetError, discover_targets
 
 
 class TargetsInput(BaseModel):

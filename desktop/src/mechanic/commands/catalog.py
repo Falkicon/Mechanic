@@ -5,9 +5,10 @@ Preview-capable commands remain potentially mutating.
 """
 
 from typing import Any
-from pydantic import BaseModel, Field
+
 from afd import CommandResult, success
 from afd.server.decorators import get_command_metadata
+from pydantic import BaseModel, Field
 
 READ_ONLY = frozenset(
     """

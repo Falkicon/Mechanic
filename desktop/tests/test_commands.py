@@ -8,21 +8,23 @@ Tests verify all 39 commands follow structured patterns:
 """
 
 import asyncio
-import pytest
 import io
-import tempfile
 import os
+import tempfile
 import zipfile
 from types import SimpleNamespace
-from mechanic.commands import perf
-from mechanic.commands.core import get_server
-from mechanic.commands.apidefs import _extract_response_zip
+
+import pytest
 from afd.testing.assertions import (
-    assert_success,
     assert_error,
     assert_has_reasoning,
     assert_has_sources,
+    assert_success,
 )
+
+from mechanic.commands import perf
+from mechanic.commands.apidefs import _extract_response_zip
+from mechanic.commands.core import get_server
 
 
 @pytest.fixture(autouse=True)

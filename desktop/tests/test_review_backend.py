@@ -66,6 +66,7 @@ def test_bridge_rejects_malformed_requests(bridge, body):
 
 def test_bridge_requires_session_token_for_execute(bridge, monkeypatch):
     from afd import success
+
     from mechanic import server
     from mechanic.commands import core
 
@@ -129,6 +130,7 @@ def test_bridge_requires_session_token_for_history_clear(bridge):
 
 def test_dashboard_injects_session_token_and_authorizes_mutations(bridge, monkeypatch):
     from afd import success
+
     from mechanic import server
     from mechanic.commands import core
 
@@ -189,6 +191,7 @@ def test_websocket_rejects_foreign_origin(bridge):
 
 def test_history_failure_does_not_hide_executed_result(bridge, monkeypatch):
     from afd import success
+
     from mechanic import server
     from mechanic.commands import core
 
@@ -312,6 +315,7 @@ async def test_mcp_hyphenated_name_and_required_after_default(monkeypatch):
     pytest.importorskip("mcp.server.fastmcp")
     from afd import success
     from afd.server import create_server
+
     from mechanic.mcp_server import create_mcp_server
 
     server = create_server("regression")
@@ -340,10 +344,9 @@ async def test_mcp_factory_defaults_are_evaluated_per_request():
     pytest.importorskip("mcp.server.fastmcp")
     from itertools import count
 
-    from pydantic import Field
-
     from afd import success
     from afd.server import create_server
+    from pydantic import Field
 
     sequence = count(1)
 
@@ -371,8 +374,9 @@ async def test_mcp_factory_defaults_are_evaluated_per_request():
 
 
 def test_nonlocal_peer_cannot_read_token_or_use_bridge():
-    from mechanic import server
     from starlette.websockets import WebSocketDisconnect
+
+    from mechanic import server
 
     headers = {
         "X-Forwarded-For": "127.0.0.1",

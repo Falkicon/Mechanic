@@ -11,12 +11,11 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from afd import CommandResult, success, error
+from afd import CommandResult, error, success
 from afd.core.metadata import create_source
 from pydantic import BaseModel, Field
 
 from ..config import get_config, get_data_dir
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SCHEMAS

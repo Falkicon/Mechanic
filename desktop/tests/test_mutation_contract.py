@@ -9,6 +9,7 @@ from afd import error, success
 from afd.server import create_server
 from afd.server.decorators import get_command_metadata
 from pydantic import BaseModel
+
 from mechanic.commands import catalog, environment, libraries
 from mechanic.commands.core import get_server
 

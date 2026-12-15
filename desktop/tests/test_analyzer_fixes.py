@@ -5,13 +5,13 @@ false-positive case (code that must NOT be reported) next to a true positive.
 
 from pathlib import Path
 
-
 from mechanic.analysis_common import (
     SourceCache,
-    find_main_toc,
     finalize_issues,
+    find_main_toc,
     iter_lua_files,
 )
+from mechanic.commands import complexity as complexity_cmd
 from mechanic.commands.complexity import (
     ComplexityInput,
     analyze_nesting_depth,
@@ -20,11 +20,9 @@ from mechanic.commands.complexity import (
     find_long_functions,
     find_magic_numbers,
 )
-from mechanic.commands import complexity as complexity_cmd
 from mechanic.commands.deadcode import (
     DeadCodeCategory,
     DeadCodeInput,
-    analyze_addon as analyze_deadcode,
     find_commented_code_blocks,
     find_dead_exports,
     find_orphaned_files,
@@ -32,16 +30,17 @@ from mechanic.commands.deadcode import (
     find_unused_libraries,
     find_unused_locale_strings,
 )
+from mechanic.commands.deadcode import analyze_addon as analyze_deadcode
 from mechanic.commands.security import (
     PROTECTED_APIS,
     SecurityInput,
-    analyze_addon as analyze_security,
     find_addon_comm_issues,
     find_combat_violations,
     find_secret_leaks,
     find_taint_risks,
     find_unsafe_eval,
 )
+from mechanic.commands.security import analyze_addon as analyze_security
 from mechanic.lua_analyzer import Confidence, LuaAnalyzer
 
 

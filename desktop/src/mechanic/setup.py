@@ -15,9 +15,9 @@ import stat
 import sys
 import zipfile
 from pathlib import Path
-from typing import Optional, Dict, Any, List, Tuple
-from urllib.request import urlopen, Request
-from urllib.error import URLError, HTTPError
+from typing import Any, Dict, List, Optional, Tuple
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 
 from .resources import resource_path
 

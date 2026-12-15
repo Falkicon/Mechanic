@@ -5,6 +5,7 @@ import asyncio
 import pytest
 from afd import error
 from afd.server import create_server
+
 from mechanic import telemetry
 from mechanic.commands import diagnostics
 from mechanic.commands.core import get_server
@@ -184,9 +185,11 @@ async def test_actual_mcp_calls_catalog_metrics_and_typed_defaults(
 ):
     pytest.importorskip("mcp.server.fastmcp")
     import json
-    from pydantic import BaseModel, Field
-    from mechanic.mcp_server import create_mcp_server
+
     from afd import success
+    from pydantic import BaseModel, Field
+
+    from mechanic.mcp_server import create_mcp_server
 
     monkeypatch.setenv("MECHANIC_DATA_DIR", str(tmp_path))
     mcp = create_mcp_server(get_server())

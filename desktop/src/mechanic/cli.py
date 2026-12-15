@@ -8,16 +8,17 @@ Follows structured command patterns:
 - `mechanic shell` for interactive mode
 """
 
-import click
-import uvicorn
-import webbrowser
 import asyncio
 import ipaddress
 import json
-from pathlib import Path
 import os
 import sys
+import webbrowser
+from pathlib import Path
 from typing import Any, Optional
+
+import click
+import uvicorn
 
 from . import server as http_server
 from .server import app
@@ -877,8 +878,8 @@ def release(ctx, addon, version, message, dry_run, category, skip_tag):
 @click.pass_context
 def setup(ctx, verify, force, skip_config):
     """Setup Mechanic: configure paths and install development tools."""
-    from .config import get_config, MechanicConfig
-    from .setup import setup_tools, get_setup_summary, get_platform
+    from .config import MechanicConfig, get_config
+    from .setup import get_platform, get_setup_summary, setup_tools
 
     json_output = ctx.obj.get("json_output", False)
     quiet = ctx.obj.get("quiet", False)
@@ -1013,7 +1014,7 @@ def setup(ctx, verify, force, skip_config):
 @main.command("setup-busted")
 def setup_busted_cmd():
     """Regenerate busted.bat for your LuaRocks installation."""
-    from .setup import setup_busted, get_platform
+    from .setup import get_platform, setup_busted
 
     if get_platform() != "windows":
         click.secho("busted.bat is Windows-only", fg="yellow")

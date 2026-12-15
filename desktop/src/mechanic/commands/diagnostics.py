@@ -3,8 +3,10 @@
 import asyncio
 import sys
 from typing import Any
+
+from afd import CommandResult, error, success
 from pydantic import BaseModel, Field
-from afd import success, error, CommandResult
+
 from .. import telemetry
 from ..config import get_data_dir
 from ..storage import Storage
@@ -12,8 +14,8 @@ from ..targets import (
     DiagnosticTarget,
     SelectedTarget,
     TargetError,
-    select_target,
     read_profile,
+    select_target,
 )
 
 

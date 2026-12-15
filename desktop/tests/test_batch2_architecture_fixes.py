@@ -18,7 +18,6 @@ from mechanic.commands import api, development, release
 from mechanic.commands.core import get_server
 from mechanic.lua_strings import encode_lua_value, quote_lua_string
 
-
 # ═══════════════════════════════════════════════════════════════════════════════
 # 1. Unified Lua literal encoder
 # ═══════════════════════════════════════════════════════════════════════════════

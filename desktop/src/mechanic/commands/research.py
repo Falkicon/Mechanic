@@ -10,12 +10,11 @@ import os
 import re
 from typing import Any, List, Literal
 
-from afd import CommandResult, success, error
+from afd import CommandResult, error, success
 from afd.core.metadata import create_source
 from pydantic import BaseModel, Field
 
 from ..config import get_gemini_api_key
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SCHEMAS
@@ -91,7 +90,7 @@ def _generate_grounded(
 ) -> "tuple[str, List[str]]":
     """Blocking Gemini call with Google Search grounding (run in a worker thread)."""
     from google import genai
-    from google.genai.types import Tool, GoogleSearch, GenerateContentConfig
+    from google.genai.types import GenerateContentConfig, GoogleSearch, Tool
 
     client = genai.Client(api_key=api_key)
     config = GenerateContentConfig(
