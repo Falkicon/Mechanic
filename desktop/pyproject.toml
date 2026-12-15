@@ -96,7 +96,7 @@ packages = ["mechanic", "mechanic.commands", "mechanic.dashboard", "mechanic.res
 [tool.ruff.lint]
 select = [
     "E4", "E7", "E9", "F", "B", "PIE", "RUF", "I", "SIM",
-    "UP012", "UP015", "UP017", "UP024", "UP028", "UP041",
+    "UP012", "UP015", "UP017", "UP024", "UP028", "UP031", "UP041",
 ]
 
 [tool.pytest.ini_options]

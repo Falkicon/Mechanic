@@ -36,7 +36,7 @@ ENTRY = """APIDefs["{key}"] = {{
 
 def _entry(key, returns=1, impact="NORMAL"):
     rets = ", ".join(
-        '{ name = "r%d", type = "number", canBeSecret = false }' % i
+        f'{{ name = "r{i:d}", type = "number", canBeSecret = false }}'
         for i in range(returns)
     )
     return ENTRY.format(
