@@ -29,14 +29,14 @@ from ._common import addon_not_found, is_under_libs
 
 class AddonInput(BaseModel):
     addon: str = Field(..., description="Name of the addon to operate on")
-    path: Optional[str] = Field(None, description="Override path to addon folder")
+    path: str | None = Field(None, description="Override path to addon folder")
 
 
 class ValidationResult(BaseModel):
     addon: str
     valid: bool
-    interface_version: Optional[str] = None
-    version: Optional[str] = None
+    interface_version: str | None = None
+    version: str | None = None
     file_count: int = 0
     errors: List[str] = []
     warnings: List[str] = []
@@ -336,7 +336,7 @@ def _stylua_errors(output: str) -> List[str]:
     return [line for line in output.splitlines() if line.startswith("error")]
 
 
-def parse_busted_json(stdout: str) -> Optional[dict]:
+def parse_busted_json(stdout: str) -> dict | None:
     """Decode busted's JSON report even when other text precedes it."""
     start = stdout.find("{")
     if start < 0:
@@ -364,7 +364,7 @@ DEPRECATED_DB_NAME = "deprecated_apis.json"
 _SEVERITY_LEVELS = {"info": 0, "warning": 1, "error": 2}
 
 
-def load_deprecated_apis() -> Tuple[Dict[str, Dict[str, str]], str, Optional[str]]:
+def load_deprecated_apis() -> Tuple[Dict[str, Dict[str, str]], str, str | None]:
     """Load the bundled deprecation database.
 
     Returns ``(apis, version, note)``. ``version`` is ``"fallback"`` and ``note``
@@ -471,7 +471,7 @@ def scan_lua_text(text: str, pattern: "re.Pattern[str]") -> List[Tuple[int, str]
 def scan_addon_deprecations(
     addon_path: Path,
     apis: Dict[str, Dict[str, str]],
-    category: Optional[str],
+    category: str | None,
     min_severity: str,
 ) -> Tuple[List[dict], int]:
     """Scan non-library Lua files (blocking). Returns ``(issues, files_scanned)``."""
@@ -584,7 +584,7 @@ def register_commands(server):
 
     class LintInput(BaseModel):
         addon: str = Field(..., description="Name of the addon to lint")
-        path: Optional[str] = Field(None, description="Override path to addon folder")
+        path: str | None = Field(None, description="Override path to addon folder")
 
     class LintIssue(BaseModel):
         file: str
@@ -696,7 +696,7 @@ def register_commands(server):
 
     class FormatInput(BaseModel):
         addon: str = Field(..., description="Name of the addon to format")
-        path: Optional[str] = Field(None, description="Override path to addon folder")
+        path: str | None = Field(None, description="Override path to addon folder")
         check: bool = Field(
             False, description="Only check formatting, don't modify files"
         )
@@ -803,14 +803,14 @@ def register_commands(server):
 
     class TestInput(BaseModel):
         addon: str = Field(..., description="Name of the addon to test")
-        path: Optional[str] = Field(None, description="Override path to addon folder")
+        path: str | None = Field(None, description="Override path to addon folder")
         coverage: bool = Field(False, description="Generate code coverage report")
 
     class TestCase(BaseModel):
         name: str
         passed: bool
         duration: float = 0.0
-        error: Optional[str] = None
+        error: str | None = None
 
     class TestResult(BaseModel):
         addon: str
@@ -819,7 +819,7 @@ def register_commands(server):
         passed_count: int = 0
         failed_count: int = 0
         tests: List[TestCase] = []
-        error: Optional[str] = Field(
+        error: str | None = Field(
             None, description="Runner output when busted failed without a usable report"
         )
 
@@ -902,7 +902,7 @@ def register_commands(server):
         report = parse_busted_json(result.stdout)
         tests: List[TestCase] = []
         passed_count = failed_count = 0
-        runner_error: Optional[str] = None
+        runner_error: str | None = None
 
         if report is None:
             if result.returncode != 0:
@@ -975,8 +975,8 @@ def register_commands(server):
 
     class DeprecationInput(BaseModel):
         addon: str = Field(..., description="Name of the addon to scan")
-        path: Optional[str] = Field(None, description="Override path to addon folder")
-        category: Optional[str] = Field(
+        path: str | None = Field(None, description="Override path to addon folder")
+        category: str | None = Field(
             None, description="Filter by category (e.g., spells, items, containers)"
         )
         min_severity: str = Field(
