@@ -2,23 +2,23 @@
 
 import os
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from afd import error
 from pydantic import BaseModel, Field
 
 
 class DiagnosticTarget(BaseModel):
-    client: Optional[str] = Field(
+    client: str | None = Field(
         None, description="Absolute WoW client directory, such as /Games/WoW/_retail_"
     )
-    account: Optional[str] = Field(
+    account: str | None = Field(
         None, description="Account directory name under WTF/Account"
     )
-    character: Optional[str] = Field(
+    character: str | None = Field(
         None, description="Exact AceDB character key: Name - Realm"
     )
-    profile: Optional[str] = Field(None, description="Exact AceDB profile name")
+    profile: str | None = Field(None, description="Exact AceDB profile name")
 
 
 class SelectedTarget(DiagnosticTarget):
@@ -85,7 +85,7 @@ def read_db(path: Path) -> dict:
         ) from exc
 
 
-def profile_candidates(db: dict) -> list[tuple[Optional[str], Optional[str]]]:
+def profile_candidates(db: dict) -> list[tuple[str | None, str | None]]:
     profiles = db.get("profiles", {})
     if not profiles:
         return [(None, None)]
@@ -98,7 +98,7 @@ def profile_candidates(db: dict) -> list[tuple[Optional[str], Optional[str]]]:
     return sorted(pairs, key=lambda item: (item[1] or "", item[0] or ""))
 
 
-def targets_for_file(path: Path, db: Optional[dict] = None) -> list[SelectedTarget]:
+def targets_for_file(path: Path, db: dict | None = None) -> list[SelectedTarget]:
     path = Path(path).absolute()
     db = read_db(path) if db is None else validate_db(db)
     sv = path.parent
@@ -146,7 +146,7 @@ def matches_target(candidate: SelectedTarget, selector: DiagnosticTarget) -> boo
 
 
 def select_target(
-    target: Optional[DiagnosticTarget] = None, candidates=None
+    target: DiagnosticTarget | None = None, candidates=None
 ) -> SelectedTarget:
     candidates = discover_targets() if candidates is None else candidates
     selector = target or DiagnosticTarget()

@@ -8,7 +8,7 @@ so paths must never be built as ``dev_path / "Mechanic" / "UI"``.
 
 import os
 from pathlib import Path
-from typing import Iterable, Optional
+from typing import Iterable
 
 from .config import get_config
 
@@ -29,7 +29,7 @@ def _candidate_roots() -> Iterable[Path]:
     yield from Path(__file__).resolve().parents
 
 
-def find_repo_root() -> Optional[Path]:
+def find_repo_root() -> Path | None:
     """Return the Mechanic repository root, or None when it cannot be located."""
     for candidate in _candidate_roots():
         try:
@@ -40,13 +40,13 @@ def find_repo_root() -> Optional[Path]:
     return None
 
 
-def get_apidefs_dir() -> Optional[Path]:
+def get_apidefs_dir() -> Path | None:
     """Return the canonical ``Mechanic/UI/APIDefs`` folder (it may not exist yet)."""
     root = find_repo_root()
     return root / APIDEFS_RELATIVE if root else None
 
 
-def find_lua_exe() -> Optional[Path]:
+def find_lua_exe() -> Path | None:
     """Find a Lua 5.1 executable: ``MECHANIC_LUA``, bundled ``bin/``, then PATH."""
     from .setup import find_tool
 
