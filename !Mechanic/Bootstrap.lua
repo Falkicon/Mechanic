@@ -63,6 +63,37 @@ local defaults = {
 }
 
 local MAX_PROCESSED_QUEUE_IDS = 50
+local MAX_SERIALIZED_TABLE_ENTRIES = 10
+
+--- tostring() that never throws on secret values or hostile __tostring metamethods.
+local function describeValue(value)
+    if issecretvalue and issecretvalue(value) then
+        return "[secret]"
+    end
+    local ok, text = pcall(tostring, value)
+    return ok and text or "[unprintable]"
+end
+
+--- Bounded SavedVariables-safe serialization for Lua eval return values.
+--- Handles secret values, hostile __tostring, cyclic tables, and large tables in O(1).
+local function serializeQueueValue(value)
+    if issecretvalue and issecretvalue(value) then
+        return "[secret]"
+    end
+    if type(value) ~= "table" then
+        return describeValue(value)
+    end
+    local parts, count = {}, 0
+    for key, entry in pairs(value) do
+        count = count + 1
+        if count > MAX_SERIALIZED_TABLE_ENTRIES then
+            table.insert(parts, "...")
+            break
+        end
+        table.insert(parts, describeValue(key) .. "=" .. describeValue(entry))
+    end
+    return "{" .. table.concat(parts, ", ") .. "}"
+end
 
 local function resolveIdentity()
     local name = UnitName and UnitName("player")
@@ -73,7 +104,7 @@ end
 local function targetMatches(target, character, profile)
     -- Queue files are shared by every account on this client. Never execute
     -- a character-bound request on another character or unknown identity.
-    -- A malformed (non-table) target fails closed, matching Core.
+    -- A malformed (non-table) target fails closed, matching the main addon.
     if target == nil then
         return true
     end
@@ -87,6 +118,26 @@ local function targetMatches(target, character, profile)
         return false
     end
     return true
+end
+
+local function consumeGlobalQueue(kind)
+    local queueKey = "MECHANIC_" .. kind .. "_QUEUE"
+    local idKey = "MECHANIC_" .. kind .. "_QUEUE_ID"
+    local targetKey = "MECHANIC_" .. kind .. "_TARGET"
+
+    local queue = _G[queueKey]
+    local queueId = _G[idKey]
+    local target = _G[targetKey]
+    if target == nil then
+        target = _G.MECHANIC_DIAGNOSTIC_TARGET
+    end
+
+    -- Clear globals immediately so stale values are not re-read.
+    _G[queueKey] = nil
+    _G[idKey] = nil
+    _G[targetKey] = nil
+
+    return queue, queueId, target
 end
 
 local function isQueueProcessed(db, queueId)
@@ -127,8 +178,96 @@ local function markQueueProcessed(db, queueId, timestamp)
     end
 end
 
+--------------------------------------------------------------------------------
+-- Shared Lua Eval Queue Executor
+--------------------------------------------------------------------------------
+--
+-- SECURITY NOTE: This feature uses loadstring() to execute arbitrary Lua code.
+-- This is an INTENTIONAL DEVELOPMENT TOOL for addon developers to:
+--   - Test API calls in-game via the Mechanic CLI (lua.queue command)
+--   - Inspect runtime values during development
+--   - Debug addon behavior without modifying source files
+--
+-- The code queue is populated ONLY by the local Mechanic desktop tool via
+-- MechanicQueue.lua, not by any network or external source. The feature is
+-- sandboxed within WoW's addon environment which already restricts dangerous
+-- operations (file I/O, network access, etc.).
+--
+-- If distributing Mechanic to end users, consider disabling this feature
+-- by removing or commenting out this function.
+--------------------------------------------------------------------------------
+
+local function evaluateLuaQueue(queue, queueId, lastRun, onItem)
+    local runTime = lastRun or date("%Y-%m-%d %H:%M:%S")
+    local results = {}
+    local succeeded, failed = 0, 0
+
+    for i, item in ipairs(queue) do
+        local isTable = type(item) == "table"
+        local code = isTable and item.code or nil
+        local label = (isTable and item.label) or ("snippet_" .. i)
+        local entry = { label = label, code = code, executedAt = runTime }
+        local status, detail
+
+        if type(code) ~= "string" or code == "" then
+            failed = failed + 1
+            entry.success = false
+            entry.error = "Empty or invalid code snippet"
+            status = "empty"
+            detail = entry.error
+        else
+            -- Try expression form first; fall back to statement chunk (e.g., x = 1)
+            local fn, compileErr = loadstring("return " .. code, label)
+            if not fn then
+                fn, compileErr = loadstring(code, label)
+            end
+
+            if not fn then
+                failed = failed + 1
+                detail = describeValue(compileErr)
+                entry.success = false
+                entry.error = "Compile error: " .. detail
+                status = "compile"
+            else
+                local ok, result = pcall(fn)
+                if ok then
+                    succeeded = succeeded + 1
+                    entry.success = true
+                    entry.result = serializeQueueValue(result)
+                    entry.resultType = type(result)
+                    status = "ok"
+                    detail = entry.result
+                else
+                    failed = failed + 1
+                    detail = describeValue(result)
+                    entry.success = false
+                    entry.error = "Runtime error: " .. detail
+                    status = "runtime"
+                end
+            end
+        end
+
+        table.insert(results, entry)
+        if onItem then
+            onItem(entry, status, detail)
+        end
+    end
+
+    return {
+        results = results,
+        lastRun = runTime,
+        queueId = queueId,
+    }, succeeded, failed
+end
+
+ns.DescribeValue = describeValue
+ns.SerializeQueueValue = serializeQueueValue
+ns.ResolveIdentity = resolveIdentity
+ns.TargetMatches = targetMatches
+ns.ConsumeGlobalQueue = consumeGlobalQueue
 ns.IsQueueProcessed = isQueueProcessed
 ns.MarkQueueProcessed = markQueueProcessed
+ns.EvaluateLuaQueue = evaluateLuaQueue
 
 local function getActiveProfileDB()
     local main = _G.Mechanic
@@ -179,15 +318,7 @@ frame:SetScript("OnEvent", function(self, event, arg1)
         end
 
         -- Stash Lua queue for PLAYER_LOGIN so user addons have loaded before snippets run.
-        local luaQueue = _G.MECHANIC_LUA_QUEUE
-        local luaQueueId = _G.MECHANIC_LUA_QUEUE_ID
-        local luaTarget = _G.MECHANIC_LUA_TARGET
-        if luaTarget == nil then
-            luaTarget = _G.MECHANIC_DIAGNOSTIC_TARGET
-        end
-        _G.MECHANIC_LUA_QUEUE = nil
-        _G.MECHANIC_LUA_QUEUE_ID = nil
-        _G.MECHANIC_LUA_TARGET = nil
+        local luaQueue, luaQueueId, luaTarget = consumeGlobalQueue("LUA")
         if luaQueue and #luaQueue > 0 then
             if targetMatches(luaTarget, character, profile) and not isQueueProcessed(ns.rawDB, luaQueueId) then
                 ns.pendingLuaQueue = luaQueue
@@ -210,21 +341,6 @@ end)
 --------------------------------------------------------------------------------
 -- Lua Eval Queue Processing
 --------------------------------------------------------------------------------
---
--- SECURITY NOTE: This feature uses loadstring() to execute arbitrary Lua code.
--- This is an INTENTIONAL DEVELOPMENT TOOL for addon developers to:
---   - Test API calls in-game via the Mechanic CLI (lua.queue command)
---   - Inspect runtime values during development
---   - Debug addon behavior without modifying source files
---
--- The code queue is populated ONLY by the local Mechanic desktop tool via
--- SavedVariables, not by any network or external source. The feature is
--- sandboxed within WoW's addon environment which already restricts dangerous
--- operations (file I/O, network access, etc.).
---
--- If distributing Mechanic to end users, consider disabling this feature
--- by removing or commenting out this function.
---------------------------------------------------------------------------------
 
 function Mechanic:ProcessLuaEvalQueue()
     local queue, queueId, target
@@ -236,15 +352,7 @@ function Mechanic:ProcessLuaEvalQueue()
         ns.pendingLuaQueueId = nil
         ns.pendingLuaTarget = nil
     else
-        queue = _G.MECHANIC_LUA_QUEUE
-        queueId = _G.MECHANIC_LUA_QUEUE_ID
-        target = _G.MECHANIC_LUA_TARGET
-        if target == nil then
-            target = _G.MECHANIC_DIAGNOSTIC_TARGET
-        end
-        _G.MECHANIC_LUA_QUEUE = nil
-        _G.MECHANIC_LUA_QUEUE_ID = nil
-        _G.MECHANIC_LUA_TARGET = nil
+        queue, queueId, target = consumeGlobalQueue("LUA")
     end
 
     if not queue or #queue == 0 then
@@ -260,84 +368,15 @@ function Mechanic:ProcessLuaEvalQueue()
         return
     end
 
-    local results = {}
-    local lastRun = date("%Y-%m-%d %H:%M:%S")
-
-    -- SavedVariables cannot safely store arbitrary return values (functions,
-    -- frames, or cyclic tables). Keep the same textual result contract as Core.
-    local function describe(value)
-        if issecretvalue and issecretvalue(value) then
-            return "[secret]"
-        end
-        local ok, text = pcall(tostring, value)
-        return ok and text or "[unprintable]"
-    end
-
-    local function serialize(value)
-        if issecretvalue and issecretvalue(value) then
-            return "[secret]"
-        end
-        if type(value) ~= "table" then
-            return describe(value)
-        end
-        local parts, count = {}, 0
-        for key, entry in pairs(value) do
-            count = count + 1
-            if count > 10 then
-                table.insert(parts, "...")
-                break
-            end
-            table.insert(parts, describe(key) .. "=" .. describe(entry))
-        end
-        return "{" .. table.concat(parts, ", ") .. "}"
-    end
-
-    for i, item in ipairs(queue) do
-        local code = item.code
-        local label = item.label or ("snippet_" .. i)
-
-        -- Execute the code
-        local fn, loadErr
-        if type(code) ~= "string" or code == "" then
-            loadErr = "Empty or invalid code snippet"
-        else
-            fn, loadErr = loadstring("return " .. code, label)
-        end
-        if not fn and type(code) == "string" and code ~= "" then
-            -- Try without return wrapper
-            fn, loadErr = loadstring(code, label)
-        end
-
-        local entry = { label = label, code = code, executedAt = lastRun }
-
-        if fn then
-            local success, result = pcall(fn)
-            if success then
-                entry.success = true
-                entry.result = serialize(result)
-                entry.resultType = type(result)
-            else
-                entry.success = false
-                entry.error = describe(result)
-            end
-        else
-            entry.success = false
-            entry.error = "Load error: " .. describe(loadErr)
-        end
-        table.insert(results, entry)
-    end
+    local evaluation, passed, failed = evaluateLuaQueue(queue, queueId)
 
     -- Store results in SavedVariables for desktop to read
     if activeDB then
-        activeDB.luaEvalResults = { results = results, lastRun = lastRun, queueId = queueId }
-        markQueueProcessed(activeDB, queueId, lastRun)
+        activeDB.luaEvalResults = evaluation
+        markQueueProcessed(activeDB, queueId, evaluation.lastRun)
     end
 
     -- Print summary
-    local passed, failed = 0, 0
-    for _, r in pairs(results) do
-        if r.success then passed = passed + 1 else failed = failed + 1 end
-    end
     print(string.format("|cFF00FFFF[!Mechanic] Lua Eval: %d passed, %d failed|r", passed, failed))
 end
 
@@ -346,17 +385,7 @@ end
 --------------------------------------------------------------------------------
 
 function Mechanic:ProcessAPITestQueue()
-    local queue = _G.MECHANIC_API_QUEUE
-    local queueId = _G.MECHANIC_API_QUEUE_ID
-    local target = _G.MECHANIC_API_TARGET
-    if target == nil then
-        target = _G.MECHANIC_DIAGNOSTIC_TARGET
-    end
-
-    -- Clear globals immediately
-    _G.MECHANIC_API_QUEUE = nil
-    _G.MECHANIC_API_QUEUE_ID = nil
-    _G.MECHANIC_API_TARGET = nil
+    local queue, queueId, target = consumeGlobalQueue("API")
 
     if not queue or #queue == 0 then
         return
