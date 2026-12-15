@@ -24,7 +24,7 @@ import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -94,7 +94,7 @@ GLOBAL_SECTION = "_GLOBAL"
 
 
 class GenerateInput(BaseModel):
-    namespace: Optional[str] = Field(
+    namespace: str | None = Field(
         None,
         description=(
             "Specific namespace to regenerate in place (e.g., 'C_Spell'); the "
@@ -122,16 +122,16 @@ class StatusInput(BaseModel):
 
 class StatusResult(BaseModel):
     stubs_exist: bool
-    stubs_path: Optional[str] = None
+    stubs_path: str | None = None
     stubs_generated: int = 0
     protected_count: int = 0
     normal_count: int = 0
-    last_modified: Optional[str] = None
+    last_modified: str | None = None
 
 
 class ExecInput(BaseModel):
     code: str = Field(..., description="Lua code to execute")
-    addon: Optional[str] = Field(
+    addon: str | None = Field(
         None,
         description="Name of addon to load before execution (looks in _dev_ folder)",
     )
@@ -139,15 +139,15 @@ class ExecInput(BaseModel):
 
 
 class ExecResult(BaseModel):
-    result: Optional[str] = None
+    result: str | None = None
     output: str = ""
-    error: Optional[str] = None
+    error: str | None = None
     exit_code: int = 0
 
 
 class TestInput(BaseModel):
     addon: str = Field(..., description="Name of addon to test (looks in _dev_ folder)")
-    filter: Optional[str] = Field(
+    filter: str | None = Field(
         None,
         description="Only run tests whose full name contains this text (case-insensitive)",
     )
@@ -157,7 +157,7 @@ class TestCase(BaseModel):
     name: str
     passed: bool
     duration: float = 0.0
-    error: Optional[str] = None
+    error: str | None = None
 
 
 class TestResult(BaseModel):
@@ -178,12 +178,12 @@ class TestResult(BaseModel):
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def find_mechanic_addon_path() -> Optional[Path]:
+def find_mechanic_addon_path() -> Path | None:
     """Find the Mechanic repository root (the folder holding Mechanic/Mechanic.toc)."""
     return find_repo_root()
 
 
-def find_dev_addon_path(addon_name: str) -> Optional[Path]:
+def find_dev_addon_path(addon_name: str) -> Path | None:
     """Find an addon in the _dev_ folder."""
     # Use centralized addon discovery from config
     return find_addon_path(addon_name)
@@ -332,7 +332,7 @@ def generate_stubs_file(
     return {"protected": protected, "normal": normal, "skipped": skipped}
 
 
-def _apidefs_files(apidefs_path: Path, namespace: Optional[str]) -> List[Path]:
+def _apidefs_files(apidefs_path: Path, namespace: str | None) -> List[Path]:
     if namespace:
         candidate = apidefs_path / f"{namespace}.lua"
         return [candidate] if candidate.is_file() else []
@@ -340,7 +340,7 @@ def _apidefs_files(apidefs_path: Path, namespace: Optional[str]) -> List[Path]:
 
 
 def _generate_sync(
-    apidefs_path: Path, namespace: Optional[str], force: bool
+    apidefs_path: Path, namespace: str | None, force: bool
 ) -> Tuple[str, Dict[str, Any]]:
     """Returns ("error", {code,message,suggestion}) or ("ok", result fields)."""
     lua_files = _apidefs_files(apidefs_path, namespace)
@@ -435,9 +435,9 @@ def _truncate(text: str, limit: int = MAX_CAPTURED_BYTES) -> str:
 def _run_runner(
     lua_path: Path,
     config: Dict[str, Any],
-    user_code: Optional[str],
+    user_code: str | None,
     timeout: int,
-    cwd: Optional[Path] = None,
+    cwd: Path | None = None,
 ) -> "subprocess.CompletedProcess[str]":
     """Run sandbox_runner.lua with a config written to a temp dir.
 
@@ -478,7 +478,7 @@ def _lua_missing() -> CommandResult[Any]:
 
 
 def _generate_with_discovery(
-    namespace: Optional[str], force: bool
+    namespace: str | None, force: bool
 ) -> Tuple[str, Dict[str, Any]]:
     """Resolve APIDefs directory and run stub generation off the event loop."""
     apidefs_path = get_apidefs_dir()
@@ -519,7 +519,7 @@ def _read_stubs_status() -> StatusResult:
     )
 
 
-def _prepare_exec(addon: Optional[str], load_stubs: bool) -> Tuple[str, Any]:
+def _prepare_exec(addon: str | None, load_stubs: bool) -> Tuple[str, Any]:
     """Resolve Lua executable, stubs, and optional addon sources off the event loop."""
     lua_path = find_lua_exe()
     if not lua_path:
@@ -545,7 +545,7 @@ def _prepare_exec(addon: Optional[str], load_stubs: bool) -> Tuple[str, Any]:
     return "ok", (lua_path, config)
 
 
-def _prepare_test(addon: str, test_filter: Optional[str]) -> Tuple[str, Any]:
+def _prepare_test(addon: str, test_filter: str | None) -> Tuple[str, Any]:
     """Discover addon test/source files and runner inputs off the event loop."""
     addon_path = find_dev_addon_path(addon)
     if not addon_path:
