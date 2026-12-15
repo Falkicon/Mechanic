@@ -17,27 +17,26 @@ import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from afd import CommandResult, success, error
+from afd import CommandResult, error, success
 from afd.core.metadata import create_source
 from pydantic import BaseModel, Field
 
+from ..lua_strings import encode_lua_value
+from ..lua_strings import quote_lua_string as _lua_string
+from ..parsers import LuaParseError, parse_lua_table_literal, parse_lua_value
+from ..pipeline_paths import get_apidefs_dir
+from ..queue import find_addon_path as _shared_find_addon_path
+from ..queue import (
+    generate_queue_id,
+    queue_write_error,
+    write_queue_section,
+)
 from ..targets import (
     DiagnosticTarget,
     SelectedTarget,
     TargetError,
     select_target,
 )
-
-from ..lua_strings import encode_lua_value, quote_lua_string as _lua_string
-from ..pipeline_paths import get_apidefs_dir
-from ..queue import (
-    find_addon_path as _shared_find_addon_path,
-    generate_queue_id,
-    queue_write_error,
-    write_queue_section,
-)
-from ..parsers import LuaParseError, parse_lua_table_literal, parse_lua_value
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SCHEMAS

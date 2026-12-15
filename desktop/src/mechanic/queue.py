@@ -11,11 +11,11 @@ subsequent ``/reload`` cycles skip already-completed queues even though WoW
 addons cannot delete ``MechanicQueue.lua`` from disk.
 """
 
-from pathlib import Path
 import re
+import uuid
+from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Optional
-import uuid
 
 from afd import error
 from filelock import FileLock

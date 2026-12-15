@@ -4,8 +4,9 @@ AFD commands for tool management.
 
 import asyncio
 from typing import List, Optional
+
+from afd.core import CommandContext, CommandResult, success
 from pydantic import BaseModel, Field
-from afd.core import CommandResult, CommandContext, success
 
 
 class ToolInfo(BaseModel):
@@ -47,7 +48,7 @@ def register_tools_commands(server):
         input: ToolsStatusInput, context: CommandContext
     ) -> CommandResult:
         """Check installation status of all development tools."""
-        from ..setup import setup_tools, get_setup_summary
+        from ..setup import get_setup_summary, setup_tools
 
         results = await asyncio.to_thread(setup_tools, verify_only=True)
         summary = get_setup_summary(results)

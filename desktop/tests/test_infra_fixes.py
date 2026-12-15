@@ -17,7 +17,9 @@ import pytest
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
-from mechanic import cli, setup as tool_setup, storage as storage_module, utils
+from mechanic import cli, utils
+from mechanic import setup as tool_setup
+from mechanic import storage as storage_module
 from mechanic.commands.core import get_server
 from mechanic.storage import Storage
 
@@ -391,6 +393,7 @@ def _ok(data=None):
 
 def test_agent_flag_reaches_addon_output_and_failure_exits_nonzero(monkeypatch):
     from afd import error
+
     from mechanic.commands import core
 
     fake = FakeServer(_ok())
@@ -413,6 +416,7 @@ def test_docs_json_is_real_json_and_failure_exits_nonzero(monkeypatch, tmp_path)
     assert payload["success"] is True
 
     from afd import error
+
     from mechanic.commands import core
 
     monkeypatch.setattr(core, "get_server", lambda: FakeServer(error("X", "bad")))
@@ -607,6 +611,7 @@ def test_setup_summary_says_where_tools_go():
 
 def test_mcp_tables_match_the_command_registry():
     from afd.server.decorators import get_command_metadata
+
     from mechanic import mcp_server
 
     server = get_server()

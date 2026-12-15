@@ -1,10 +1,9 @@
+import json
 import sqlite3
 from contextlib import closing
-import json
-from pathlib import Path
 from datetime import datetime
-from typing import Optional, List, Dict, Any
-
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 # Retention caps keep the history database bounded for long-running dashboards.
 MAX_COMMAND_ROWS = 1000

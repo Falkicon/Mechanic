@@ -3,7 +3,7 @@ Tests for the Lua tokenizer and the structure walker the analyzers are built on.
 """
 
 from mechanic.lua_structure import parse_lua
-from mechanic.lua_tokenizer import STRING, tokenize, strip_comments
+from mechanic.lua_tokenizer import STRING, strip_comments, tokenize
 
 
 def kinds_values(source):

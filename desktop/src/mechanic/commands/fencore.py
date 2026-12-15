@@ -15,7 +15,7 @@ import asyncio
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from afd import CommandResult, success, error
+from afd import CommandResult, error, success
 from afd.core.metadata import create_source
 from pydantic import BaseModel, Field
 
@@ -27,7 +27,6 @@ from ..targets import (
     select_target,
     validate_db,
 )
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SCHEMAS

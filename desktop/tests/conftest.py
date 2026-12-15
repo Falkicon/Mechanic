@@ -17,7 +17,6 @@ from pathlib import Path
 
 import pytest
 
-
 # This is deliberately created while conftest.py is imported.  pytest imports
 # conftest files before collecting test modules, so Mechanic's module-level
 # config/storage initialization sees the isolated environment too.

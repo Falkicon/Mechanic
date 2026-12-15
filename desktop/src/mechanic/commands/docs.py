@@ -4,17 +4,17 @@ Documentation generation commands.
 Generates CLI reference documentation from registered AFD commands.
 """
 
+import json
+import os
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, List, Optional
+
 from afd import CommandResult, success
 from afd.core.metadata import create_source
 from afd.server.decorators import get_command_metadata
 from pydantic import BaseModel, Field
-from typing import Any, List, Optional
-from pathlib import Path
-from datetime import datetime, timezone
-import json
-import os
-import re
-
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # SCHEMAS

@@ -2,17 +2,18 @@
 Unit tests for dead code detection.
 """
 
-import pytest
 from pathlib import Path
 
-from mechanic.lua_analyzer import TokenScanner, LuaAnalyzer, Confidence
+import pytest
+
 from mechanic.commands.deadcode import (
+    DeadCodeCategory,
+    find_commented_code_blocks,
     find_orphaned_files,
     find_unreachable_code,
-    find_commented_code_blocks,
     find_unused_locale_strings,
-    DeadCodeCategory,
 )
+from mechanic.lua_analyzer import Confidence, LuaAnalyzer, TokenScanner
 
 
 class TestTokenScanner:

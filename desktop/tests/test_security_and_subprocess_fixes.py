@@ -131,6 +131,7 @@ def test_windows_reload_and_tool_subprocesses_use_utf8(monkeypatch, tmp_path):
 def test_cli_stop_sends_session_token_header(monkeypatch, tmp_path):
     import json
     import urllib.request
+
     from mechanic import server as http_server
 
     monkeypatch.setenv("MECHANIC_DATA_DIR", str(tmp_path))

@@ -32,15 +32,15 @@ from ..analysis_common import (
     SourceCache,
     count_by,
     describe_findings,
-    find_main_toc,
     finalize_issues,
+    find_main_toc,
     iter_files,
     iter_lua_files,
     relative_display,
     unknown_categories,
 )
 from ..config import find_addon_path
-from ..lua_analyzer import Confidence, LuaAnalyzer, WOW_SAFE_PATTERNS
+from ..lua_analyzer import WOW_SAFE_PATTERNS, Confidence, LuaAnalyzer
 from .development import parse_toc_file
 
 # ═══════════════════════════════════════════════════════════════════════════════

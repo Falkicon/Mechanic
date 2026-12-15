@@ -2,18 +2,19 @@
 Unit tests for security pattern analysis.
 """
 
-import pytest
-from pathlib import Path
 import tempfile
+from pathlib import Path
+
+import pytest
 
 from mechanic.commands.security import (
+    PROTECTED_APIS,
+    SECRET_VALUE_APIS,
+    SecurityCategory,
     find_combat_violations,
     find_secret_leaks,
     find_taint_risks,
     find_unsafe_eval,
-    SecurityCategory,
-    PROTECTED_APIS,
-    SECRET_VALUE_APIS,
 )
 
 

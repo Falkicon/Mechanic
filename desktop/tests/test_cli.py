@@ -9,10 +9,11 @@ Tests verify all CLI commands and wrappers:
 """
 
 import json
-from click.testing import CliRunner
-from mechanic.cli import main
 from unittest.mock import patch
 
+from click.testing import CliRunner
+
+from mechanic.cli import main
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # Help & Basic CLI Tests

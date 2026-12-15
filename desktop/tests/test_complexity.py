@@ -2,18 +2,19 @@
 Unit tests for code complexity analysis.
 """
 
-import pytest
-from pathlib import Path
 import tempfile
+from pathlib import Path
+
+import pytest
 
 from mechanic.commands.complexity import (
-    find_deep_nesting,
-    find_long_functions,
-    find_long_files,
-    find_magic_numbers,
-    analyze_nesting_depth,
     ComplexityCategory,
     Thresholds,
+    analyze_nesting_depth,
+    find_deep_nesting,
+    find_long_files,
+    find_long_functions,
+    find_magic_numbers,
 )
 
 

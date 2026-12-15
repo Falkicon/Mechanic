@@ -316,7 +316,9 @@ async def test_sandbox_status_is_read_only_and_does_not_create_data_dir(
 async def test_api_download_propagates_refresh_failure(tmp_path, monkeypatch):
     import io
     import zipfile
+
     from afd import error as afd_error
+
     from mechanic.commands import apidefs
 
     zip_buf = io.BytesIO()

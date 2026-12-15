@@ -4,23 +4,23 @@ Unit tests for stale documentation detection.
 Tests the docs_analyzer module and staledocs command.
 """
 
-import pytest
+import tempfile
 from pathlib import Path
 from unittest.mock import Mock, patch
-import tempfile
 
-from mechanic.docs_analyzer import GitAnalyzer, MarkdownAnalyzer, CodeBlockAnalyzer
+import pytest
+
 from mechanic.commands.staledocs import (
-    StaleDocsInput,
     StaleDocIssue,
+    StaleDocsInput,
     StaleDocsResult,
+    analyze_docs,
     find_markdown_files,
     get_addon_version,
-    get_existing_functions,
     get_existing_files,
-    analyze_docs,
+    get_existing_functions,
 )
-
+from mechanic.docs_analyzer import CodeBlockAnalyzer, GitAnalyzer, MarkdownAnalyzer
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # FIXTURES

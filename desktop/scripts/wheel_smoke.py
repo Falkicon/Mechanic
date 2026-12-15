@@ -37,8 +37,9 @@ def main() -> int:
             }
         )
 
-        import mechanic
         from importlib.resources import files
+
+        import mechanic
 
         package_path = Path(mechanic.__file__).resolve()
         assert package_path.is_relative_to(Path(sys.prefix).resolve()), package_path
@@ -51,6 +52,7 @@ def main() -> int:
         assert "MechanicSchemaForm" in schema_form.read_text(encoding="utf-8")
 
         from fastapi.testclient import TestClient
+
         from mechanic.server import app
 
         # The application intentionally restricts Host to local browser

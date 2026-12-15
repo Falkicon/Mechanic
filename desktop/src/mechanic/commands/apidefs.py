@@ -21,8 +21,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
-
-from afd import CommandResult, success, error
+from afd import CommandResult, error, success
 from afd.core.metadata import create_source
 from pydantic import BaseModel, Field
 
@@ -31,7 +30,6 @@ from ..lua_strings import encode_lua_value, quote_lua_string
 from ..parsers import LuaParseError, parse_lua_table_literal
 from ..pipeline_paths import find_lua_exe, get_apidefs_dir
 from ..resources import resource_path
-
 
 # Townlong Yak constants
 TOWNLONG_YAK_BASE = "https://www.townlong-yak.com/framexml"
