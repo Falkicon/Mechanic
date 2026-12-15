@@ -245,7 +245,7 @@ async def test_bootstrap_skips_already_processed_queue_id_on_reload(
     if not runtime:
         pytest.skip("Lua runtime is required for Bootstrap reload deduplication test")
 
-    addon, sv_file = _install_client(tmp_path, monkeypatch)
+    _addon, sv_file = _install_client(tmp_path, monkeypatch)
     server = get_server()
     queued = await server.execute(
         "lua.queue",

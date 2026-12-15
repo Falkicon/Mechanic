@@ -39,7 +39,7 @@ class SVWatcher:
     def __init__(
         self,
         watch_paths: list[Path],
-        src_paths: list[Path] = None,
+        src_paths: list[Path] | None = None,
         auto_reload: bool = False,
         reload_key: str = "^+r",
         target: dict | None = None,
@@ -59,7 +59,7 @@ class SVWatcher:
         self.last_parsed = {}
         self._stop_event = None
 
-    async def start(self, stop_event: asyncio.Event = None):
+    async def start(self, stop_event: asyncio.Event | None = None):
         self.running = True
         self._stop_event = stop_event if stop_event is not None else asyncio.Event()
 

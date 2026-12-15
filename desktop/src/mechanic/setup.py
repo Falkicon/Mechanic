@@ -185,7 +185,7 @@ def get_tool_version(tool_path: Path, name: str) -> Optional[str]:
 
     try:
         result = subprocess.run(
-            [str(tool_path)] + flags,
+            [str(tool_path), *flags],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -274,7 +274,7 @@ def _install_downloaded_tool(
     except URLError as e:
         return False, f"Network error: {e.reason}"
     except Exception as e:
-        return False, f"Error: {str(e)}"
+        return False, f"Error: {e!s}"
 
 
 def download_tool_windows(

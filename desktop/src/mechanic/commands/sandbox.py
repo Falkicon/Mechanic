@@ -299,7 +299,7 @@ def generate_stubs_file(
     sections, skipped = _group_sections(apis)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(_render_stubs_file(sections), encoding="utf-8", newline="\n")
-    total, protected, normal = _count_stubs(output_path.read_text(encoding="utf-8"))
+    _total, protected, normal = _count_stubs(output_path.read_text(encoding="utf-8"))
     return {"protected": protected, "normal": normal, "skipped": skipped}
 
 

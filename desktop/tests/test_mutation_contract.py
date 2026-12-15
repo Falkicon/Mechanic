@@ -177,7 +177,7 @@ def sync_fixture(tmp_path, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_sync_previews_never_write(sync_fixture, tmp_path):
-    addon, source, wow = sync_fixture
+    _addon, source, _wow = sync_fixture
     before = snapshot(tmp_path)
     dirs = {str(p) for p in tmp_path.rglob("*")}
     server = get_server()
@@ -196,7 +196,7 @@ async def test_sync_previews_never_write(sync_fixture, tmp_path):
 async def test_libs_preflight_blocks_all_writes_for_missing_source(
     sync_fixture, tmp_path
 ):
-    addon, source, wow = sync_fixture
+    _addon, source, _wow = sync_fixture
     (source / "Two" / "code.lua").unlink()
     (source / "Two").rmdir()
     before = snapshot(tmp_path)
@@ -212,7 +212,7 @@ async def test_libs_preflight_blocks_all_writes_for_missing_source(
 async def test_libs_partial_failure_retains_completed_actions(
     sync_fixture, monkeypatch
 ):
-    addon, source, wow = sync_fixture
+    addon, source, _wow = sync_fixture
     original = libraries.shutil.copytree
 
     def copy(src, dst, **kwargs):
@@ -293,7 +293,7 @@ async def test_release_success_tags_new_commit(repo):
 
 @pytest.mark.asyncio
 async def test_addon_sync_partial_failure(sync_fixture, monkeypatch):
-    addon, source, wow = sync_fixture
+    _addon, _source, _wow = sync_fixture
     calls = []
 
     def run(*args, **kwargs):

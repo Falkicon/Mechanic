@@ -180,7 +180,7 @@ def sync(tmp_path, monkeypatch):
 
 @pytest.mark.asyncio
 async def test_sync_skips_uninstalled_clients_and_creates_nothing_there(sync):
-    addon, wow = sync
+    _addon, wow = sync
 
     preview = await get_server().execute(
         "addon.sync", {"addon": "Demo", "dry_run": True}
@@ -237,7 +237,7 @@ async def test_sync_with_no_installed_client_is_an_error(sync):
 
 @pytest.mark.asyncio
 async def test_sync_conflicting_existing_folder_is_reported(sync):
-    addon, wow = sync
+    _addon, wow = sync
     target = wow / "_retail_" / "Interface" / "AddOns" / "Demo"
     target.mkdir(parents=True)
 

@@ -209,6 +209,102 @@ MECHANIC_LUA_QUEUE_ID = nil
 USER_ADDON_LOADED = nil
 TEST_SIDE_EFFECT = nil
 
+-- Shared offline queue round-trip contract through !Mechanic/Bootstrap.lua.
+do
+    local runRoundTrip = assert(loadfile("tests/fixtures/queue_roundtrip_contract.lua"))()
+    local savedDB, latestNS
+    runRoundTrip("Bootstrap.lua", {
+        run = function(opts)
+            local bootFrame = newFrame()
+            CreateFrame = function() return bootFrame end
+            if opts.resetDB or not savedDB then
+                savedDB = {
+                    profileKeys = { ["Player - Realm"] = opts.profile or "Default" },
+                    profiles = { [opts.profile or "Default"] = {} },
+                }
+            end
+            MechanicDB = savedDB
+            UnitName = function() return opts.character end
+            GetRealmName = function() return opts.character and (opts.realm or "Realm") or nil end
+            MECHANIC_LUA_QUEUE = opts.queue
+            MECHANIC_LUA_QUEUE_ID = opts.queueId
+            if opts.useDiagnosticTarget then
+                MECHANIC_LUA_TARGET = nil
+                MECHANIC_DIAGNOSTIC_TARGET = opts.target
+            else
+                MECHANIC_LUA_TARGET = opts.target
+                MECHANIC_DIAGNOSTIC_TARGET = nil
+            end
+            local ns = {}
+            assert(loadfile("!Mechanic/Bootstrap.lua"))("!Mechanic", ns)
+            bootFrame.scripts.OnEvent(bootFrame, "ADDON_LOADED", "!Mechanic")
+            bootFrame.scripts.OnEvent(bootFrame, "PLAYER_LOGIN")
+            latestNS = ns
+            return ns.rawDB
+        end,
+        markProcessed = function(db, queueId, timestamp)
+            latestNS.MarkQueueProcessed(db, queueId, timestamp)
+        end,
+    })
+    MECHANIC_DIAGNOSTIC_TARGET = nil
+    MECHANIC_LUA_TARGET = nil
+    MECHANIC_LUA_QUEUE = nil
+    MECHANIC_LUA_QUEUE_ID = nil
+    CreateFrame = newFrame
+end
+
+-- Bootstrap PLAYER_LOGIN recheck against active main-addon profile and API queue stashing.
+do
+    local bootFrame = newFrame()
+    CreateFrame = function() return bootFrame end
+    MechanicDB = {
+        profileKeys = { ["Player - Realm"] = "Default" },
+        profiles = { Default = {} },
+    }
+    UnitName = function() return "Player" end
+    GetRealmName = function() return "Realm" end
+    MECHANIC_LUA_QUEUE = { { label = "handoff", code = "9 + 1" } }
+    MECHANIC_LUA_QUEUE_ID = "boot-handoff-1"
+    MECHANIC_LUA_TARGET = { character = "Player - Realm", profile = "Default" }
+    MECHANIC_API_QUEUE = { { api = "C_Test.Ping" } }
+    MECHANIC_API_QUEUE_ID = "boot-api-1"
+    MECHANIC_API_TARGET = { character = "Player - Realm", profile = "Default" }
+    local ns = {}
+    assert(loadfile("!Mechanic/Bootstrap.lua"))("!Mechanic", ns)
+    bootFrame.scripts.OnEvent(bootFrame, "ADDON_LOADED", "!Mechanic")
+    assert(ns.pendingAPIQueue and #ns.pendingAPIQueue == 1 and ns.pendingAPIQueueId == "boot-api-1",
+        "bootstrap must stash matching API queue for main addon")
+    assert(MECHANIC_API_QUEUE == nil and MECHANIC_API_QUEUE_ID == nil and MECHANIC_API_TARGET == nil,
+        "bootstrap must consume API queue globals immediately")
+
+    -- Simulate main addon loading and switching active profile before PLAYER_LOGIN.
+    local mainProfile = {}
+    local activeProfile = "Raid"
+    _G.Mechanic = {
+        isBootstrap = false,
+        db = {
+            profile = mainProfile,
+            GetCurrentProfile = function() return activeProfile end,
+        },
+    }
+    bootFrame.scripts.OnEvent(bootFrame, "PLAYER_LOGIN")
+    assert(mainProfile.luaEvalResults == nil and ns.rawDB.luaEvalResults.results == nil,
+        "profile switch before PLAYER_LOGIN must block stashed Lua queue")
+
+    -- With matching active profile on main addon, results write into main.db.profile.
+    activeProfile = "Default"
+    MECHANIC_LUA_QUEUE = { { label = "handoff_ok", code = "9 + 1" } }
+    MECHANIC_LUA_QUEUE_ID = "boot-handoff-2"
+    MECHANIC_LUA_TARGET = { character = "Player - Realm", profile = "Default" }
+    bootFrame.scripts.OnEvent(bootFrame, "PLAYER_LOGIN")
+    assert(mainProfile.luaEvalResults and mainProfile.luaEvalResults.queueId == "boot-handoff-2"
+        and mainProfile.luaEvalResults.results[1].result == "10",
+        "bootstrap must write results to active main-addon profile when loaded")
+    MECHANIC_LUA_TARGET = nil
+    MECHANIC_API_TARGET = nil
+    CreateFrame = newFrame
+end
+
 -- Utils: error-source detection, library listing, and the single reusable help dialog.
 local libStubTable = setmetatable({ minors = {}, IterateLibraries = function() return next, {} end }, {
     __call = function(_, name)
