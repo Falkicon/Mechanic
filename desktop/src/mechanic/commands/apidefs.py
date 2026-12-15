@@ -711,7 +711,7 @@ def _generate_sync(
         }
 
     try:
-        with open(db_path, "r", encoding="utf-8") as f:
+        with open(db_path, encoding="utf-8") as f:
             db = json.load(f)
     except (OSError, ValueError) as exc:
         return "error", {

@@ -7,7 +7,7 @@ Generates CLI reference documentation from registered AFD commands.
 import json
 import os
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, List, Optional
 
@@ -166,7 +166,7 @@ def _generated_date() -> str:
     """Generation date; honours SOURCE_DATE_EPOCH for reproducible output."""
     epoch = os.environ.get("SOURCE_DATE_EPOCH", "")
     if epoch.isdigit():
-        return datetime.fromtimestamp(int(epoch), tz=timezone.utc).strftime("%Y-%m-%d")
+        return datetime.fromtimestamp(int(epoch), tz=UTC).strftime("%Y-%m-%d")
     return datetime.now().strftime("%Y-%m-%d")
 
 

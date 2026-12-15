@@ -159,7 +159,7 @@ class MechanicConfig:
                         continue
                     self._config = loaded
                     break
-                except (json.JSONDecodeError, IOError):
+                except (json.JSONDecodeError, OSError):
                     continue
 
         # Override with environment variables
