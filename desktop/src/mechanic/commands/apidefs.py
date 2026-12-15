@@ -18,7 +18,7 @@ import zipfile
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 import requests
 from afd import CommandResult, error, success
@@ -50,7 +50,7 @@ VERSION_RE = re.compile(r"^\d{1,3}(?:\.\d{1,6}){1,3}$")
 
 class APIPopulateInput(BaseModel):
     source_path: str = Field(..., description="Path to wow-ui-source repository root")
-    output_path: Optional[str] = Field(
+    output_path: str | None = Field(
         default=None,
         description="Output path for api_database.json (defaults to data_dir)",
     )
@@ -68,10 +68,10 @@ class APIPopulateOutput(BaseModel):
 
 
 class APIGenerateInput(BaseModel):
-    database_path: Optional[str] = Field(
+    database_path: str | None = Field(
         default=None, description="Path to api_database.json (defaults to data_dir)"
     )
-    output_path: Optional[str] = Field(
+    output_path: str | None = Field(
         default=None,
         description=(
             "Output folder for APIDefs (defaults to the repository's "
@@ -96,10 +96,10 @@ class APIRefreshInput(BaseModel):
     source_path: str = Field(
         ..., description="Path to wow-ui-source repository root or Townlong Yak extract"
     )
-    output_path: Optional[str] = Field(
+    output_path: str | None = Field(
         default=None, description="APIDefs output folder (see api.generate)"
     )
-    database_path: Optional[str] = Field(
+    database_path: str | None = Field(
         default=None, description="api_database.json location (defaults to data_dir)"
     )
     allow_any_output_dir: bool = Field(
@@ -116,11 +116,11 @@ class APIRefreshOutput(BaseModel):
 
 
 class APIDownloadInput(BaseModel):
-    build_id: Optional[str] = Field(
+    build_id: str | None = Field(
         default=None,
         description="Build ID to download (digits only, e.g., '64889'). Required.",
     )
-    output_path: Optional[str] = Field(
+    output_path: str | None = Field(
         default=None,
         description="Where to extract the download. Defaults to <data_dir>/framexml/{version}",
     )
@@ -132,7 +132,7 @@ class APIDownloadOutput(BaseModel):
     version: str = Field(..., description="WoW version (e.g., '12.0.1.64889')")
     output_path: str = Field(..., description="Path where files were extracted")
     file_count: int = Field(..., description="Number of files extracted")
-    api_count: Optional[int] = Field(
+    api_count: int | None = Field(
         default=None, description="Number of APIs if refresh was run"
     )
 
@@ -237,7 +237,7 @@ SECRET_ARGUMENTS_RESTRICTED = "NotAllowed"
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def _parse_lua_table_python(file_path: Path) -> Optional[Dict]:
+def _parse_lua_table_python(file_path: Path) -> Dict | None:
     """Parse a Blizzard documentation file without Lua; raises LuaParseError."""
     content = file_path.read_text(encoding="utf-8", errors="replace")
     data = parse_lua_table_literal(content)
@@ -249,7 +249,7 @@ def _parse_lua_table_python(file_path: Path) -> Optional[Dict]:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def _get_lua_exe() -> Optional[Path]:
+def _get_lua_exe() -> Path | None:
     """Find a Lua executable for parsing documentation files."""
     return find_lua_exe()
 
@@ -265,7 +265,7 @@ def _get_default_database_path() -> Path:
     return config.data_dir / "api_database.json"
 
 
-def _get_default_apidefs_path() -> Optional[Path]:
+def _get_default_apidefs_path() -> Path | None:
     """Default APIDefs output: the repository's Mechanic/UI/APIDefs."""
     return get_apidefs_dir()
 
@@ -322,8 +322,8 @@ def _detect_wow_version(source_path: Path, doc_dir: Path) -> str:
 
 
 def _parse_blizzard_file(
-    lua_exe: Optional[Path], dumper_script: Optional[Path], file_path: Path
-) -> Tuple[Optional[Dict], Optional[str]]:
+    lua_exe: Path | None, dumper_script: Path | None, file_path: Path
+) -> Tuple[Dict | None, str | None]:
     """
     Parse a single Blizzard documentation file.
 
@@ -425,9 +425,7 @@ def _lua_value(value: Any) -> str:
         return "nil"
 
 
-def _generate_lua_params(
-    params: List[Dict], examples: Optional[List[Dict]] = None
-) -> str:
+def _generate_lua_params(params: List[Dict], examples: List[Dict] | None = None) -> str:
     """Generate Lua table string for parameters."""
     lua_params = []
     for p in params:
@@ -515,7 +513,7 @@ def _render_manifest(filenames: List[str]) -> str:
     return "\n".join(lines)
 
 
-def _validate_output_dir(output_dir: Path, allow_any: bool) -> Optional[str]:
+def _validate_output_dir(output_dir: Path, allow_any: bool) -> str | None:
     """Return an error message when ``output_dir`` is not a safe APIDefs target."""
     resolved = output_dir.resolve()
     if resolved == Path(resolved.anchor) or resolved == Path.home().resolve():
@@ -561,7 +559,7 @@ def _write_generated_tree(
 
 
 def _populate_sync(
-    source_path_str: str, output_path_str: Optional[str]
+    source_path_str: str, output_path_str: str | None
 ) -> Tuple[str, Any]:
     """Parse Blizzard API docs and write api_database.json off the event loop."""
     lua_exe = _get_lua_exe()
@@ -677,8 +675,8 @@ def _populate_sync(
 
 
 def _generate_sync(
-    database_path_str: Optional[str],
-    output_path_str: Optional[str],
+    database_path_str: str | None,
+    output_path_str: str | None,
     allow_any_output_dir: bool,
 ) -> Tuple[str, Any]:
     """Read api_database.json and generate APIDefs files off the event loop."""
