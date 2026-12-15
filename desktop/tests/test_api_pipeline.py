@@ -38,8 +38,8 @@ def _doc(namespace, functions, doc_type="System"):
         for key, value in fn.items():
             if key in ("Arguments", "Returns"):
                 items = ", ".join(
-                    '{ Name = "%s", Type = "%s", Nilable = false }' % item
-                    for item in value
+                    f'{{ Name = "{name}", Type = "{item_type}", Nilable = false }}'
+                    for name, item_type in value
                 )
                 lines.append(f"            {key} = {{ {items} }},")
             elif isinstance(value, bool):
