@@ -205,14 +205,13 @@ class MechanicConfig:
 
         # Auto-discover
         for root in get_common_wow_roots():
-            if root.exists():
-                # Verify it's actually a WoW installation
-                if any(
-                    (root / flavor).exists()
-                    for flavor in ("_retail_", "_classic_", "_classic_beta_")
-                ):
-                    self._wow_root = root
-                    return self._wow_root
+            # Verify it's actually a WoW installation
+            if root.exists() and any(
+                (root / flavor).exists()
+                for flavor in ("_retail_", "_classic_", "_classic_beta_")
+            ):
+                self._wow_root = root
+                return self._wow_root
 
         return None
 
@@ -494,10 +493,9 @@ def discover_saved_variables() -> List[Path]:
                         continue
 
                     sv_path = account_dir / "SavedVariables"
-                    if sv_path.exists():
-                        # Check if !Mechanic is installed
-                        if (sv_path / "!Mechanic.lua").exists():
-                            found_paths.add(sv_path)
+                    # Check if !Mechanic is installed
+                    if sv_path.exists() and (sv_path / "!Mechanic.lua").exists():
+                        found_paths.add(sv_path)
             except (PermissionError, OSError):
                 continue
 

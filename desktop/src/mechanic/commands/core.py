@@ -128,18 +128,19 @@ async def parse_sv(
                 selected = resolved
 
         # Map key 'testResults' to 'tests' - preserve test ID as 'name'
-        if isinstance(addon_data, dict):
-            if "testResults" in addon_data and "tests" not in addon_data:
-                # Convert { "test_id": {passed, message, ...} } to [ {name, passed, ...} ]
-                tests = []
-                results = addon_data["testResults"]
-                for test_id, result in (
-                    results.items() if isinstance(results, dict) else ()
-                ):
-                    if isinstance(result, dict):
-                        test_entry = {"name": test_id, **result}
-                        tests.append(test_entry)
-                addon_data = {**addon_data, "tests": tests}
+        if (
+            isinstance(addon_data, dict)
+            and "testResults" in addon_data
+            and "tests" not in addon_data
+        ):
+            # Convert { "test_id": {passed, message, ...} } to [ {name, passed, ...} ]
+            tests = []
+            results = addon_data["testResults"]
+            for test_id, result in results.items() if isinstance(results, dict) else ():
+                if isinstance(result, dict):
+                    test_entry = {"name": test_id, **result}
+                    tests.append(test_entry)
+            addon_data = {**addon_data, "tests": tests}
 
         src = create_source(
             type="file",

@@ -45,12 +45,41 @@ MAX_LISTED_PASSES = 50
 
 # Names the runner's environment already provides; stubs must not replace them.
 RESERVED_GLOBALS = frozenset(
-    """
-assert error ipairs next pairs pcall rawequal rawget rawset select setmetatable
-tonumber tostring type unpack xpcall math string table coroutine print getmetatable
-collectgarbage loadstring require describe it before_each after_each before_all
-after_all setup teardown
-""".split()
+    [
+        "assert",
+        "error",
+        "ipairs",
+        "next",
+        "pairs",
+        "pcall",
+        "rawequal",
+        "rawget",
+        "rawset",
+        "select",
+        "setmetatable",
+        "tonumber",
+        "tostring",
+        "type",
+        "unpack",
+        "xpcall",
+        "math",
+        "string",
+        "table",
+        "coroutine",
+        "print",
+        "getmetatable",
+        "collectgarbage",
+        "loadstring",
+        "require",
+        "describe",
+        "it",
+        "before_each",
+        "after_each",
+        "before_all",
+        "after_all",
+        "setup",
+        "teardown",
+    ]
 )
 
 _NAMESPACE_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")

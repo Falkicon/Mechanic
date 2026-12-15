@@ -35,7 +35,8 @@ class FakeImage:
 
 def fake_pillow(monkeypatch):
     def open_image(path):
-        width, height = open(path, encoding="utf-8").read().split("x")
+        with open(path, encoding="utf-8") as handle:
+            width, height = handle.read().split("x")
         return FakeImage((int(width), int(height)))
 
     image = types.ModuleType("PIL.Image")

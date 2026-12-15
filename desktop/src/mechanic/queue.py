@@ -123,16 +123,17 @@ def write_queue_section(
         content = _merge_sections(existing, kind, section)
         # Keep the temporary file on the same volume and close it before renaming
         # on Windows. A failed write leaves the previous queue intact.
-        temp = NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=addon_path, suffix=".tmp", delete=False
-        )
-        pending = Path(temp.name)
+        pending: Optional[Path] = None
         try:
-            with temp:
+            with NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=addon_path, suffix=".tmp", delete=False
+            ) as temp:
+                pending = Path(temp.name)
                 temp.write(content)
             pending.replace(queue_file)
         finally:
-            pending.unlink(missing_ok=True)
+            if pending is not None:
+                pending.unlink(missing_ok=True)
     return queue_file
 
 

@@ -82,9 +82,9 @@ def _safe_int(value: Any, default: int = 1, minimum: int = 1) -> int:
         return default
     if isinstance(value, int):
         number = value
-    elif isinstance(value, float) and value == value and abs(value) != float("inf"):
-        number = int(value)
-    elif isinstance(value, str) and re.fullmatch(r"\s*-?\d{1,9}\s*", value):
+    elif (
+        isinstance(value, float) and value == value and abs(value) != float("inf")
+    ) or (isinstance(value, str) and re.fullmatch(r"\s*-?\d{1,9}\s*", value)):
         number = int(value)
     else:
         return default
@@ -499,12 +499,15 @@ def parse_lua_eval_from_mechanic_db(addon_data: dict) -> dict:
 def profile_timestamp(profile_data: dict) -> Optional[str]:
     """Freshness of the saved profile: hub ``lastSync`` else the last Lua eval run."""
     last_sync = profile_data.get("lastSync")
-    if not isinstance(last_sync, bool) and isinstance(last_sync, (int, float)):
-        if last_sync > 0:
-            try:
-                return datetime.fromtimestamp(last_sync).strftime("%Y-%m-%d %H:%M:%S")
-            except (OverflowError, OSError, ValueError):
-                pass
+    if (
+        not isinstance(last_sync, bool)
+        and isinstance(last_sync, (int, float))
+        and last_sync > 0
+    ):
+        try:
+            return datetime.fromtimestamp(last_sync).strftime("%Y-%m-%d %H:%M:%S")
+        except (OverflowError, OSError, ValueError):
+            pass
     lua_eval = profile_data.get("luaEvalResults", {})
     if isinstance(lua_eval, dict) and lua_eval.get("lastRun"):
         return str(lua_eval["lastRun"])
