@@ -14,7 +14,7 @@ import asyncio
 import time
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional, Set, Tuple
+from typing import Any, Dict, Iterator, List, Set, Tuple
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -186,8 +186,8 @@ class SecuritySummary(BaseModel):
 
 class SecurityInput(BaseModel):
     addon: str = Field(..., description="Name of the addon to analyze")
-    path: Optional[str] = Field(None, description="Override path to addon folder")
-    categories: Optional[List[str]] = Field(
+    path: str | None = Field(None, description="Override path to addon folder")
+    categories: List[str] | None = Field(
         None, description="Specific categories to check (default: all)"
     )
     include_suspicious: bool = Field(
@@ -217,11 +217,11 @@ class SecurityResult(BaseModel):
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def _is_op(tok: Optional[Token], value: str) -> bool:
+def _is_op(tok: Token | None, value: str) -> bool:
     return tok is not None and tok.kind == "op" and tok.value == value
 
 
-def _tok(parsed: LuaFile, idx: int) -> Optional[Token]:
+def _tok(parsed: LuaFile, idx: int) -> Token | None:
     return parsed.tokens[idx] if 0 <= idx < len(parsed.tokens) else None
 
 
@@ -284,7 +284,7 @@ def _has_name(parsed: LuaFile, names, lo: int, hi: int) -> bool:
 
 
 def find_combat_violations(
-    addon_path: Path, lua_files: List[Path], cache: Optional[SourceCache] = None
+    addon_path: Path, lua_files: List[Path], cache: SourceCache | None = None
 ) -> List[SecurityIssue]:
     """Find protected global function calls without InCombatLockdown() guards."""
     issues = []
@@ -374,7 +374,7 @@ def _assignment_targets(parsed: LuaFile, call_idx: int) -> List[str]:
 
 
 def find_secret_leaks(
-    addon_path: Path, lua_files: List[Path], cache: Optional[SourceCache] = None
+    addon_path: Path, lua_files: List[Path], cache: SourceCache | None = None
 ) -> List[SecurityIssue]:
     """Find secret API results that are logged or transmitted."""
     issues = []
@@ -472,7 +472,7 @@ def find_secret_leaks(
     return issues
 
 
-def _global_write_targets(parsed: LuaFile) -> Iterator[Tuple[int, Optional[str], int]]:
+def _global_write_targets(parsed: LuaFile) -> Iterator[Tuple[int, str | None, int]]:
     """``(token index, global name or None if dynamic, line)`` for ``_G`` assignments."""
     tokens = parsed.tokens
     for idx, tok in enumerate(tokens):
@@ -499,7 +499,7 @@ def find_taint_risks(
     addon_path: Path,
     lua_files: List[Path],
     addon_name: str,
-    cache: Optional[SourceCache] = None,
+    cache: SourceCache | None = None,
 ) -> List[SecurityIssue]:
     """Find unsafe global modifications that could cause taint."""
     issues = []
@@ -575,7 +575,7 @@ EVAL_FUNCTIONS = ("loadstring", "RunScript", "RunMacroText")
 
 
 def find_unsafe_eval(
-    addon_path: Path, lua_files: List[Path], cache: Optional[SourceCache] = None
+    addon_path: Path, lua_files: List[Path], cache: SourceCache | None = None
 ) -> List[SecurityIssue]:
     """Find unsafe loadstring/RunScript usage."""
     issues = []
@@ -672,7 +672,7 @@ def _comm_handler_names(parsed: LuaFile) -> Set[str]:
 
 
 def find_addon_comm_issues(
-    addon_path: Path, lua_files: List[Path], cache: Optional[SourceCache] = None
+    addon_path: Path, lua_files: List[Path], cache: SourceCache | None = None
 ) -> List[SecurityIssue]:
     """Find addon message handlers that execute or blindly deserialize messages."""
     issues = []

@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import ClassVar, Dict, Iterator, List, Optional, Set, Tuple
+from typing import ClassVar, Dict, Iterator, List, Set, Tuple
 from urllib.parse import unquote
 
 from .analysis_common import relative_display
@@ -41,17 +41,17 @@ class DocIssue:
     line: int = 0
     name: str = ""
     message: str = ""
-    suggestion: Optional[str] = None
+    suggestion: str | None = None
 
 
 @dataclass
 class GitInfo:
     """Git information for a file."""
 
-    last_modified: Optional[datetime] = None
+    last_modified: datetime | None = None
     commits_behind: int = 0  # Code commits (lua/xml/toc) since the file last changed
-    last_commit_hash: Optional[str] = None
-    last_commit_message: Optional[str] = None
+    last_commit_hash: str | None = None
+    last_commit_message: str | None = None
 
 
 @dataclass
@@ -59,7 +59,7 @@ class DocMetrics:
     """Metrics about a documentation file."""
 
     path: Path
-    git_info: Optional[GitInfo] = None
+    git_info: GitInfo | None = None
     word_count: int = 0
     link_count: int = 0
     code_block_count: int = 0
@@ -80,7 +80,7 @@ class GitAnalyzer:
 
     def __init__(self, repo_path: Path):
         self.repo_path = repo_path
-        self._info_cache: Dict[str, Optional[GitInfo]] = {}
+        self._info_cache: Dict[str, GitInfo | None] = {}
         self._is_git_repo = self._check_git_repo()
 
     @property
@@ -107,7 +107,7 @@ class GitAnalyzer:
         result = self._git(["rev-parse", "--git-dir"], 5)
         return result is not None and result.returncode == 0
 
-    def get_file_last_modified(self, file_path: Path) -> Optional[GitInfo]:
+    def get_file_last_modified(self, file_path: Path) -> GitInfo | None:
         """Get git info for a specific file (cached per analyzer)."""
         if not self._is_git_repo:
             return None
@@ -116,7 +116,7 @@ class GitAnalyzer:
             self._info_cache[key] = self._load_file_info(file_path)
         return self._info_cache[key]
 
-    def _load_file_info(self, file_path: Path) -> Optional[GitInfo]:
+    def _load_file_info(self, file_path: Path) -> GitInfo | None:
         result = self._git(
             ["log", "-1", "--format=%H|%ci|%s", "--", str(file_path)], 10
         )
@@ -210,7 +210,7 @@ def classify_lines(lines: List[str]) -> Iterator[Tuple[int, str, str, str]]:
     Fences close only on a matching marker of at least the opening length, so the
     closing fence is never mistaken for a new block.
     """
-    marker: Optional[str] = None
+    marker: str | None = None
     for line_no, line in enumerate(lines, 1):
         if marker is None:
             match = _FENCE_OPEN.match(line)
@@ -397,7 +397,7 @@ class MarkdownAnalyzer:
         return [int(x) for x in match.group(0).split(".")] if match else []
 
     def find_version_drift(
-        self, metrics: DocMetrics, current_version: Optional[str]
+        self, metrics: DocMetrics, current_version: str | None
     ) -> List[DocIssue]:
         """Find version mentions that are outdated (changelogs are exempt)."""
         issues = []

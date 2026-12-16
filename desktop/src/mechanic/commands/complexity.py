@@ -15,7 +15,7 @@ import time
 from collections import defaultdict
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -119,8 +119,8 @@ class ComplexitySummary(BaseModel):
 
 class ComplexityInput(BaseModel):
     addon: str = Field(..., description="Name of the addon to analyze")
-    path: Optional[str] = Field(None, description="Override path to addon folder")
-    categories: Optional[List[str]] = Field(
+    path: str | None = Field(None, description="Override path to addon folder")
+    categories: List[str] | None = Field(
         None, description="Specific categories to check (default: all)"
     )
     max_nesting: int = Field(
@@ -175,9 +175,7 @@ def analyze_nesting_depth(content: str) -> List[Tuple[int, int, int]]:
     return info
 
 
-def _parsed_files(
-    addon_path: Path, lua_files: List[Path], cache: Optional[SourceCache]
-):
+def _parsed_files(addon_path: Path, lua_files: List[Path], cache: SourceCache | None):
     cache = cache or SourceCache(addon_path)
     for lua_file in lua_files:
         parsed = cache.parse(lua_file)
@@ -189,7 +187,7 @@ def find_deep_nesting(
     addon_path: Path,
     lua_files: List[Path],
     max_depth: int,
-    cache: Optional[SourceCache] = None,
+    cache: SourceCache | None = None,
 ) -> List[ComplexityIssue]:
     """Find code with excessive nesting depth (one issue per offending block tree)."""
     issues = []
@@ -232,7 +230,7 @@ def find_long_functions(
     addon_path: Path,
     lua_files: List[Path],
     max_lines: int,
-    cache: Optional[SourceCache] = None,
+    cache: SourceCache | None = None,
 ) -> List[ComplexityIssue]:
     """Find functions that are too long (``function`` keyword to matching ``end``)."""
     issues = []
@@ -264,7 +262,7 @@ def find_long_files(
     addon_path: Path,
     lua_files: List[Path],
     max_lines: int,
-    cache: Optional[SourceCache] = None,
+    cache: SourceCache | None = None,
 ) -> List[ComplexityIssue]:
     """Find files that are too long."""
     issues = []
@@ -301,7 +299,7 @@ def _is_constant_name(text: str) -> bool:
 def find_magic_numbers(
     addon_path: Path,
     lua_files: List[Path],
-    cache: Optional[SourceCache] = None,
+    cache: SourceCache | None = None,
 ) -> List[ComplexityIssue]:
     """Find unexplained magic numbers in code (strings and comments are ignored)."""
     issues = []
@@ -394,7 +392,7 @@ def find_magic_numbers(
 def find_duplicate_code(
     addon_path: Path,
     lua_files: List[Path],
-    cache: Optional[SourceCache] = None,
+    cache: SourceCache | None = None,
 ) -> List[ComplexityIssue]:
     """Find identical code blocks across files (comments and blank lines ignored)."""
     issues = []

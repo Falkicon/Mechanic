@@ -26,7 +26,7 @@ def load_environment(desktop_env: Path, user_env: Path) -> None:
             load_dotenv(path, override=False)
 
 
-def _checkout_root() -> Optional[Path]:
+def _checkout_root() -> Path | None:
     """The ``desktop/`` directory when running from a source checkout, else None.
 
     An installed wheel has no such directory; walking up from ``__file__`` there
@@ -128,8 +128,8 @@ class MechanicConfig:
 
     def __init__(self):
         self._config: Dict[str, Any] = {}
-        self._wow_root: Optional[Path] = None
-        self._dev_path: Optional[Path] = None
+        self._wow_root: Path | None = None
+        self._dev_path: Path | None = None
         self._loaded = False
 
     @classmethod
@@ -178,7 +178,7 @@ class MechanicConfig:
 
         self._loaded = True
 
-    def _path_setting(self, key: str) -> Optional[Path]:
+    def _path_setting(self, key: str) -> Path | None:
         """A configured path, or None when unset/null/not a non-empty string."""
         value = self._config.get(key)
         if isinstance(value, str) and value.strip():
@@ -186,7 +186,7 @@ class MechanicConfig:
         return None
 
     @property
-    def wow_root(self) -> Optional[Path]:
+    def wow_root(self) -> Path | None:
         """
         Get the WoW installation root directory.
 
@@ -243,7 +243,7 @@ class MechanicConfig:
         return roots
 
     @property
-    def dev_path(self) -> Optional[Path]:
+    def dev_path(self) -> Path | None:
         """
         Get the development addons path (_dev_ folder).
 
@@ -293,7 +293,7 @@ class MechanicConfig:
         return seen
 
     @property
-    def template_path(self) -> Optional[Path]:
+    def template_path(self) -> Path | None:
         """Get the path to the addon template."""
         path = self._path_setting("template_path")
         if path is not None and path.exists():
@@ -406,9 +406,7 @@ def _is_safe_addon_name(addon_name: Any) -> bool:
     return not candidate.is_absolute() and candidate.name == addon_name
 
 
-def find_addon_path(
-    addon_name: str, override_path: Optional[str] = None
-) -> Optional[Path]:
+def find_addon_path(addon_name: str, override_path: str | None = None) -> Path | None:
     """
     Find the path to an addon folder.
 
@@ -507,7 +505,7 @@ def discover_saved_variables() -> List[Path]:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def get_gemini_api_key() -> Optional[str]:
+def get_gemini_api_key() -> str | None:
     """
     Get the Gemini API key from environment.
 

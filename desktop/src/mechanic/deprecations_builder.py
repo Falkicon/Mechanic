@@ -33,7 +33,7 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Set, Tuple
 
 from .resources import resource_path
 
@@ -270,7 +270,7 @@ def parse_transition_guide(text: str, source_name: str = "") -> List[dict]:
     return list(entries.values())
 
 
-def _source_version(source_dir: Path) -> Optional[str]:
+def _source_version(source_dir: Path) -> str | None:
     for candidate in (source_dir, *source_dir.glob("*")):
         version = candidate / "version.txt"
         if version.is_file():
@@ -278,7 +278,7 @@ def _source_version(source_dir: Path) -> Optional[str]:
     return None
 
 
-def _deprecated_addon_dir(path: Path, source_dir: Path) -> Optional[Path]:
+def _deprecated_addon_dir(path: Path, source_dir: Path) -> Path | None:
     """Return the enclosing ``Blizzard_Deprecated*`` or ``Deprecated_*`` addon dir."""
     rel = path.relative_to(source_dir)
     current = source_dir
@@ -297,7 +297,7 @@ def _is_classic_path(path: Path, addon_dir: Path) -> bool:
     return path.stem.lower().endswith(_CLASSIC_FLAVOR_SUFFIXES)
 
 
-def _provenance_path(path: Path, source_dir: Path, addon_dir: Optional[Path]) -> str:
+def _provenance_path(path: Path, source_dir: Path, addon_dir: Path | None) -> str:
     if addon_dir is not None:
         return f"{addon_dir.name}/{path.relative_to(addon_dir).as_posix()}"
     return path.relative_to(source_dir).as_posix()
@@ -381,7 +381,7 @@ def _strip_unavailable_replacements(apis: Dict[str, dict], source_dir: Path) -> 
     )
     missing_note = "No public replacement documented in Blizzard API documentation."
 
-    def unavailable_reason(target: str) -> Optional[str]:
+    def unavailable_reason(target: str) -> str | None:
         if not target.startswith("C_") or "." not in target:
             return None
         namespace, func_name = target.split(".", 1)
@@ -408,7 +408,7 @@ def _strip_unavailable_replacements(apis: Dict[str, dict], source_dir: Path) -> 
             entry["notes"] = cleaned.strip()
 
 
-def build_database(source_dir: Path, source_commit: Optional[str] = None) -> dict:
+def build_database(source_dir: Path, source_commit: str | None = None) -> dict:
     source_dir = Path(source_dir)
     apis: Dict[str, dict] = {}
     deprecated_items = []
@@ -464,7 +464,7 @@ def build_database(source_dir: Path, source_commit: Optional[str] = None) -> dic
     }
 
 
-def _git_commit(directory: Path) -> Optional[str]:
+def _git_commit(directory: Path) -> str | None:
     try:
         out = subprocess.run(
             ["git", "-C", str(directory), "rev-parse", "HEAD"],

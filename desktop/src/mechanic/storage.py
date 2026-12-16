@@ -3,7 +3,7 @@ import sqlite3
 from contextlib import closing, suppress
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 # Retention caps keep the history database bounded for long-running dashboards.
 MAX_COMMAND_ROWS = 1000
@@ -185,7 +185,7 @@ class Storage:
     # ═══════════════════════════════════════════════════════════════════════════
 
     def save_command_result(
-        self, command: str, result: Dict[str, Any], addon: Optional[str] = None
+        self, command: str, result: Dict[str, Any], addon: str | None = None
     ) -> int:
         """Save a command execution result to the database."""
         payload = json.dumps(result, default=str)
@@ -222,9 +222,9 @@ class Storage:
 
     def get_command_history(
         self,
-        command: Optional[str] = None,
+        command: str | None = None,
         limit: int = 50,
-        max_result_bytes: Optional[int] = None,
+        max_result_bytes: int | None = None,
     ) -> List[Dict[str, Any]]:
         """Get command execution history, optionally filtered by command name.
 
@@ -268,7 +268,7 @@ class Storage:
             # Reverse so oldest is first (for history navigation)
             return list(reversed(results))
 
-    def get_command_result(self, result_id: int) -> Optional[Dict[str, Any]]:
+    def get_command_result(self, result_id: int) -> Dict[str, Any] | None:
         """Return one stored command result in full, or None when it is gone."""
         with closing(sqlite3.connect(self.db_path)) as conn:
             conn.row_factory = sqlite3.Row
@@ -286,7 +286,7 @@ class Storage:
             entry["result"] = None
         return entry
 
-    def clear_command_history(self, command: Optional[str] = None) -> int:
+    def clear_command_history(self, command: str | None = None) -> int:
         """Clear command history, optionally for a specific command only."""
         with closing(sqlite3.connect(self.db_path)) as conn, conn:
             if command:

@@ -13,7 +13,7 @@ import asyncio
 import os
 import time
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Set
+from typing import Any, Dict, Iterable, List, Set
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -60,7 +60,7 @@ _SKIPPED_DIRS = {"node_modules", "__pycache__"}
 
 class StaleDocsInput(BaseModel):
     addon: str = Field(..., description="Name of the addon to analyze")
-    path: Optional[str] = Field(None, description="Override path to addon folder")
+    path: str | None = Field(None, description="Override path to addon folder")
     include_suspicious: bool = Field(
         True, description="Include lower-confidence findings"
     )
@@ -84,7 +84,7 @@ class StaleDocIssue(BaseModel):
     line: int = Field(0, description="Line number (0 if not applicable)")
     name: str = Field(..., description="Name of the issue")
     message: str = Field(..., description="Human-readable description")
-    suggestion: Optional[str] = Field(None, description="Suggested fix")
+    suggestion: str | None = Field(None, description="Suggested fix")
 
 
 class StaleDocsSummary(BaseModel):
@@ -222,7 +222,7 @@ def find_dead_references(
 def find_version_drift(
     markdown_analyzer: MarkdownAnalyzer,
     doc_metrics: Dict[Path, DocMetrics],
-    current_version: Optional[str],
+    current_version: str | None,
     addon_path: Path,
 ) -> List[StaleDocIssue]:
     """Find version mentions that are outdated."""
@@ -250,7 +250,7 @@ def find_outdated_examples(
     return issues
 
 
-def get_addon_version(addon_path: Path, addon_name: str) -> Optional[str]:
+def get_addon_version(addon_path: Path, addon_name: str) -> str | None:
     """Get the current addon version from the main TOC file."""
     main_toc = find_main_toc(addon_path, addon_name)
     if main_toc is None:
@@ -259,7 +259,7 @@ def get_addon_version(addon_path: Path, addon_name: str) -> Optional[str]:
 
 
 def get_existing_functions(
-    addon_path: Path, addon_name: str, cache: Optional[SourceCache] = None
+    addon_path: Path, addon_name: str, cache: SourceCache | None = None
 ) -> Set[str]:
     """Get set of function names defined in the addon (Libs excluded)."""
     functions: Set[str] = set()

@@ -15,7 +15,7 @@ import stat
 import sys
 import zipfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -124,7 +124,7 @@ def is_apple_silicon() -> bool:
 
 
 def resolve_macos_config(
-    info: Dict[str, Any], arch: Optional[str] = None
+    info: Dict[str, Any], arch: str | None = None
 ) -> Dict[str, Any]:
     """Resolve the darwin tool configuration for the current (or given) CPU architecture.
 
@@ -144,7 +144,7 @@ def resolve_macos_config(
     return resolved
 
 
-def find_tool(name: str) -> Optional[Path]:
+def find_tool(name: str) -> Path | None:
     """
     Find a tool, checking Mechanic bin/ first, then system PATH.
 
@@ -171,7 +171,7 @@ def find_tool(name: str) -> Optional[Path]:
     return None
 
 
-def get_tool_version(tool_path: Path, name: str) -> Optional[str]:
+def get_tool_version(tool_path: Path, name: str) -> str | None:
     """Try to get the version of an installed tool."""
     import subprocess
 
@@ -492,7 +492,7 @@ def get_setup_summary(results: List[Dict[str, Any]]) -> Dict[str, Any]:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def find_luarocks_paths() -> Optional[Dict[str, Path]]:
+def find_luarocks_paths() -> Dict[str, Path] | None:
     """
     Find LuaRocks installation and return relevant paths.
 
@@ -546,7 +546,7 @@ def find_luarocks_paths() -> Optional[Dict[str, Path]]:
     return None
 
 
-def generate_busted_bat(output_path: Optional[Path] = None) -> Tuple[bool, str]:
+def generate_busted_bat(output_path: Path | None = None) -> Tuple[bool, str]:
     """
     Generate busted.bat with correct paths for this user's LuaRocks install.
 

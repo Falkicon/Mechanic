@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Any, List
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -31,7 +31,7 @@ _MAX_REWRITE_BYTES = 2_000_000
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def _rewrite_template_file(path: Path, name: str, author: Optional[str]) -> None:
+def _rewrite_template_file(path: Path, name: str, author: str | None) -> None:
     """Replace template placeholders in one text file, preserving its bytes otherwise."""
     raw = path.read_bytes()
     if len(raw) > _MAX_REWRITE_BYTES or b"\0" in raw:
@@ -48,7 +48,7 @@ def _rewrite_template_file(path: Path, name: str, author: Optional[str]) -> None
         path.write_bytes(updated.encode("utf-8"))
 
 
-def scaffold_addon(template: Path, dest: Path, name: str, author: Optional[str]) -> int:
+def scaffold_addon(template: Path, dest: Path, name: str, author: str | None) -> int:
     """Copy ``template`` to ``dest`` and personalise it. Returns the file count.
 
     The copy is removed again when any step fails so no half-made addon remains.
@@ -87,10 +87,10 @@ def register_commands(server):
 
     class AddonCreateInput(BaseModel):
         name: str = Field(..., description="Name for the new addon")
-        template: Optional[str] = Field(
+        template: str | None = Field(
             None, description="Template to use (defaults to _TemplateAddon)"
         )
-        author: Optional[str] = Field(None, description="Author name for metadata")
+        author: str | None = Field(None, description="Author name for metadata")
 
     class AddonCreateResult(BaseModel):
         name: str
@@ -193,7 +193,7 @@ def register_commands(server):
 
     class AddonSyncInput(BaseModel):
         addon: str = Field(..., description="Name of the addon to sync")
-        flavors: Optional[List[str]] = Field(
+        flavors: List[str] | None = Field(
             None, description="WoW flavors to sync to (defaults to all)"
         )
         dry_run: bool = Field(
@@ -387,8 +387,8 @@ def register_commands(server):
         """Empty input for env.status"""
 
     class EnvStatusResult(BaseModel):
-        wow_root: Optional[str]
-        dev_path: Optional[str]
+        wow_root: str | None
+        dev_path: str | None
         data_dir: str
         flavors: List[FlavorInfo]
 

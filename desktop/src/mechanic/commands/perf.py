@@ -11,7 +11,7 @@ import os
 import tempfile
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from afd import CommandResult, error, success
 from filelock import FileLock, Timeout
@@ -58,9 +58,9 @@ class PerfCompareOutput(BaseModel):
     has_regression: bool
     memory_regression: bool
     cpu_regression: bool
-    memory_ratio: Optional[float] = None
-    cpu_ratio: Optional[float] = None
-    previous: Optional[Dict[str, Any]] = None
+    memory_ratio: float | None = None
+    cpu_ratio: float | None = None
+    previous: Dict[str, Any] | None = None
     current: Dict[str, float]
     message: str
 
@@ -75,7 +75,7 @@ class PerfReportInput(BaseModel):
 class PerfReportOutput(BaseModel):
     addon: str
     history: List[Dict[str, Any]]
-    trend: Optional[Dict[str, Any]] = None
+    trend: Dict[str, Any] | None = None
     report: str
 
 

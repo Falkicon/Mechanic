@@ -11,7 +11,7 @@ import asyncio
 import re
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 from afd import CommandResult, success
 from afd.core.metadata import WarningSeverity, create_source, create_warning
@@ -29,7 +29,7 @@ from ..targets import DiagnosticTarget, SelectedTarget, TargetError, select_targ
 class AddonOutputInput(BaseModel):
     """Input for addon output command."""
 
-    target: Optional[DiagnosticTarget] = None
+    target: DiagnosticTarget | None = None
     agent_mode: bool = Field(
         default=False, description="Enable smart compression for AI agents"
     )
@@ -38,14 +38,14 @@ class AddonOutputInput(BaseModel):
 class AddonOutputResult(BaseModel):
     """Formatted addon output for agent consumption."""
 
-    target: Optional[SelectedTarget] = None
+    target: SelectedTarget | None = None
     output: str = Field(..., description="Formatted markdown output")
     error_count: int = Field(default=0, description="Number of errors")
     test_count: int = Field(default=0, description="Number of test results")
     console_count: int = Field(default=0, description="Number of console entries")
     api_test_count: int = Field(default=0, description="Number of API test results")
     lua_eval_count: int = Field(default=0, description="Number of Lua eval results")
-    timestamp: Optional[str] = Field(None, description="Last reload timestamp")
+    timestamp: str | None = Field(None, description="Last reload timestamp")
     # Raw data for dashboard rendering
     errors: List[Dict[str, Any]] = Field(
         default_factory=list, description="Raw error objects"
@@ -496,7 +496,7 @@ def parse_lua_eval_from_mechanic_db(addon_data: dict) -> dict:
     }
 
 
-def profile_timestamp(profile_data: dict) -> Optional[str]:
+def profile_timestamp(profile_data: dict) -> str | None:
     """Freshness of the saved profile: hub ``lastSync`` else the last Lua eval run."""
     last_sync = profile_data.get("lastSync")
     if (
@@ -587,7 +587,7 @@ def sequence_dedup_console(entries: list) -> list:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def _trim_message(message: str, limit: Optional[int] = None) -> str:
+def _trim_message(message: str, limit: int | None = None) -> str:
     parts = message.split(":", 3)
     if len(parts) > 3:
         message = parts[3].strip()
@@ -927,7 +927,7 @@ def collect_diagnostics(selected: SelectedTarget) -> Tuple[dict, list, List[str]
 
 
 def build_addon_output(
-    target: Optional[DiagnosticTarget], agent_mode: bool
+    target: DiagnosticTarget | None, agent_mode: bool
 ) -> Tuple[AddonOutputResult, list, List[str]]:
     selected = select_target(target)
     data, sources, warnings = collect_diagnostics(selected)

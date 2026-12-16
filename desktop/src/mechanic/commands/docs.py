@@ -9,7 +9,7 @@ import os
 import re
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, List, Optional
+from typing import Any, List
 
 from afd import CommandResult, success
 from afd.core.metadata import create_source
@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 
 
 class DocsGenerateInput(BaseModel):
-    output_path: Optional[str] = Field(
+    output_path: str | None = Field(
         default=None, description="Output file path. Defaults to docs/cli-reference.md"
     )
     format: str = Field(

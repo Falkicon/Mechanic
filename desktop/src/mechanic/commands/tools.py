@@ -3,7 +3,7 @@ AFD commands for tool management.
 """
 
 import asyncio
-from typing import List, Optional
+from typing import List
 
 from afd.core import CommandContext, CommandResult, success
 from pydantic import BaseModel, Field
@@ -14,10 +14,10 @@ class ToolInfo(BaseModel):
 
     name: str = Field(..., description="Tool name")
     installed: bool = Field(..., description="Whether tool is installed")
-    version: Optional[str] = Field(None, description="Tool version if known")
-    path: Optional[str] = Field(None, description="Path to tool")
+    version: str | None = Field(None, description="Tool version if known")
+    path: str | None = Field(None, description="Path to tool")
     required: bool = Field(True, description="Whether tool is required")
-    message: Optional[str] = Field(None, description="Status message")
+    message: str | None = Field(None, description="Status message")
 
 
 class ToolsStatusInput(BaseModel):
