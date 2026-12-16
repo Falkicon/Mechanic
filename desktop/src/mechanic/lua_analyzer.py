@@ -10,7 +10,6 @@ from collections import Counter
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Dict, List, Set, Tuple
 
 from .lua_structure import LuaFile, parse_lua
 from .lua_tokenizer import strip_comments as _strip_comments
@@ -63,19 +62,19 @@ class SymbolTable:
     """Central storage for all symbols found during analysis."""
 
     # Definitions
-    functions: Dict[str, FunctionDef] = field(default_factory=dict)
-    variables: Dict[str, VariableDef] = field(default_factory=dict)
+    functions: dict[str, FunctionDef] = field(default_factory=dict)
+    variables: dict[str, VariableDef] = field(default_factory=dict)
 
     # Usages
-    function_calls: Set[str] = field(default_factory=set)
-    member_accesses: Set[str] = field(default_factory=set)
+    function_calls: set[str] = field(default_factory=set)
+    member_accesses: set[str] = field(default_factory=set)
 
     # WoW-specific
-    registered_events: List[EventRegistration] = field(default_factory=list)
-    locale_usages: Set[str] = field(default_factory=set)
-    locale_prefixes: Set[str] = field(default_factory=set)
+    registered_events: list[EventRegistration] = field(default_factory=list)
+    locale_usages: set[str] = field(default_factory=set)
+    locale_prefixes: set[str] = field(default_factory=set)
     locale_dynamic: bool = False
-    library_usages: Set[str] = field(default_factory=set)
+    library_usages: set[str] = field(default_factory=set)
 
 
 # WoW patterns that should NOT be flagged as dead code
@@ -151,39 +150,39 @@ class TokenScanner:
         """Blank out comments (string contents containing ``--`` are preserved)."""
         return _strip_comments(content)
 
-    def scan_functions(self, content: str, file_path: str) -> List[FunctionDef]:
+    def scan_functions(self, content: str, file_path: str) -> list[FunctionDef]:
         """Extract named function definitions from Lua code."""
         return _function_defs(parse_lua(content), file_path)
 
-    def scan_variables(self, content: str, file_path: str) -> List[VariableDef]:
+    def scan_variables(self, content: str, file_path: str) -> list[VariableDef]:
         """Extract local variable definitions (functions are reported separately)."""
         return _variable_defs(parse_lua(content), file_path)
 
-    def scan_calls(self, content: str) -> Set[str]:
+    def scan_calls(self, content: str) -> set[str]:
         """Names of every called function, method and qualified member."""
         return set(parse_lua(content).calls)
 
-    def scan_member_accesses(self, content: str) -> Set[str]:
+    def scan_member_accesses(self, content: str) -> set[str]:
         """Names used as ``obj.member`` or ``obj:member`` (definition sites excluded)."""
         return set(parse_lua(content).member_refs)
 
     def scan_events(
         self, content: str, file_path: str
-    ) -> Tuple[List[EventRegistration], Set[str]]:
+    ) -> tuple[list[EventRegistration], set[str]]:
         """Event registrations and the handler method names Ace3 will call."""
         parsed = parse_lua(content)
         return _events(parsed, file_path)
 
-    def scan_locales(self, content: str) -> Tuple[Set[str], Set[str]]:
+    def scan_locales(self, content: str) -> tuple[set[str], set[str]]:
         """Extract locale key definitions and usages."""
         parsed = parse_lua(content)
         return set(parsed.locale_defs), set(parsed.locale_uses)
 
-    def scan_libraries(self, content: str) -> Set[str]:
+    def scan_libraries(self, content: str) -> set[str]:
         """Extract library names from LibStub calls and library-shaped strings."""
         return set(parse_lua(content).libs)
 
-    def scan_callback_references(self, content: str) -> Set[str]:
+    def scan_callback_references(self, content: str) -> set[str]:
         """Function names passed by reference to SetScript, hooks, timers, etc."""
         return set(parse_lua(content).callback_refs)
 
@@ -192,7 +191,7 @@ class TokenScanner:
         return parse_lua(content).dynamic
 
 
-def _function_defs(parsed: LuaFile, file_path: str) -> List[FunctionDef]:
+def _function_defs(parsed: LuaFile, file_path: str) -> list[FunctionDef]:
     defs = []
     for func in parsed.functions:
         if not func.named:
@@ -221,7 +220,7 @@ def _local_function_reads(parsed: LuaFile, func) -> int:
     return max(total - inner, 0)
 
 
-def _variable_defs(parsed: LuaFile, file_path: str) -> List[VariableDef]:
+def _variable_defs(parsed: LuaFile, file_path: str) -> list[VariableDef]:
     variables = []
     for decl in parsed.locals:
         if decl.is_function:
@@ -240,9 +239,9 @@ def _variable_defs(parsed: LuaFile, file_path: str) -> List[VariableDef]:
 
 def _events(
     parsed: LuaFile, file_path: str
-) -> Tuple[List[EventRegistration], Set[str]]:
+) -> tuple[list[EventRegistration], set[str]]:
     events = []
-    handlers: Set[str] = set()
+    handlers: set[str] = set()
     for event, handler, line in parsed.events:
         handler = handler or event
         events.append(EventRegistration(event, file_path, line, handler))
@@ -256,12 +255,12 @@ class LuaAnalyzer:
     def __init__(self, addon_name: str):
         self.addon_name = addon_name
         self.symbols = SymbolTable()
-        self.files_with_dynamic_code: Set[str] = set()
+        self.files_with_dynamic_code: set[str] = set()
         # Aggregates across files, used for globals, methods and exports
         self._global_reads: Counter = Counter()
-        self._member_files: Dict[str, Counter] = {}
-        self._dispatch: Set[str] = set()
-        self._string_files: Dict[str, Set[str]] = {}
+        self._member_files: dict[str, Counter] = {}
+        self._dispatch: set[str] = set()
+        self._string_files: dict[str, set[str]] = {}
 
     def analyze_file(self, path: Path, content: str, parsed: LuaFile | None = None):
         """Analyze a single Lua file and update the symbol table."""
@@ -306,7 +305,7 @@ class LuaAnalyzer:
 
     # -- queries --------------------------------------------------------------
 
-    def member_reference_files(self, member: str) -> Set[str]:
+    def member_reference_files(self, member: str) -> set[str]:
         """Files that reference ``member`` via ``obj.member`` or ``obj:member``."""
         return set(self._member_files.get(member, ()))
 
@@ -318,7 +317,7 @@ class LuaAnalyzer:
         """True if ``name`` is passed as a dispatch string or callback value."""
         return name in self._dispatch
 
-    def get_unused_functions(self) -> List[Tuple[FunctionDef, Confidence]]:
+    def get_unused_functions(self) -> list[tuple[FunctionDef, Confidence]]:
         """Find functions that are never referenced."""
         unused = []
 
@@ -363,11 +362,11 @@ class LuaAnalyzer:
 
         return unused
 
-    def get_unused_variables(self) -> List[Tuple[VariableDef, Confidence]]:
+    def get_unused_variables(self) -> list[tuple[VariableDef, Confidence]]:
         """Find local variables that are never read in their scope."""
         unused = []
 
-        by_statement: Dict[Tuple[str, int], List[VariableDef]] = {}
+        by_statement: dict[tuple[str, int], list[VariableDef]] = {}
         for var in self.symbols.variables.values():
             by_statement.setdefault((var.file, var.line), []).append(var)
 
