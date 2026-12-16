@@ -16,6 +16,7 @@ Install from `desktop/`: `python -m pip install -e ".[dev]"` (Python 3.10+). Lua
 | `mech release ADDON VERSION MESSAGE [--dry-run] [--category CAT]` | Runs `release.all` (preflight, bump, changelog, commit, tag). Use `--dry-run` first |
 | `mech docs [-o PATH] [-f markdown\|json]` | Generate the CLI reference (`docs/cli-reference.md`) from the registry |
 | `mech status` | Show configuration and discovered paths |
+| `mech doctor` | Check local client paths and development tools without repairs |
 | `mech shell` | Interactive command shell |
 | `mech setup [--verify] [--force] [--skip-config]` | Configure paths and download checksum-verified dev tools |
 | `mech setup-busted` | Regenerate `busted.bat` for your LuaRocks install |

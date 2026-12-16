@@ -5,7 +5,7 @@
      Source: the command registry (the data `commands.list` returns).
      Guard: desktop/tests/test_agent_docs.py fails when this file is stale. -->
 
-61 registered commands: 33 read-only, 28 mutating. The registry uses dotted
+62 registered commands: 34 read-only, 28 mutating. The registry uses dotted
 names (`addon.output`); the MCP adapter exposes the same commands with dashes
 (`addon-output`). `fencore-*` commands are registered with dashes already. Protocol for
 `target`, reload and previews: see [using-mechanic](../SKILL.md).
@@ -49,6 +49,7 @@ profile}` (all strings or null); take its values from `diagnostic.targets`.
 | `changelog.add` | yes | `addon`, `version`, `message` | Add an entry to the addon's CHANGELOG.md |
 | `commands.list` | no | none | List command schemas and mutation metadata |
 | `dashboard.metrics` | no | none | Get the latest reload and test metrics from the local history |
+| `diagnostic.doctor` | no | none | Check local WoW client paths and development tools without repairs |
 | `diagnostic.metrics` | no | none | Read bounded desktop overhead and optional explicitly selected addon snapshot |
 | `diagnostic.targets` | no | none | List deterministic client/account/character/profile diagnostic targets |
 | `docs.generate` | yes | none | Generate CLI reference documentation from registered commands |
@@ -430,6 +431,14 @@ Input: none.
 Output fields: (none)
 
 ### diagnostic
+
+#### `diagnostic.doctor` (read-only)
+
+Check local WoW client paths and development tools without repairs
+
+Input: none.
+
+Output fields: `environment`, `tools`
 
 #### `diagnostic.metrics` (read-only)
 

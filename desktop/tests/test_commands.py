@@ -837,6 +837,7 @@ def test_all_commands_registered():
         # docs.*
         "docs.generate",
         # environment
+        "diagnostic.doctor",
         "env.status",
         "tools.status",
         "system.pick_file",

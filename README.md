@@ -17,7 +17,7 @@ Mechanic combines a WoW diagnostic hub, a local desktop dashboard, and a shared 
 |---|---|
 | In-game hub | Frame inspection, console logs, BugGrabber errors, addon tests, performance metrics, tools, and API testing |
 | Desktop dashboard | Saved diagnostic output, explicit client/account/character/profile selection, command forms generated from schemas, and raw JSON input |
-| Shared commands | 61 registered commands for diagnostics, addon development, libraries, localization, assets, API research, and releases |
+| Shared commands | 62 registered commands for diagnostics, addon development, libraries, localization, assets, API research, and releases |
 | Queue workflow | Queue Lua snippets or API tests, reload in game, then read the selected profile's saved results |
 | Offline testing | Python command tests and Lua sandbox tests (restricted Lua 5.1 environment with generated WoW API stubs) without a running WoW client |
 | Release and sync | Preview plans, preflight checks, mutation metadata, and partial-failure recovery guidance |
@@ -39,6 +39,8 @@ You need Python 3.11+ for the desktop tool. A WoW installation is needed for in-
    ```
 
 3. Open `http://localhost:3100/dashboard/` if the browser does not open automatically. Enable both addons in WoW, reload, then choose a diagnostic target in the dashboard.
+
+Run `mech doctor` for a read-only check of local WoW client directories and development tools. Use `mech --json doctor` for structured results.
 
 `mech setup` discovers configuration and installs development tools; it does not install both addon folders for you. Windows has the most complete desktop integration; platform-specific setup, file picking, links, and reload automation have limitations elsewhere. See [desktop setup and configuration](desktop/README.md).
 

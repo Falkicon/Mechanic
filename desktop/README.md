@@ -9,7 +9,7 @@ For the architecture findings and validation limits, see the [September 2026 qua
 ## Features
 
 - **Dashboard and watcher** - WebSocket updates from watched SavedVariables folders (unrelated SavedVariables files are skipped), with bounded local SQLite history.
-- **61 registered commands** - Lint, test, format, inspect, release, API, sandbox, performance, and asset workflows.
+- **62 registered commands** - Lint, test, format, inspect, release, API, sandbox, performance, and asset workflows.
 - **Schema-driven forms** - The dashboard reads `commands.list` input/output schemas, defaults, descriptions, and mutation flags. Supported object schemas get forms; complex schemas retain a raw JSON editor.
 - **Deterministic diagnostics** - `diagnostic.targets` discovers client, account, character, and profile combinations. Pass the selected target to commands that read or write diagnostic data.
 - **Previewable operations** - `addon.interface`, `release.all`, `addon.sync`, and `libs.sync` accept `dry_run: true` to show their plan.
@@ -110,6 +110,7 @@ mech docs --format json --output ./cli-reference.json
 
 # Show configuration or stop a running local server
 mech status
+mech doctor                # Check local client paths and required tools
 mech stop --port 3100
 ~~~
 
@@ -140,9 +141,13 @@ python -m pip install -e ".[assets]"    # PNG-to-TGA asset support
 python -m pip install -e ".[all]"       # All runtime extras
 ~~~
 
+## Local diagnosis
+
+Run `mech doctor` or `mech --json doctor` to combine `env.status` and `tools.status`. Exit 0 means a configured client directory exists and required tools were found. Missing optional tools are listed separately. Exit 1 indicates a missing requirement or a failed, skipped or unknown check. In JSON, `success` means the report was produced. Read `data.environment.status` and `data.tools.status` for the findings. The command makes no repairs and does not verify in-game behavior.
+
 ## Registered commands
 
-`mech commands` lists commands; `mech --json call commands.list` returns their complete schemas and mutation metadata. The current registry contains these 61 names:
+`mech commands` lists commands; `mech --json call commands.list` returns their complete schemas and mutation metadata. The current registry contains these 62 names:
 
 ~~~text
 addon.complexity    addon.create        addon.deadcode      addon.deprecations
@@ -152,6 +157,7 @@ api.download        api.generate        api.info            api.list
 api.populate        api.queue           api.refresh         api.search
 api.stats           assets.list         assets.sync         atlas.scan
 atlas.search        changelog.add       commands.list       dashboard.metrics
+diagnostic.doctor
 diagnostic.metrics  diagnostic.targets  docs.generate       docs.stale
 env.status          fencore-catalog     fencore-info        fencore-search
 git.commit          git.tag             libs.check          libs.init

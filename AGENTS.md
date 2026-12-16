@@ -157,11 +157,11 @@ For registered input/output schemas and mutation metadata, call `commands.list`.
 
 ### Command Categories (Summary)
 
-61 commands are registered. `pytest` checks that every one is mentioned here (by name or as `group.*`).
+62 commands are registered. `pytest` checks that every one is mentioned here (by name or as `group.*`).
 
 | Category | Commands | File |
 |----------|----------|------|
-| Diagnostics | `diagnostic.targets`, `diagnostic.metrics`, `commands.list` | `targets.py`, `diagnostics.py`, `catalog.py` |
+| Diagnostics | `diagnostic.doctor`, `diagnostic.targets`, `diagnostic.metrics`, `commands.list` | `targets.py`, `diagnostics.py`, `catalog.py` |
 | Core | `sv.parse`, `sv.discover`, `dashboard.metrics`, `server.shutdown` | `core.py` |
 | Development | `addon.validate`, `addon.interface`, `addon.lint`, `addon.format`, `addon.test`, `addon.deprecations` | `development.py`, `interface.py` |
 | Analysis | `addon.security`, `addon.complexity`, `addon.deadcode`, `docs.stale` | `security.py`, `complexity.py`, `deadcode.py`, `staledocs.py` |
