@@ -20,7 +20,7 @@ import time
 import xml.etree.ElementTree as ET
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Set
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -83,7 +83,7 @@ class DeadCodeIssue(BaseModel):
     line: int = Field(0, description="Line number (0 if not applicable)")
     name: str = Field(..., description="Name of dead symbol/file")
     message: str = Field(..., description="Human-readable description")
-    suggestion: Optional[str] = Field(None, description="Suggested fix")
+    suggestion: str | None = Field(None, description="Suggested fix")
 
 
 class DeadCodeSummary(BaseModel):
@@ -94,8 +94,8 @@ class DeadCodeSummary(BaseModel):
 
 class DeadCodeInput(BaseModel):
     addon: str = Field(..., description="Name of the addon to analyze")
-    path: Optional[str] = Field(None, description="Override path to addon folder")
-    categories: Optional[List[str]] = Field(
+    path: str | None = Field(None, description="Override path to addon folder")
+    categories: List[str] | None = Field(
         None, description="Specific categories to check (default: all)"
     )
     include_suspicious: bool = Field(
@@ -156,7 +156,7 @@ def get_loaded_files(addon_path: Path, addon_name: str) -> Set[Path]:
 
 
 def parse_xml_includes(
-    xml_path: Path, addon_path: Path, _seen: Optional[Set[Path]] = None
+    xml_path: Path, addon_path: Path, _seen: Set[Path] | None = None
 ) -> Set[Path]:
     """Parse an XML file for Script and Include tags (recursively)."""
     included: Set[Path] = set()
@@ -523,7 +523,7 @@ def find_unused_libraries(
 
 
 def find_unused_locale_strings(
-    addon_path: Path, analyzer: LuaAnalyzer, cache: Optional[SourceCache] = None
+    addon_path: Path, analyzer: LuaAnalyzer, cache: SourceCache | None = None
 ) -> List[DeadCodeIssue]:
     """Find locale strings defined in enUS.lua but never used in code."""
     issues = []
@@ -565,7 +565,7 @@ def find_unused_locale_strings(
 def find_unreachable_code(
     addon_path: Path,
     files_to_analyze: List[Path],
-    cache: Optional[SourceCache] = None,
+    cache: SourceCache | None = None,
 ) -> List[DeadCodeIssue]:
     """Find statements that follow a return/break in the same block."""
     issues = []
@@ -607,7 +607,7 @@ def _looks_like_code(text: str) -> bool:
 def find_commented_code_blocks(
     addon_path: Path,
     files_to_analyze: List[Path],
-    cache: Optional[SourceCache] = None,
+    cache: SourceCache | None = None,
 ) -> List[DeadCodeIssue]:
     """Find large blocks of commented-out code (line comments and block comments)."""
     issues = []
@@ -706,7 +706,7 @@ def find_dead_exports(
 
 
 def find_stale_event_handlers(
-    addon_path: Path, analyzer: LuaAnalyzer, cache: Optional[SourceCache] = None
+    addon_path: Path, analyzer: LuaAnalyzer, cache: SourceCache | None = None
 ) -> List[DeadCodeIssue]:
     """Find event registrations in files whose OnEvent handler body is empty."""
     issues = []

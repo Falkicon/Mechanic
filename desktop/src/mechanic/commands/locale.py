@@ -6,7 +6,7 @@ Handles locale validation and string extraction.
 import asyncio
 import re
 from pathlib import Path
-from typing import Any, List, Optional, Set
+from typing import Any, List, Set
 
 from afd import CommandResult, error, success
 from afd.core.metadata import WarningSeverity, create_source, create_warning
@@ -60,7 +60,7 @@ def register_commands(server):
 
     class LocaleValidateInput(BaseModel):
         addon: str = Field(..., description="Name of the addon to validate")
-        path: Optional[str] = Field(None, description="Override path to addon folder")
+        path: str | None = Field(None, description="Override path to addon folder")
 
     class LocaleMissing(BaseModel):
         locale: str
@@ -168,7 +168,7 @@ def register_commands(server):
 
     class LocaleExtractInput(BaseModel):
         addon: str = Field(..., description="Name of the addon")
-        path: Optional[str] = Field(None, description="Override path to addon folder")
+        path: str | None = Field(None, description="Override path to addon folder")
 
     class LocaleExtractResult(BaseModel):
         addon: str

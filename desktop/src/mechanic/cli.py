@@ -16,7 +16,7 @@ import os
 import sys
 import webbrowser
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import click
 import uvicorn
@@ -180,7 +180,7 @@ def _session_token_file(port: int, *, create: bool = False) -> Path:
     return get_data_dir(create=create) / f"dashboard-{port}.token"
 
 
-def _write_session_token_file(port: int, token: str) -> Optional[Path]:
+def _write_session_token_file(port: int, token: str) -> Path | None:
     try:
         token_path = _session_token_file(port, create=True)
         token_path.write_text(token, encoding="utf-8")
@@ -191,7 +191,7 @@ def _write_session_token_file(port: int, token: str) -> Optional[Path]:
         return None
 
 
-def _read_session_token(port: int) -> Optional[str]:
+def _read_session_token(port: int) -> str | None:
     """Read the running dashboard's session token from its runtime file or HTML."""
     import re
     import urllib.request

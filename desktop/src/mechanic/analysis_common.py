@@ -9,7 +9,7 @@ Shared helpers for the addon analyzers (deadcode, security, complexity, staledoc
 
 import os
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, Iterable, List, Sequence, Tuple
 
 from .lua_structure import LuaFile, parse_lua
 
@@ -80,13 +80,13 @@ def relative_display(path: Path, root: Path) -> str:
 class SourceCache:
     """Reads and parses each file once per analysis run; records unreadable files."""
 
-    def __init__(self, root: Optional[Path] = None):
+    def __init__(self, root: Path | None = None):
         self.root = root
-        self._text: Dict[Path, Optional[str]] = {}
+        self._text: Dict[Path, str | None] = {}
         self._parsed: Dict[Path, LuaFile] = {}
         self.errors: List[str] = []
 
-    def read(self, path: Path) -> Optional[str]:
+    def read(self, path: Path) -> str | None:
         path = Path(path)
         if path not in self._text:
             try:
@@ -97,7 +97,7 @@ class SourceCache:
                 self.errors.append(f"{shown}: {exc.strerror or exc}")
         return self._text[path]
 
-    def parse(self, path: Path) -> Optional[LuaFile]:
+    def parse(self, path: Path) -> LuaFile | None:
         path = Path(path)
         if path not in self._parsed:
             text = self.read(path)
@@ -111,7 +111,7 @@ class SourceCache:
         return [p for p in paths if self.read(p) is not None]
 
 
-def find_addon_tocs(addon_path: Path, addon_name: Optional[str] = None) -> List[Path]:
+def find_addon_tocs(addon_path: Path, addon_name: str | None = None) -> List[Path]:
     """Return all ``*.toc`` files directly inside ``addon_path``, sorted.
 
     When ``addon_name`` is provided and a matching primary TOC exists (exact
@@ -130,7 +130,7 @@ def find_addon_tocs(addon_path: Path, addon_name: Optional[str] = None) -> List[
     return [primary] + [t for t in tocs if t != primary]
 
 
-def find_main_toc(addon_path: Path, addon_name: str) -> Optional[Path]:
+def find_main_toc(addon_path: Path, addon_name: str) -> Path | None:
     """The addon's primary TOC: ``<name>.toc`` if present, else the first ``*.toc``."""
     tocs = find_addon_tocs(addon_path, addon_name)
     return tocs[0] if tocs else None
@@ -176,7 +176,7 @@ def count_by(issues: list) -> Tuple[Dict[str, int], Dict[str, int]]:
     return by_category, by_confidence
 
 
-def unknown_categories(requested: Optional[Sequence[str]], enum_cls) -> List[str]:
+def unknown_categories(requested: Sequence[str] | None, enum_cls) -> List[str]:
     """Names in ``requested`` that are not members of ``enum_cls``."""
     if not requested:
         return []

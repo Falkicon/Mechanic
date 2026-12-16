@@ -13,7 +13,7 @@ command uses).
 
 import asyncio
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -34,14 +34,14 @@ from ..targets import (
 
 
 class CatalogInput(BaseModel):
-    target: Optional[DiagnosticTarget] = None
+    target: DiagnosticTarget | None = None
 
 
 class FunctionSchema(BaseModel):
     description: str = ""
     params: List[Dict[str, Any]] = []
     returns: Dict[str, Any] = {}
-    example: Optional[str] = None
+    example: str | None = None
 
 
 class DomainSchema(BaseModel):
@@ -55,7 +55,7 @@ class CatalogOutput(BaseModel):
 
 
 class SearchInput(BaseModel):
-    target: Optional[DiagnosticTarget] = None
+    target: DiagnosticTarget | None = None
     query: str = Field(
         ..., description="Search query (partial match on name or description)"
     )
@@ -76,7 +76,7 @@ class SearchOutput(BaseModel):
 
 
 class InfoInput(BaseModel):
-    target: Optional[DiagnosticTarget] = None
+    target: DiagnosticTarget | None = None
     domain: str = Field(..., description="Domain name (e.g., 'Math')")
     function: str = Field(..., description="Function name (e.g., 'Clamp')")
 
@@ -88,7 +88,7 @@ class InfoOutput(BaseModel):
     description: str
     params: List[Dict[str, Any]]
     returns: Dict[str, Any]
-    example: Optional[str] = None
+    example: str | None = None
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -96,7 +96,7 @@ class InfoOutput(BaseModel):
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def _catalog_in(container: Any) -> Optional[Dict]:
+def _catalog_in(container: Any) -> Dict | None:
     """``container.<registered|addonData>.FenCore.catalog`` when it is a table."""
     if not isinstance(container, dict):
         return None
@@ -109,7 +109,7 @@ def _catalog_in(container: Any) -> Optional[Dict]:
     return None
 
 
-def get_fencore_catalog(target: Optional[DiagnosticTarget] = None) -> Optional[Dict]:
+def get_fencore_catalog(target: DiagnosticTarget | None = None) -> Dict | None:
     """
     Get the FenCore catalog FenCore registered with MechanicLib for ``target``.
 
@@ -128,7 +128,7 @@ def get_fencore_catalog(target: Optional[DiagnosticTarget] = None) -> Optional[D
     return _catalog_in(profile) or _catalog_in(db)
 
 
-async def _load_catalog(target: Optional[DiagnosticTarget]):
+async def _load_catalog(target: DiagnosticTarget | None):
     """Return ``(catalog, None)`` or ``(None, error_result)``."""
     try:
         catalog = await asyncio.to_thread(get_fencore_catalog, target)

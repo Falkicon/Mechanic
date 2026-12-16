@@ -9,7 +9,7 @@ import asyncio
 import json
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -24,7 +24,7 @@ from ..config import get_config, get_data_dir
 
 class AtlasScanInput(BaseModel):
     source_path: str = Field(..., description="Path to wow-ui-source repository root")
-    output_path: Optional[str] = Field(
+    output_path: str | None = Field(
         default=None,
         description="Output path for atlas_index.json (defaults to data_dir)",
     )
@@ -49,10 +49,10 @@ class AtlasSearchInput(BaseModel):
 
 class AtlasIcon(BaseModel):
     name: str = Field(..., description="Atlas icon name")
-    types: Optional[List[str]] = Field(
+    types: List[str] | None = Field(
         default=None, description="File types where found (xml, lua)"
     )
-    files: Optional[List[str]] = Field(
+    files: List[str] | None = Field(
         default=None, description="Source files containing this atlas"
     )
 
@@ -83,7 +83,7 @@ def _get_default_index_path() -> Path:
     return config.data_dir / "atlas_index.json"
 
 
-def _find_atlas_index() -> Optional[Path]:
+def _find_atlas_index() -> Path | None:
     """Find atlas_index.json in the Mechanic data directory."""
     path = get_data_dir(create=False) / "atlas_index.json"
     return path if path.exists() else None
@@ -124,7 +124,7 @@ def _scan_atlases(
 
 
 def _scan_and_write_atlas_index(
-    source_path_str: str, output_path_str: Optional[str]
+    source_path_str: str, output_path_str: str | None
 ) -> Tuple[str, Any]:
     """Validate source, scan atlases, and write atlas_index.json off the event loop."""
     source_path = Path(source_path_str)

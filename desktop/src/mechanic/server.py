@@ -8,7 +8,6 @@ import sqlite3
 from contextlib import asynccontextmanager
 from importlib.resources import files
 from pathlib import Path
-from typing import Optional
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Query, Request, WebSocket, WebSocketDisconnect
@@ -23,7 +22,7 @@ from .storage import Storage
 
 http_runtime_running = False
 # Set by the supervisor that hosts uvicorn; None when no HTTP server runs here.
-http_runtime_port: Optional[int] = None
+http_runtime_port: int | None = None
 _shutdown_handler = None
 
 # Command results larger than this are not inlined in /api/history listings.
@@ -49,7 +48,7 @@ def is_valid_session_token(request: Request) -> bool:
     )
 
 
-def set_http_port(port: Optional[int]) -> None:
+def set_http_port(port: int | None) -> None:
     """Record the port uvicorn serves on (reported by /health)."""
     global http_runtime_port
     http_runtime_port = port if port else None
@@ -287,7 +286,7 @@ async def execute_command(req: ExecuteRequest):
 
 @app.get("/api/history")
 async def get_history(
-    command: Optional[str] = None,
+    command: str | None = None,
     limit: int = Query(default=50, ge=1, le=1000),
     max_result_bytes: int = Query(default=HISTORY_RESULT_LIMIT, ge=0),
 ):
@@ -322,7 +321,7 @@ async def get_history_result(result_id: int):
 
 
 @app.post("/api/history/clear")
-async def clear_history(req: Optional[dict] = None):
+async def clear_history(req: dict | None = None):
     """Clear command execution history."""
     command = req.get("command") if req else None
     count = await asyncio.to_thread(get_storage().clear_command_history, command)

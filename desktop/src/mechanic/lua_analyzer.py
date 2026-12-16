@@ -10,7 +10,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Dict, List, Set, Tuple
 
 from .lua_structure import LuaFile, parse_lua
 from .lua_tokenizer import strip_comments as _strip_comments
@@ -33,7 +33,7 @@ class FunctionDef:
     line: int
     is_local: bool
     is_method: bool = False
-    namespace: Optional[str] = None  # e.g., "MyAddon" for MyAddon:Func()
+    namespace: str | None = None  # e.g., "MyAddon" for MyAddon:Func()
     reads: int = 0  # references inside the file for local functions
 
 
@@ -55,7 +55,7 @@ class EventRegistration:
     event: str
     file: str
     line: int
-    handler: Optional[str] = None
+    handler: str | None = None
 
 
 @dataclass
@@ -263,7 +263,7 @@ class LuaAnalyzer:
         self._dispatch: Set[str] = set()
         self._string_files: Dict[str, Set[str]] = {}
 
-    def analyze_file(self, path: Path, content: str, parsed: Optional[LuaFile] = None):
+    def analyze_file(self, path: Path, content: str, parsed: LuaFile | None = None):
         """Analyze a single Lua file and update the symbol table."""
         file_str = str(path)
         parsed = parsed if parsed is not None else parse_lua(content)

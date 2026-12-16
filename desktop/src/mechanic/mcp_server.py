@@ -11,7 +11,7 @@ This module creates a showcase MCP server with:
 
 import json
 import re
-from typing import Any, Dict, List, Optional, Type
+from typing import Any, Dict, List, Type
 
 from pydantic import BaseModel
 
@@ -270,7 +270,7 @@ def get_category_for_tool(tool_name: str) -> str:
     return TOOL_CATEGORIES.get(category_prefix(tool_name), "Miscellaneous")
 
 
-def get_example_for_tool(tool_name: str) -> Optional[str]:
+def get_example_for_tool(tool_name: str) -> str | None:
     """Get an example input for a tool."""
     return TOOL_EXAMPLES.get(tool_name)
 
@@ -315,7 +315,7 @@ def extract_schema_from_pydantic(model: Type[BaseModel]) -> Dict[str, Any]:
     }
 
 
-def get_input_schema_from_handler(func) -> Optional[Type[BaseModel]]:
+def get_input_schema_from_handler(func) -> Type[BaseModel] | None:
     """Extract the input schema from a decorated command handler."""
     # Check for __afd_command__ attached by @define_command
     if hasattr(func, "__afd_command__"):
@@ -334,12 +334,12 @@ def get_annotations_for_tool(tool_name: str) -> Dict[str, Any]:
     return TOOL_ANNOTATIONS.get(tool_name, {})
 
 
-def get_title_for_tool(tool_name: str) -> Optional[str]:
+def get_title_for_tool(tool_name: str) -> str | None:
     """Get human-readable title for a tool."""
     return TOOL_TITLES.get(tool_name)
 
 
-def get_intent_for_tool(tool_name: str) -> Optional[str]:
+def get_intent_for_tool(tool_name: str) -> str | None:
     """Get intent description for a tool."""
     return TOOL_INTENTS.get(tool_name)
 
@@ -347,9 +347,9 @@ def get_intent_for_tool(tool_name: str) -> Optional[str]:
 def build_rich_description(
     cmd_name: str,
     base_description: str,
-    input_schema: Optional[Type[BaseModel]] = None,
-    fallback_params: Optional[List[Any]] = None,
-    mutation: Optional[bool] = None,
+    input_schema: Type[BaseModel] | None = None,
+    fallback_params: List[Any] | None = None,
+    mutation: bool | None = None,
 ) -> str:
     """Build a rich, agent-friendly tool description (2025 MCP best practices).
 
