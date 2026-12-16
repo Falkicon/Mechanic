@@ -18,7 +18,7 @@ import zipfile
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 import requests
 from afd import CommandResult, error, success
@@ -58,10 +58,10 @@ class APIPopulateInput(BaseModel):
 
 class APIPopulateOutput(BaseModel):
     api_count: int = Field(..., description="Number of APIs parsed")
-    category_counts: Dict[str, int] = Field(..., description="APIs per category")
+    category_counts: dict[str, int] = Field(..., description="APIs per category")
     output_file: str = Field(..., description="Path to generated database file")
     wow_version: str = Field(..., description="WoW version detected from the source")
-    skipped_files: List[str] = Field(
+    skipped_files: list[str] = Field(
         default_factory=list,
         description="Documentation files that could not be parsed (with reason)",
     )
@@ -89,7 +89,7 @@ class APIGenerateOutput(BaseModel):
     api_count: int = Field(..., description="Number of APIs generated")
     namespace_count: int = Field(..., description="Number of namespace files created")
     output_dir: str = Field(..., description="Path to generated APIDefs folder")
-    files: List[str] = Field(..., description="List of generated files")
+    files: list[str] = Field(..., description="List of generated files")
 
 
 class APIRefreshInput(BaseModel):
@@ -237,7 +237,7 @@ SECRET_ARGUMENTS_RESTRICTED = "NotAllowed"
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def _parse_lua_table_python(file_path: Path) -> Dict | None:
+def _parse_lua_table_python(file_path: Path) -> dict | None:
     """Parse a Blizzard documentation file without Lua; raises LuaParseError."""
     content = file_path.read_text(encoding="utf-8", errors="replace")
     data = parse_lua_table_literal(content)
@@ -289,7 +289,7 @@ def _literal_default(value: Any) -> Any:
     return value
 
 
-def _classify_impact(func: Dict[str, Any]) -> str:
+def _classify_impact(func: dict[str, Any]) -> str:
     """Midnight impact for one documented function."""
     if func.get("SecretReturns") is True:
         return "HIGH"
@@ -323,7 +323,7 @@ def _detect_wow_version(source_path: Path, doc_dir: Path) -> str:
 
 def _parse_blizzard_file(
     lua_exe: Path | None, dumper_script: Path | None, file_path: Path
-) -> Tuple[Dict | None, str | None]:
+) -> tuple[dict | None, str | None]:
     """
     Parse a single Blizzard documentation file.
 
@@ -353,14 +353,14 @@ def _parse_blizzard_file(
         return None, f"{file_path.name}: {exc}"
 
 
-def _download_zip(url: str) -> Tuple[bytes, Dict[str, str]]:
+def _download_zip(url: str) -> tuple[bytes, dict[str, str]]:
     """Download a ZIP, refusing bodies larger than MAX_DOWNLOAD_BYTES."""
     with requests.get(url, stream=True, timeout=120) as response:
         response.raise_for_status()
         declared = response.headers.get("Content-Length", "")
         if declared.isdigit() and int(declared) > MAX_DOWNLOAD_BYTES:
             raise ValueError(f"Download is larger than {MAX_DOWNLOAD_BYTES} bytes")
-        chunks: List[bytes] = []
+        chunks: list[bytes] = []
         size = 0
         for chunk in response.iter_content(chunk_size=1024 * 1024):
             size += len(chunk)
@@ -370,7 +370,7 @@ def _download_zip(url: str) -> Tuple[bytes, Dict[str, str]]:
         return b"".join(chunks), dict(response.headers)
 
 
-def _version_from_headers(headers: Dict[str, str], build_id: str) -> str:
+def _version_from_headers(headers: dict[str, str], build_id: str) -> str:
     """Version from Content-Disposition, only when it looks like a version."""
     disposition = {k.lower(): v for k, v in headers.items()}.get(
         "content-disposition", ""
@@ -425,7 +425,7 @@ def _lua_value(value: Any) -> str:
         return "nil"
 
 
-def _generate_lua_params(params: List[Dict], examples: List[Dict] | None = None) -> str:
+def _generate_lua_params(params: list[dict], examples: list[dict] | None = None) -> str:
     """Generate Lua table string for parameters."""
     lua_params = []
     for p in params:
@@ -442,7 +442,7 @@ def _generate_lua_params(params: List[Dict], examples: List[Dict] | None = None)
     return "{ " + ", ".join(lua_params) + " }"
 
 
-def _generate_lua_returns(returns: List[Dict], secret_flags: Dict) -> str:
+def _generate_lua_returns(returns: list[dict], secret_flags: dict) -> str:
     """Generate Lua table string for return values."""
     can_be_secret = "true" if secret_flags.get("SecretReturns") else "false"
     lua_rets = [
@@ -467,7 +467,7 @@ def _safe_namespace_filename(namespace: str) -> str:
     return stem
 
 
-def _render_namespace_file(namespace: str, entries: List[Tuple[str, Dict]]) -> str:
+def _render_namespace_file(namespace: str, entries: list[tuple[str, dict]]) -> str:
     output = [
         f"-- Generated APIDefinitions for namespace: {_safe_namespace_filename(namespace)}",
         "local _, ns = ...",
@@ -504,7 +504,7 @@ def _render_namespace_file(namespace: str, entries: List[Tuple[str, Dict]]) -> s
     return "\n".join(output)
 
 
-def _render_manifest(filenames: List[str]) -> str:
+def _render_manifest(filenames: list[str]) -> str:
     lines = [
         '<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/..\\FrameXML\\UI.xsd">'
     ]
@@ -527,17 +527,17 @@ def _validate_output_dir(output_dir: Path, allow_any: bool) -> str | None:
 
 
 def _write_generated_tree(
-    ns_buckets: Dict[str, List[Tuple[str, Dict]]], output_dir: Path
-) -> List[str]:
+    ns_buckets: dict[str, list[tuple[str, dict]]], output_dir: Path
+) -> list[str]:
     """Render into a temp folder beside ``output_dir`` then replace generated files."""
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".apidefs-", dir=output_dir.parent))
     try:
         # Namespaces that sanitise to the same file name share one file.
-        merged_buckets: Dict[str, List[Tuple[str, Dict]]] = defaultdict(list)
+        merged_buckets: dict[str, list[tuple[str, dict]]] = defaultdict(list)
         for ns, entries in ns_buckets.items():
             merged_buckets[f"{_safe_namespace_filename(ns)}.lua"].extend(entries)
-        rendered: Dict[str, str] = {}
+        rendered: dict[str, str] = {}
         for filename, entries in merged_buckets.items():
             entries.sort(key=lambda item: item[0])
             rendered[filename] = _render_namespace_file(filename[:-4], entries)
@@ -560,7 +560,7 @@ def _write_generated_tree(
 
 def _populate_sync(
     source_path_str: str, output_path_str: str | None
-) -> Tuple[str, Any]:
+) -> tuple[str, Any]:
     """Parse Blizzard API docs and write api_database.json off the event loop."""
     lua_exe = _get_lua_exe()
     dumper_script = _get_lua_dumper() if lua_exe else None
@@ -601,7 +601,7 @@ def _populate_sync(
     }
 
     files = sorted(f for f in doc_dir.iterdir() if f.name.endswith("Documentation.lua"))
-    skipped: List[str] = []
+    skipped: list[str] = []
 
     for file_path in files:
         data, parse_error = _parse_blizzard_file(lua_exe, dumper_script, file_path)
@@ -660,7 +660,7 @@ def _populate_sync(
     with open(output_file, "w", encoding="utf-8") as f:
         json.dump(database, f, indent=2)
 
-    category_counts: Dict[str, int] = defaultdict(int)
+    category_counts: dict[str, int] = defaultdict(int)
     for api in database["apis"].values():
         category_counts[api["category"]] += 1
 
@@ -678,7 +678,7 @@ def _generate_sync(
     database_path_str: str | None,
     output_path_str: str | None,
     allow_any_output_dir: bool,
-) -> Tuple[str, Any]:
+) -> tuple[str, Any]:
     """Read api_database.json and generate APIDefs files off the event loop."""
     db_path = (
         Path(database_path_str) if database_path_str else _get_default_database_path()
@@ -720,7 +720,7 @@ def _generate_sync(
 
     apis = db.get("apis", {}) if isinstance(db, dict) else {}
 
-    ns_buckets: Dict[str, List[Tuple[str, Dict]]] = defaultdict(list)
+    ns_buckets: dict[str, list[tuple[str, dict]]] = defaultdict(list)
     for key, data in sorted(apis.items()):
         ns_buckets[data.get("namespace") or "Global"].append((key, data))
 
