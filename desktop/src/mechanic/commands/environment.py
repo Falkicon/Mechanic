@@ -31,6 +31,23 @@ _MAX_REWRITE_BYTES = 2_000_000
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
+class FlavorInfo(BaseModel):
+    name: str
+    path: str
+    exists: bool
+
+
+class EnvStatusInput(BaseModel):
+    """Empty input for env.status"""
+
+
+class EnvStatusResult(BaseModel):
+    wow_root: str | None
+    dev_path: str | None
+    data_dir: str
+    flavors: List[FlavorInfo]
+
+
 def _rewrite_template_file(path: Path, name: str, author: str | None) -> None:
     """Replace template placeholders in one text file, preserving its bytes otherwise."""
     raw = path.read_bytes()
@@ -377,20 +394,6 @@ def register_commands(server):
     # ═══════════════════════════════════════════════════════════════════════════
     # env.status - Environment status for dashboard
     # ═══════════════════════════════════════════════════════════════════════════
-
-    class FlavorInfo(BaseModel):
-        name: str
-        path: str
-        exists: bool
-
-    class EnvStatusInput(BaseModel):
-        """Empty input for env.status"""
-
-    class EnvStatusResult(BaseModel):
-        wow_root: str | None
-        dev_path: str | None
-        data_dir: str
-        flavors: List[FlavorInfo]
 
     @server.command(
         name="env.status",

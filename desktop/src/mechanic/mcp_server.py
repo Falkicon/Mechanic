@@ -249,6 +249,7 @@ TOOL_EXAMPLES = {
     "perf.report": '{"addon": "Weekly"}',
     "perf.list": "{}",
     # Diagnostics and framework
+    "diagnostic.doctor": "{}",
     "diagnostic.targets": "{}",
     "diagnostic.metrics": "{}",
     "commands.list": "{}",

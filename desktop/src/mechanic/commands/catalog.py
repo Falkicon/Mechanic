@@ -41,6 +41,7 @@ READ_ONLY = frozenset(
         "fencore-info",
         "commands.list",
         "diagnostic.targets",
+        "diagnostic.doctor",
         "diagnostic.metrics",
         "perf.compare",
         "perf.report",

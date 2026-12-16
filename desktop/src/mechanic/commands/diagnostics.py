@@ -1,11 +1,11 @@
-"""On-demand self-overhead snapshots; no diagnostic polling or background tasks."""
+"""On-demand local checks and overhead snapshots."""
 
 import asyncio
 import sys
-from typing import Any
+from typing import Any, Literal
 
 from afd import CommandResult, error, success
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from .. import telemetry
 from ..config import get_data_dir
@@ -17,6 +17,89 @@ from ..targets import (
     read_profile,
     select_target,
 )
+from .environment import EnvStatusResult
+from .tools import ToolsStatusOutput
+
+
+class DoctorInput(BaseModel):
+    """Local checks need no target."""
+
+
+class DoctorCheck(BaseModel):
+    """Outcome and local evidence for one status command."""
+
+    status: Literal["ok", "missing", "failed", "unknown", "skipped"]
+    message: str
+
+
+class DoctorOutput(BaseModel):
+    """Independent results from env.status and tools.status."""
+
+    environment: DoctorCheck
+    tools: DoctorCheck
+
+    @property
+    def healthy(self) -> bool:
+        return self.environment.status == self.tools.status == "ok"
+
+
+def _environment_check(data: EnvStatusResult) -> DoctorCheck:
+    clients = [f.name for f in data.flavors if f.exists]
+    if not data.wow_root or not clients:
+        return DoctorCheck(
+            status="missing",
+            message="No local WoW client found. Check MECHANIC_WOW_ROOT.",
+        )
+    return DoctorCheck(status="ok", message=f"{data.wow_root} ({', '.join(clients)})")
+
+
+def _tools_check(data: ToolsStatusOutput) -> DoctorCheck:
+    if not data.tools:
+        return DoctorCheck(status="unknown", message="No tool inventory returned.")
+    for tool in data.tools:
+        if tool.name == "error":
+            return DoctorCheck(
+                status="failed", message=tool.message or "Tool catalog unavailable."
+            )
+    required = [t.name for t in data.tools if t.required and not t.installed]
+    optional = [t.name for t in data.tools if not t.required and not t.installed]
+    if (
+        len(required) != data.required_missing
+        or len(required) + len(optional) != data.missing_count
+        or data.installed_count + data.missing_count != len(data.tools)
+    ):
+        return DoctorCheck(
+            status="unknown", message="Tool counts disagree with inventory."
+        )
+    message = f"{data.installed_count} installed."
+    if required:
+        message += f" Missing required tools: {', '.join(required)}."
+    if optional:
+        message += f" Missing optional tools: {', '.join(optional)}."
+    return DoctorCheck(status="missing" if required else "ok", message=message)
+
+
+async def _check(server, name, schema, summarize) -> DoctorCheck:
+    result = await server.execute(name, {})
+    if result is None:
+        return DoctorCheck(status="unknown", message=f"No result from {name}.")
+    if not result.success:
+        err = result.error
+        if err:
+            return DoctorCheck(
+                status=err.code.lower()
+                if err.code in {"SKIPPED", "UNKNOWN"}
+                else "failed",
+                message=f"{err.code}: {err.message}",
+            )
+        return DoctorCheck(status="failed", message=f"{name} failed without details.")
+    try:
+        data = schema.model_validate(result.data, strict=True)
+    except ValidationError:
+        return DoctorCheck(
+            status="unknown", message=f"Incomplete evidence from {name}."
+        )
+    return summarize(data)
 
 
 class MetricsInput(BaseModel):
@@ -59,6 +142,27 @@ class MetricsOutput(BaseModel):
 
 
 def register_commands(server):
+    @server.command(
+        name="diagnostic.doctor",
+        description="Check local WoW client paths and development tools without repairs",
+        input_schema=DoctorInput,
+        output_schema=DoctorOutput,
+    )
+    async def doctor(
+        input: DoctorInput, context: Any = None
+    ) -> CommandResult[DoctorOutput]:
+        """Report local findings even when one check is inconclusive."""
+        report = DoctorOutput(
+            environment=await _check(
+                server, "env.status", EnvStatusResult, _environment_check
+            ),
+            tools=await _check(server, "tools.status", ToolsStatusOutput, _tools_check),
+        )
+        return success(
+            data=report,
+            reasoning="Local env.status and tools.status checks only. No in-game verification.",
+        )
+
     @server.command(
         name="diagnostic.metrics",
         description="Read bounded desktop overhead and optional explicitly selected addon snapshot",

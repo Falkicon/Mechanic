@@ -32,7 +32,7 @@ The `mech` CLI is the unified command interface for all WoW addon development to
 |-------------------|--------------|
 | `addon-dev create MyAddon` | `mech call addon.create '{"name": "MyAddon"}'` |
 | `addon-dev sync MyAddon` | `mech call addon.sync '{"addon": "MyAddon"}'` |
-| `addon-dev doctor` | `mech call tools.status` |
+| `addon-dev doctor` | `mech doctor` |
 | `addon-dev status` | `mech call env.status` |
 | `addon-dev inspect-sv` | No equivalent; use `mech call addon.output` / `sv.parse` for the Mechanic hub data |
 

@@ -561,6 +561,26 @@ Commands:
 
 @main.command()
 @click.pass_context
+def doctor(ctx):
+    """Check local WoW paths and development tools without making changes."""
+    from .commands.core import get_server
+
+    result = asyncio.run(get_server().execute("diagnostic.doctor", {}))
+    if ctx.obj["json_output"] or not result.success:
+        print_result(result, json_output=ctx.obj["json_output"])
+    elif not ctx.obj["quiet"]:
+        click.echo("Local checks only (no in-game verification)")
+        for label, check in (
+            ("Environment", result.data.environment),
+            ("Tools", result.data.tools),
+        ):
+            click.echo(f"{label} [{check.status}] {check.message}")
+    if not result.success or not result.data.healthy:
+        ctx.exit(1)
+
+
+@main.command()
+@click.pass_context
 def status(ctx):
     """Show current status and configuration."""
     from .config import get_config

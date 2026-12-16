@@ -1,6 +1,6 @@
 # CLI Reference
 
-> Auto-generated from `mechanic-desktop` v0.5.0 on 2026-12-12
+> Auto-generated from `mechanic-desktop` v0.5.0 on 2026-12-15
 
 This document lists all available Mechanic CLI commands and their input parameters.
 Examples are invocation templates: replace placeholders and supply valid values for your addon. Empty arrays/objects and numeric samples illustrate JSON types, not every command's validation rules. For complete schemas and mutation metadata, use `mech --json call commands.list`.
@@ -11,6 +11,7 @@ Examples are invocation templates: replace placeholders and supply valid values 
 |---------|-------------|
 | `commands.list` | List command schemas and mutation metadata |
 | `dashboard.metrics` | Get the latest reload and test metrics from the local histor... |
+| `diagnostic.doctor` | Check local WoW client paths and development tools without r... |
 | `diagnostic.metrics` | Read bounded desktop overhead and optional explicitly select... |
 | `diagnostic.targets` | List deterministic client/account/character/profile diagnost... |
 | `server.shutdown` | Gracefully shut down the Mechanic Desktop server |
@@ -99,6 +100,20 @@ Get the latest reload and test metrics from the local history
 
 ```bash
 mech call dashboard.metrics '{}'
+```
+
+---
+
+### `diagnostic.doctor`
+
+Check local WoW client paths and development tools without repairs
+
+**Parameters:** None
+
+**Example:**
+
+```bash
+mech call diagnostic.doctor '{}'
 ```
 
 ---
