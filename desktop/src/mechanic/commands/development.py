@@ -9,7 +9,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 from afd import CommandResult, error, success
 from afd.core.metadata import WarningSeverity, create_source, create_warning
@@ -38,9 +38,9 @@ class ValidationResult(BaseModel):
     interface_version: str | None = None
     version: str | None = None
     file_count: int = 0
-    errors: List[str] = []
-    warnings: List[str] = []
-    info: List[str] = []
+    errors: list[str] = []
+    warnings: list[str] = []
+    info: list[str] = []
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -72,7 +72,7 @@ def _excerpt(*texts: str, limit: int = EXCERPT_LIMIT) -> str:
     return joined if len(joined) <= limit else joined[:limit] + "..."
 
 
-def parse_toc_file(toc_path: Path) -> Dict[str, Any]:
+def parse_toc_file(toc_path: Path) -> dict[str, Any]:
     """Parse a .toc file and extract metadata and file list."""
     content = toc_path.read_text(encoding="utf-8-sig", errors="replace")
     lines = content.splitlines()
@@ -119,8 +119,8 @@ def parse_toc_file(toc_path: Path) -> Dict[str, Any]:
 
 
 def check_interface_versions(
-    versions: List[str], *, allow_known_classic: bool = False
-) -> Tuple[List[str], List[str]]:
+    versions: list[str], *, allow_known_classic: bool = False
+) -> tuple[list[str], list[str]]:
     """Return (errors, warnings) for the values of a TOC ``## Interface`` line.
 
     Every value must be a numeric build. The list is valid when it contains at
@@ -131,8 +131,8 @@ def check_interface_versions(
     if not versions:
         return ["Missing ## Interface directive"], []
 
-    errors: List[str] = []
-    warnings: List[str] = []
+    errors: list[str] = []
+    warnings: list[str] = []
     for version in versions:
         if not re.fullmatch(r"\d{5,6}", version):
             errors.append(
@@ -305,7 +305,7 @@ def validate_toc(addon_path: Path, addon_name: str) -> ValidationResult:
 _LUACHECK_LINE = re.compile(r"^(.+?):(\d+):(\d+):\s*\(([EW]\d+)\)\s*(.+)$")
 
 
-def parse_luacheck_output(stdout: str) -> List[Dict[str, Any]]:
+def parse_luacheck_output(stdout: str) -> list[dict[str, Any]]:
     issues = []
     for line in stdout.splitlines():
         match = _LUACHECK_LINE.match(line)
@@ -322,7 +322,7 @@ def parse_luacheck_output(stdout: str) -> List[Dict[str, Any]]:
     return issues
 
 
-def parse_stylua_diffs(output: str) -> List[str]:
+def parse_stylua_diffs(output: str) -> list[str]:
     """File paths from StyLua ``Diff in <path>:`` headers (paths may contain spaces)."""
     files = []
     for line in output.splitlines():
@@ -332,7 +332,7 @@ def parse_stylua_diffs(output: str) -> List[str]:
     return files
 
 
-def _stylua_errors(output: str) -> List[str]:
+def _stylua_errors(output: str) -> list[str]:
     return [line for line in output.splitlines() if line.startswith("error")]
 
 
@@ -364,7 +364,7 @@ DEPRECATED_DB_NAME = "deprecated_apis.json"
 _SEVERITY_LEVELS = {"info": 0, "warning": 1, "error": 2}
 
 
-def load_deprecated_apis() -> Tuple[Dict[str, Dict[str, str]], str, str | None]:
+def load_deprecated_apis() -> tuple[dict[str, dict[str, str]], str, str | None]:
     """Load the bundled deprecation database.
 
     Returns ``(apis, version, note)``. ``version`` is ``"fallback"`` and ``note``
@@ -416,7 +416,7 @@ def load_deprecated_apis() -> Tuple[Dict[str, Dict[str, str]], str, str | None]:
     )
 
 
-def compile_deprecation_pattern(names: List[str]) -> Optional["re.Pattern[str]"]:
+def compile_deprecation_pattern(names: list[str]) -> Optional["re.Pattern[str]"]:
     """One regex matching a call to any deprecated name (not ``C_X.Name(`` forms)."""
     if not names:
         return None
@@ -424,7 +424,7 @@ def compile_deprecation_pattern(names: List[str]) -> Optional["re.Pattern[str]"]
     return re.compile(rf"(?<![A-Za-z0-9_.:])({alternation})\s*\(")
 
 
-def scan_lua_text(text: str, pattern: "re.Pattern[str]") -> List[Tuple[int, str]]:
+def scan_lua_text(text: str, pattern: "re.Pattern[str]") -> list[tuple[int, str]]:
     """Return ``(line_number, deprecated_name)`` for each deprecated call."""
     tokens, comments = tokenize_lua(text)
     ignored_lines = set()
@@ -432,7 +432,7 @@ def scan_lua_text(text: str, pattern: "re.Pattern[str]") -> List[Tuple[int, str]
         if "@scan-ignore:" in comment.text or "@scan-ignore " in comment.text:
             ignored_lines.update(range(comment.line, comment.end_line + 1))
 
-    hits: List[Tuple[int, str]] = []
+    hits: list[tuple[int, str]] = []
     for idx, tok in enumerate(tokens):
         if not tok.is_op("(") or idx == 0:
             continue
@@ -470,10 +470,10 @@ def scan_lua_text(text: str, pattern: "re.Pattern[str]") -> List[Tuple[int, str]
 
 def scan_addon_deprecations(
     addon_path: Path,
-    apis: Dict[str, Dict[str, str]],
+    apis: dict[str, dict[str, str]],
     category: str | None,
     min_severity: str,
-) -> Tuple[List[dict], int]:
+) -> tuple[list[dict], int]:
     """Scan non-library Lua files (blocking). Returns ``(issues, files_scanned)``."""
     min_level = _SEVERITY_LEVELS.get(min_severity, 1)
     active = {
@@ -486,7 +486,7 @@ def scan_addon_deprecations(
     lua_files = [
         f for f in sorted(addon_path.rglob("*.lua")) if not is_under_libs(f, addon_path)
     ]
-    issues: List[dict] = []
+    issues: list[dict] = []
     if pattern is None:
         return issues, len(lua_files)
 
@@ -512,7 +512,7 @@ def scan_addon_deprecations(
     return issues, len(lua_files)
 
 
-def _snapshot(files: List[Path]) -> Dict[Path, Tuple[int, int]]:
+def _snapshot(files: list[Path]) -> dict[Path, tuple[int, int]]:
     snap = {}
     for f in files:
         try:
@@ -598,7 +598,7 @@ def register_commands(server):
         passed: bool
         error_count: int = 0
         warning_count: int = 0
-        issues: List[LintIssue] = []
+        issues: list[LintIssue] = []
 
     @server.command(
         name="addon.lint",
@@ -706,7 +706,7 @@ def register_commands(server):
         formatted: bool
         files_checked: int = 0
         files_changed: int = 0
-        unformatted_files: List[str] = []
+        unformatted_files: list[str] = []
 
     @server.command(
         name="addon.format",
@@ -818,7 +818,7 @@ def register_commands(server):
         total: int = 0
         passed_count: int = 0
         failed_count: int = 0
-        tests: List[TestCase] = []
+        tests: list[TestCase] = []
         error: str | None = Field(
             None, description="Runner output when busted failed without a usable report"
         )
@@ -900,7 +900,7 @@ def register_commands(server):
             )
 
         report = parse_busted_json(result.stdout)
-        tests: List[TestCase] = []
+        tests: list[TestCase] = []
         passed_count = failed_count = 0
         runner_error: str | None = None
 
@@ -997,9 +997,9 @@ def register_commands(server):
         addon: str
         clean: bool
         issue_count: int = 0
-        issues: List[DeprecationIssue] = []
-        by_category: Dict[str, int] = {}
-        by_severity: Dict[str, int] = {}
+        issues: list[DeprecationIssue] = []
+        by_category: dict[str, int] = {}
+        by_severity: dict[str, int] = {}
         database_version: str = ""
 
     @server.command(
@@ -1024,8 +1024,8 @@ def register_commands(server):
             input.min_severity,
         )
 
-        by_category: Dict[str, int] = {}
-        by_severity: Dict[str, int] = {}
+        by_category: dict[str, int] = {}
+        by_severity: dict[str, int] = {}
         for item in found:
             by_category[item["category"]] = by_category.get(item["category"], 0) + 1
             by_severity[item["severity"]] = by_severity.get(item["severity"], 0) + 1
