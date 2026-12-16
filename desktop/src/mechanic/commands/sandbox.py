@@ -24,7 +24,7 @@ import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -110,7 +110,7 @@ class GenerateInput(BaseModel):
 
 class GenerateResult(BaseModel):
     stubs_generated: int
-    namespaces_processed: List[str]
+    namespaces_processed: list[str]
     output_path: str
     protected_count: int
     normal_count: int
@@ -166,10 +166,10 @@ class TestResult(BaseModel):
     total: int = 0
     passed_count: int = 0
     failed_count: int = 0
-    tests: List[TestCase] = []
+    tests: list[TestCase] = []
     # Enhanced metadata
-    source_files: List[str] = []  # Core/*.lua files loaded
-    spec_files: List[str] = []  # *_spec.lua files run
+    source_files: list[str] = []  # Core/*.lua files loaded
+    spec_files: list[str] = []  # *_spec.lua files run
     duration_ms: float = 0.0  # Total execution time
 
 
@@ -206,7 +206,7 @@ def _stubs_path() -> Path:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def parse_apidef_file(filepath: Path) -> List[Dict[str, Any]]:
+def parse_apidef_file(filepath: Path) -> list[dict[str, Any]]:
     """
     Parse a single APIDefs Lua file and extract API definitions.
 
@@ -233,7 +233,7 @@ def parse_apidef_file(filepath: Path) -> List[Dict[str, Any]]:
     return apis
 
 
-def _is_protected(api: Dict[str, Any]) -> bool:
+def _is_protected(api: dict[str, Any]) -> bool:
     return bool(api.get("protected")) or api.get("midnightImpact") == "RESTRICTED"
 
 
@@ -250,7 +250,7 @@ def _stub_is_usable(key: str) -> bool:
     return key.split(".")[0] not in RESERVED_GLOBALS
 
 
-def generate_stub_code(api: Dict[str, Any]) -> str:
+def generate_stub_code(api: dict[str, Any]) -> str:
     """Generate Lua stub code for a single API."""
     key = api["key"]
     returns = api.get("returns", [])
@@ -271,7 +271,7 @@ def generate_stub_code(api: Dict[str, Any]) -> str:
     return f"function {key}(...)\n    {return_val}\nend"
 
 
-def _render_section(namespace: str, apis: List[Dict[str, Any]]) -> str:
+def _render_section(namespace: str, apis: list[dict[str, Any]]) -> str:
     lines = [f"-- @@ns {namespace}"]
     if namespace != GLOBAL_SECTION:
         lines.append(f"{namespace} = {namespace} or {{}}")
@@ -282,9 +282,9 @@ def _render_section(namespace: str, apis: List[Dict[str, Any]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _group_sections(apis: List[Dict[str, Any]]) -> Tuple[Dict[str, str], int]:
+def _group_sections(apis: list[dict[str, Any]]) -> tuple[dict[str, str], int]:
     """Render one section per namespace; returns (sections, skipped_api_count)."""
-    grouped: Dict[str, List[Dict[str, Any]]] = {}
+    grouped: dict[str, list[dict[str, Any]]] = {}
     skipped = 0
     for api in apis:
         if not _stub_is_usable(api["key"]):
@@ -294,7 +294,7 @@ def _group_sections(apis: List[Dict[str, Any]]) -> Tuple[Dict[str, str], int]:
     return {ns: _render_section(ns, items) for ns, items in grouped.items()}, skipped
 
 
-def _render_stubs_file(sections: Dict[str, str]) -> str:
+def _render_stubs_file(sections: dict[str, str]) -> str:
     header = [
         "-- WoW API Stubs for Sandbox Testing",
         "-- Auto-generated from Mechanic/UI/APIDefs",
@@ -307,14 +307,14 @@ def _render_stubs_file(sections: Dict[str, str]) -> str:
     return "\n".join(header) + body
 
 
-def _read_sections(text: str) -> Dict[str, str]:
+def _read_sections(text: str) -> dict[str, str]:
     return {
         match.group(1): match.group(0).rstrip("\n") + "\n"
         for match in _SECTION_RE.finditer(text)
     }
 
 
-def _count_stubs(text: str) -> Tuple[int, int, int]:
+def _count_stubs(text: str) -> tuple[int, int, int]:
     """(total, protected, normal) function stubs in a stubs file."""
     total = len(re.findall(r"^function [A-Za-z_]", text, re.MULTILINE))
     protected = len(re.findall(r'error\("[^"]+is protected/restricted', text))
@@ -322,8 +322,8 @@ def _count_stubs(text: str) -> Tuple[int, int, int]:
 
 
 def generate_stubs_file(
-    apis: List[Dict[str, Any]], output_path: Path
-) -> Dict[str, int]:
+    apis: list[dict[str, Any]], output_path: Path
+) -> dict[str, int]:
     """Generate the complete wow_stubs.lua file."""
     sections, skipped = _group_sections(apis)
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -332,7 +332,7 @@ def generate_stubs_file(
     return {"protected": protected, "normal": normal, "skipped": skipped}
 
 
-def _apidefs_files(apidefs_path: Path, namespace: str | None) -> List[Path]:
+def _apidefs_files(apidefs_path: Path, namespace: str | None) -> list[Path]:
     if namespace:
         candidate = apidefs_path / f"{namespace}.lua"
         return [candidate] if candidate.is_file() else []
@@ -341,7 +341,7 @@ def _apidefs_files(apidefs_path: Path, namespace: str | None) -> List[Path]:
 
 def _generate_sync(
     apidefs_path: Path, namespace: str | None, force: bool
-) -> Tuple[str, Dict[str, Any]]:
+) -> tuple[str, dict[str, Any]]:
     """Returns ("error", {code,message,suggestion}) or ("ok", result fields)."""
     lua_files = _apidefs_files(apidefs_path, namespace)
     if not lua_files:
@@ -388,7 +388,7 @@ def _generate_sync(
                 "skipped": 0,
             }
 
-    apis: List[Dict[str, Any]] = []
+    apis: list[dict[str, Any]] = []
     for lua_file in lua_files:
         apis.extend(parse_apidef_file(lua_file))
 
@@ -421,7 +421,7 @@ def _generate_sync(
 # ═══════════════════════════════════════════════════════════════════════════════
 
 
-def _lua_config(values: Dict[str, Any]) -> str:
+def _lua_config(values: dict[str, Any]) -> str:
     """Serialise the runner config as a Lua chunk that returns a table."""
     return "return " + encode_lua_value(values) + "\n"
 
@@ -434,7 +434,7 @@ def _truncate(text: str, limit: int = MAX_CAPTURED_BYTES) -> str:
 
 def _run_runner(
     lua_path: Path,
-    config: Dict[str, Any],
+    config: dict[str, Any],
     user_code: str | None,
     timeout: int,
     cwd: Path | None = None,
@@ -479,7 +479,7 @@ def _lua_missing() -> CommandResult[Any]:
 
 def _generate_with_discovery(
     namespace: str | None, force: bool
-) -> Tuple[str, Dict[str, Any]]:
+) -> tuple[str, dict[str, Any]]:
     """Resolve APIDefs directory and run stub generation off the event loop."""
     apidefs_path = get_apidefs_dir()
     if apidefs_path is None:
@@ -519,14 +519,14 @@ def _read_stubs_status() -> StatusResult:
     )
 
 
-def _prepare_exec(addon: str | None, load_stubs: bool) -> Tuple[str, Any]:
+def _prepare_exec(addon: str | None, load_stubs: bool) -> tuple[str, Any]:
     """Resolve Lua executable, stubs, and optional addon sources off the event loop."""
     lua_path = find_lua_exe()
     if not lua_path:
         return "lua_missing", None
 
     stubs_path = _stubs_path()
-    config: Dict[str, Any] = {"mode": "exec", "marker": secrets.token_hex(8)}
+    config: dict[str, Any] = {"mode": "exec", "marker": secrets.token_hex(8)}
     if load_stubs and stubs_path.exists():
         config["stubs"] = str(stubs_path)
 
@@ -545,7 +545,7 @@ def _prepare_exec(addon: str | None, load_stubs: bool) -> Tuple[str, Any]:
     return "ok", (lua_path, config)
 
 
-def _prepare_test(addon: str, test_filter: str | None) -> Tuple[str, Any]:
+def _prepare_test(addon: str, test_filter: str | None) -> tuple[str, Any]:
     """Discover addon test/source files and runner inputs off the event loop."""
     addon_path = find_dev_addon_path(addon)
     if not addon_path:
@@ -554,8 +554,8 @@ def _prepare_test(addon: str, test_filter: str | None) -> Tuple[str, Any]:
     core_path = addon_path / "Core"
     tests_path = addon_path / "Tests"
 
-    spec_files: List[Path] = []
-    source_files: List[Path] = []
+    spec_files: list[Path] = []
+    source_files: list[Path] = []
 
     if core_path.exists():
         spec_files.extend(core_path.rglob("*_spec.lua"))
@@ -591,7 +591,7 @@ def _prepare_test(addon: str, test_filter: str | None) -> Tuple[str, Any]:
 
     stubs_path = _stubs_path()
     stubs_exist = stubs_path.exists()
-    config: Dict[str, Any] = {
+    config: dict[str, Any] = {
         "mode": "test",
         "framework": str(framework_path),
         "sources": [str(path) for path in source_files],
@@ -854,8 +854,8 @@ def register_commands(server):
                 suggestion="Fix the error above; it occurred while loading stubs or addon files",
             )
 
-        failures: List[TestCase] = []
-        passes: List[TestCase] = []
+        failures: list[TestCase] = []
+        passes: list[TestCase] = []
         summary = None
         for line in result.stdout.splitlines():
             if line.startswith("SANDBOX_TESTS:"):
