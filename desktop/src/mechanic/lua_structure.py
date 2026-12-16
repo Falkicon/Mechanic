@@ -20,7 +20,7 @@ end of the file.
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Optional
 
 from .lua_tokenizer import (
     KEYWORD,
@@ -90,7 +90,7 @@ class Block:
     depth: int = 0
     func: Optional["FuncInfo"] = None
 
-    def line_span(self, tokens: List[Token]) -> Tuple[int, int]:
+    def line_span(self, tokens: list[Token]) -> tuple[int, int]:
         return tokens[self.start].line, tokens[self.end].line
 
 
@@ -108,7 +108,7 @@ class FuncInfo:
     start_tok: int  # index of the ``function`` keyword
     end_tok: int
     body_start: int  # index of the first token after the parameter list
-    params: List[str] = field(default_factory=list)
+    params: list[str] = field(default_factory=list)
     decl: Optional["LocalDecl"] = None
     named: bool = False  # a real definition (not an anonymous/field function)
 
@@ -151,7 +151,7 @@ class _Frame:
     term: str | None = None  # None, "expect", "have", "after"
     term_tok: int = 0
     term_kind: str = ""
-    locals: List[LocalDecl] = field(default_factory=list)
+    locals: list[LocalDecl] = field(default_factory=list)
     pending_do: bool = False
     ntok: int = 0
     first_kind: str = ""
@@ -165,25 +165,25 @@ class _Frame:
 class LuaFile:
     """Everything the analyzers need to know about one Lua source file."""
 
-    tokens: List[Token]
-    comments: List[Comment]
+    tokens: list[Token]
+    comments: list[Comment]
     line_count: int
-    blocks: List[Block] = field(default_factory=list)
-    functions: List[FuncInfo] = field(default_factory=list)
-    locals: List[LocalDecl] = field(default_factory=list)
-    unreachable: List[Unreachable] = field(default_factory=list)
-    reads: Dict[str, List[int]] = field(default_factory=dict)
+    blocks: list[Block] = field(default_factory=list)
+    functions: list[FuncInfo] = field(default_factory=list)
+    locals: list[LocalDecl] = field(default_factory=list)
+    unreachable: list[Unreachable] = field(default_factory=list)
+    reads: dict[str, list[int]] = field(default_factory=dict)
     member_refs: Counter = field(default_factory=Counter)
-    calls: Set[str] = field(default_factory=set)
-    strings: Set[str] = field(default_factory=set)
-    dispatch_strings: Set[str] = field(default_factory=set)
-    callback_refs: Set[str] = field(default_factory=set)
-    events: List[Tuple[str, str | None, int]] = field(default_factory=list)
-    locale_defs: Dict[str, int] = field(default_factory=dict)
-    locale_uses: Set[str] = field(default_factory=set)
-    locale_prefixes: Set[str] = field(default_factory=set)
+    calls: set[str] = field(default_factory=set)
+    strings: set[str] = field(default_factory=set)
+    dispatch_strings: set[str] = field(default_factory=set)
+    callback_refs: set[str] = field(default_factory=set)
+    events: list[tuple[str, str | None, int]] = field(default_factory=list)
+    locale_defs: dict[str, int] = field(default_factory=dict)
+    locale_uses: set[str] = field(default_factory=set)
+    locale_prefixes: set[str] = field(default_factory=set)
     locale_dynamic: bool = False
-    libs: Set[str] = field(default_factory=set)
+    libs: set[str] = field(default_factory=set)
     dynamic: bool = False
 
     def enclosing_function(self, tok: int) -> FuncInfo | None:
@@ -196,9 +196,9 @@ class LuaFile:
                 best = func
         return best
 
-    def max_depth_by_line(self) -> Dict[int, int]:
+    def max_depth_by_line(self) -> dict[int, int]:
         """Deepest block nesting touching each line that has tokens."""
-        depths: Dict[int, int] = {}
+        depths: dict[int, int] = {}
         tokens = self.tokens
         for block in self.blocks:
             if block.depth <= 0:
@@ -209,9 +209,9 @@ class LuaFile:
                     depths[line] = block.depth
         return depths
 
-    def code_lines(self) -> List[Tuple[int, str]]:
+    def code_lines(self) -> list[tuple[int, str]]:
         """``(line, text)`` for each line holding code tokens, comments excluded."""
-        by_line: Dict[int, List[str]] = {}
+        by_line: dict[int, list[str]] = {}
         for tok in self.tokens:
             by_line.setdefault(tok.line, []).append(
                 f'"{tok.value}"' if tok.kind == STRING else tok.value
@@ -244,9 +244,9 @@ class _Walker:
         self.file = LuaFile(tokens, comments, source.count("\n") + 1)
         root = Block("chunk", 0, max(self.n - 1, 0), None, 0)
         self.file.blocks.append(root)
-        self.frames: List[_Frame] = [_Frame("chunk", block=root)]
-        self.bframes: List[_Frame] = [self.frames[0]]
-        self.skip: Set[int] = set()
+        self.frames: list[_Frame] = [_Frame("chunk", block=root)]
+        self.bframes: list[_Frame] = [self.frames[0]]
+        self.skip: set[int] = set()
 
     # -- helpers ---------------------------------------------------------------
 
@@ -460,7 +460,7 @@ class _Walker:
                     stmt_tok = start
             paren_idx = i + 1
 
-        params: List[str] = []
+        params: list[str] = []
         close = paren_idx
         if _is_op(self._tok(paren_idx), "("):
             close = paren_idx + 1
@@ -654,7 +654,7 @@ class _Walker:
             if _is_kw(nxt, "function"):
                 return
             j = i + 1
-            names: List[Tuple[str, int]] = []
+            names: list[tuple[str, int]] = []
             while j < self.n and tokens[j].kind == NAME:
                 names.append((tokens[j].value, j))
                 self.skip.add(j)
