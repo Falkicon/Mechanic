@@ -9,7 +9,7 @@ import asyncio
 import json
 import shutil
 from pathlib import Path
-from typing import Any, Dict, List, Set
+from typing import Any
 
 from afd import CommandResult, error, success
 from pydantic import BaseModel, Field
@@ -41,10 +41,10 @@ class AssetsSyncOutput(BaseModel):
     removed: int = Field(
         ..., description="Number of previously generated files removed (source deleted)"
     )
-    removed_files: List[str] = Field(
+    removed_files: list[str] = Field(
         default_factory=list, description="Generated files removed or to be removed"
     )
-    warnings: List[str] = Field(default_factory=list, description="Validation warnings")
+    warnings: list[str] = Field(default_factory=list, description="Validation warnings")
 
 
 class AssetsListInput(BaseModel):
@@ -55,8 +55,8 @@ class AssetsListOutput(BaseModel):
     addon: str
     source_count: int
     target_count: int
-    source_files: List[str]
-    target_files: List[str]
+    source_files: list[str]
+    target_files: list[str]
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -80,7 +80,7 @@ def _is_power_of_two(n: int) -> bool:
     return (n & (n - 1) == 0) and n != 0
 
 
-def _validate_dimensions(width: int, height: int) -> List[str]:
+def _validate_dimensions(width: int, height: int) -> list[str]:
     """Validate image dimensions for WoW compatibility."""
     issues = []
     if not _is_power_of_two(width):
@@ -90,7 +90,7 @@ def _validate_dimensions(width: int, height: int) -> List[str]:
     return issues
 
 
-def _load_manifest(target_dir: Path) -> Set[str]:
+def _load_manifest(target_dir: Path) -> set[str]:
     """Files a previous sync generated (relative posix paths)."""
     try:
         data = json.loads((target_dir / MANIFEST_NAME).read_text(encoding="utf-8"))
@@ -99,13 +99,13 @@ def _load_manifest(target_dir: Path) -> Set[str]:
         return set()
 
 
-def _save_manifest(target_dir: Path, generated: Set[str]) -> None:
+def _save_manifest(target_dir: Path, generated: set[str]) -> None:
     (target_dir / MANIFEST_NAME).write_text(
         json.dumps({"generated": sorted(generated)}, indent=2) + "\n", encoding="utf-8"
     )
 
 
-def _sync_assets(addon_path: Path, dry_run: bool = False) -> Dict[str, Any]:
+def _sync_assets(addon_path: Path, dry_run: bool = False) -> dict[str, Any]:
     """
     Sync assets from assets_source to assets folder.
     Converts PNG to TGA and copies other files directly. Only files recorded in
@@ -117,7 +117,7 @@ def _sync_assets(addon_path: Path, dry_run: bool = False) -> Dict[str, Any]:
     source_dir = addon_path / "assets_source"
     target_dir = addon_path / "assets"
 
-    result: Dict[str, Any] = {
+    result: dict[str, Any] = {
         "converted": 0,
         "copied": 0,
         "removed": 0,
@@ -129,7 +129,7 @@ def _sync_assets(addon_path: Path, dry_run: bool = False) -> Dict[str, Any]:
         return result
 
     previous = _load_manifest(target_dir)
-    generated: Set[str] = set()
+    generated: set[str] = set()
 
     for source_file in sorted(source_dir.rglob("*")):
         if source_file.is_dir():
@@ -294,7 +294,7 @@ async def _assets_list(
             input.addon, "Check the addon name and ensure it exists in the dev path."
         )
 
-    def list_files(folder: Path) -> List[str]:
+    def list_files(folder: Path) -> list[str]:
         if not folder.exists():
             return []
         return sorted(
