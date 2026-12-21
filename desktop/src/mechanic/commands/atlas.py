@@ -9,7 +9,7 @@ import asyncio
 import json
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 from afd import CommandResult, error, success
 from afd.core.metadata import create_source
@@ -49,10 +49,10 @@ class AtlasSearchInput(BaseModel):
 
 class AtlasIcon(BaseModel):
     name: str = Field(..., description="Atlas icon name")
-    types: List[str] | None = Field(
+    types: list[str] | None = Field(
         default=None, description="File types where found (xml, lua)"
     )
-    files: List[str] | None = Field(
+    files: list[str] | None = Field(
         default=None, description="Source files containing this atlas"
     )
 
@@ -60,7 +60,7 @@ class AtlasIcon(BaseModel):
 class AtlasSearchOutput(BaseModel):
     query: str = Field(..., description="The search query used")
     count: int = Field(..., description="Number of matches found")
-    icons: List[AtlasIcon] = Field(..., description="Matching atlas icons")
+    icons: list[AtlasIcon] = Field(..., description="Matching atlas icons")
     truncated: bool = Field(default=False, description="Whether results were truncated")
 
 
@@ -98,9 +98,9 @@ def _wildcard_to_regex(pattern: str) -> re.Pattern:
 
 def _scan_atlases(
     addons_path: Path, source_path: Path
-) -> Tuple[Dict[str, Dict[str, set]], int, int]:
+) -> tuple[dict[str, dict[str, set]], int, int]:
     """Blocking scan of every .xml/.lua file under ``addons_path``."""
-    atlases: Dict[str, Dict[str, set]] = {}
+    atlases: dict[str, dict[str, set]] = {}
     counts = {"xml": 0, "lua": 0}
     patterns = {"xml": XML_ATLAS_RE, "lua": LUA_ATLAS_RE}
 
@@ -125,7 +125,7 @@ def _scan_atlases(
 
 def _scan_and_write_atlas_index(
     source_path_str: str, output_path_str: str | None
-) -> Tuple[str, Any]:
+) -> tuple[str, Any]:
     """Validate source, scan atlases, and write atlas_index.json off the event loop."""
     source_path = Path(source_path_str)
     if not source_path.exists():
@@ -174,7 +174,7 @@ def _scan_and_write_atlas_index(
     return "ok", (addons_path, output_file, len(atlases), xml_count, lua_count)
 
 
-def _search_atlas_index(query: str, limit: int, include_files: bool) -> Tuple[str, Any]:
+def _search_atlas_index(query: str, limit: int, include_files: bool) -> tuple[str, Any]:
     """Load atlas_index.json and run the search query off the event loop."""
     index_path = _find_atlas_index()
     if not index_path:
