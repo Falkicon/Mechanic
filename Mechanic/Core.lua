@@ -49,6 +49,7 @@ local defaults = {
 		position = { point = "CENTER", x = 0, y = 0 },
 		size = { width = 1000, height = 650 },
 		activeTab = "inspect",
+		openOnLogin = true,
 		bufferSize = 1000,
 		showTimestamps = false,
 		includeEnvHeader = true,
@@ -229,6 +230,10 @@ function Mechanic:UpdateErrorBadge()
 	end
 end
 
+function Mechanic:ShouldOpenOnLogin()
+	return not (self.db and self.db.profile and self.db.profile.openOnLogin == false)
+end
+
 function Mechanic:OnEnable()
 	-- Self-registration (dogfooding) if enabled
 	-- MUST happen before CreateMainFrame to avoid race conditions with persistence
@@ -255,7 +260,11 @@ function Mechanic:OnEnable()
 	-- UI creation will happen here (Phase 1)
 	-- Modules will also be initialized here
 	if self.CreateMainFrame then
-		self:CreateMainFrame()
+		local startHidden = not self:ShouldOpenOnLogin()
+		self:CreateMainFrame(startHidden)
+		if startHidden and self.frame and (not self.frame.IsShown or self.frame:IsShown()) then
+			self.frame:Hide()
+		end
 	end
 
 	-- Populate Mechanic's own watch frames now that self.frame exists
@@ -1136,19 +1145,23 @@ function Mechanic:ToggleMainFrame()
 		self.frame:Hide()
 	else
 		if not self.frame then
-			self:CreateMainFrame()
+			self:CreateMainFrame(false)
 		end
-		self.frame:Show()
+		if not self.frame.IsShown or not self.frame:IsShown() then
+			self.frame:Show()
+		end
 	end
 end
 
 function Mechanic:ShowTab(key)
 	if not self.frame then
-		self:CreateMainFrame()
+		self:CreateMainFrame(true)
 	end
-	self.frame:Show()
 	if self.frame.tabs then
 		self.frame.tabs:SelectTab(key)
+	end
+	if not self.frame.IsShown or not self.frame:IsShown() then
+		self.frame:Show()
 	end
 end
 

@@ -143,6 +143,7 @@ L["Include Character Info"] = "Charakterinfo Einschließen"
 L["Include Timestamp"] = "Zeitstempel Einschließen"
 L["Refresh Interval"] = "Aktualisierungsintervall"
 L["Show Minimap Icon"] = "Minimap-Symbol Anzeigen"
+L["Open Window at Login"] = "Fenster beim Login Öffnen"
 
 -- API
 L["Run"] = "Ausführen"

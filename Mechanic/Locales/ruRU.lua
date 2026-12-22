@@ -138,6 +138,7 @@ L["Include Character Info"] = "Включить инфо персонажа"
 L["Include Timestamp"] = "Включить время"
 L["Refresh Interval"] = "Интервал обновления"
 L["Show Minimap Icon"] = "Показывать иконку на карте"
+L["Open Window at Login"] = "Открывать окно при входе"
 
 -- API
 L["Run"] = "Запустить"

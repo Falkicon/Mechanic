@@ -75,6 +75,18 @@ function Mechanic:SetupOptions()
 							end
 						end,
 					},
+					openOnLogin = {
+						type = "toggle",
+						name = L["Open Window at Login"] or "Open Window at Login",
+						desc = "Automatically open the main window at login and /reload",
+						order = 5,
+						get = function()
+							return self.db.profile.openOnLogin ~= false
+						end,
+						set = function(_, v)
+							self.db.profile.openOnLogin = v and true or false
+						end,
+					},
 				},
 			},
 			copy = {

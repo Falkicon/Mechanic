@@ -20,9 +20,17 @@ local TAB_MODULES = {
 -- Modules that own a tab and therefore receive OnShow/OnHide from the main frame
 local LIFECYCLE_MODULES = { "Console", "Errors", "Tests", "Tools", "API", "Inspect", "Perf" }
 
-function Mechanic:CreateMainFrame()
+function Mechanic:CreateMainFrame(startHidden)
 	if self.frame then
 		return
+	end
+
+	if startHidden == nil then
+		if self.ShouldOpenOnLogin then
+			startHidden = not self:ShouldOpenOnLogin()
+		else
+			startHidden = self.db and self.db.profile and self.db.profile.openOnLogin == false
+		end
 	end
 
 	self.initializing = true -- Prevent OnTabChanged from saving to DB during setup
@@ -36,6 +44,10 @@ function Mechanic:CreateMainFrame()
 		resizable = true,
 		closable = true,
 	})
+
+	if startHidden then
+		frame:Hide()
+	end
 
 	-- mechanic:ignore-combat (dev tool panel must be accessible during combat for debugging)
 	frame:SetFrameStrata("HIGH")
@@ -148,15 +160,15 @@ function Mechanic:CreateMainFrame()
 	-- Select initial tab
 	local initialTab = self.db.profile.activeTab or "console"
 
-	-- 1. Set the hook first so future manual clicks work
+	-- 1. Select the saved tab in the widget before hooking onChange
+	tabs:SelectTab(initialTab)
+
+	-- 2. Set the hook so future manual clicks work
 	tabs.hooks.onChange = function(key)
 		self:OnTabChanged(key)
 	end
 
-	-- 2. Force selection in widget
-	tabs:SelectTab(initialTab)
-
-	-- 3. Force module initialization and showing for the first load
+	-- 3. Force module initialization and showing once for the first load
 	self:OnTabChanged(initialTab)
 
 	self.initializing = false -- Setup complete, now saves will work
@@ -213,7 +225,7 @@ function Mechanic:OnTabChanged(key)
 	local module = self[tab.module]
 	if module and module.frame then
 		module.frame:Show()
-		if module.OnShow then
+		if module.OnShow and (not self.frame or not self.frame.IsShown or self.frame:IsShown()) then
 			module:OnShow()
 		end
 	end
