@@ -143,6 +143,7 @@ L["Include Character Info"] = "Include Character Info"
 L["Include Timestamp"] = "Include Timestamp"
 L["Refresh Interval"] = "Refresh Interval"
 L["Show Minimap Icon"] = "Show Minimap Icon"
+L["Open Window at Login"] = "Open Window at Login"
 
 -- API
 L["Run"] = "Run"

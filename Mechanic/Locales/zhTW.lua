@@ -138,6 +138,7 @@ L["Include Character Info"] = "包含角色資訊"
 L["Include Timestamp"] = "包含時間戳記"
 L["Refresh Interval"] = "重新整理間隔"
 L["Show Minimap Icon"] = "顯示小地圖圖示"
+L["Open Window at Login"] = "登入時開啟視窗"
 
 -- API
 L["Run"] = "執行"

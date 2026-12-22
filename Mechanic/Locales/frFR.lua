@@ -141,6 +141,7 @@ L["Include Character Info"] = "Inclure les Infos du Personnage"
 L["Include Timestamp"] = "Inclure l'Horodatage"
 L["Refresh Interval"] = "Intervalle d'Actualisation"
 L["Show Minimap Icon"] = "Afficher l'Icône Minicarte"
+L["Open Window at Login"] = "Ouvrir la Fenêtre à la Connexion"
 
 -- API
 L["Run"] = "Exécuter"

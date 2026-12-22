@@ -67,6 +67,7 @@ L["Reset"] = "Reiniciar"
 L["Copy Options"] = "Opciones de Copia"
 L["Show Timestamps"] = "Mostrar Marcas de Tiempo"
 L["Show Minimap Icon"] = "Mostrar Ícono del Minimapa"
+L["Open Window at Login"] = "Abrir Ventana al Iniciar Sesión"
 
 -- API
 L["Run"] = "Ejecutar"

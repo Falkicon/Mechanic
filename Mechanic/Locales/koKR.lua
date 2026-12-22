@@ -138,6 +138,7 @@ L["Include Character Info"] = "캐릭터 정보 포함"
 L["Include Timestamp"] = "타임스탬프 포함"
 L["Refresh Interval"] = "새로고침 간격"
 L["Show Minimap Icon"] = "미니맵 아이콘 표시"
+L["Open Window at Login"] = "로그인 시 창 열기"
 
 -- API
 L["Run"] = "실행"
